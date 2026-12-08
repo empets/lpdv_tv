@@ -209,11 +209,15 @@ class $AssetsImagesLuncherIconGen {
   AssetGenImage get iconLauncher =>
       const AssetGenImage('assets/images/luncher_icon/icon_launcher.png');
 
+  /// File path: assets/images/luncher_icon/playstore.png
+  AssetGenImage get playstore =>
+      const AssetGenImage('assets/images/luncher_icon/playstore.png');
+
   /// List of all assets
-  List<dynamic> get values => [logoFinie, iconLauncher];
+  List<dynamic> get values => [logoFinie, iconLauncher, playstore];
 }
 
-abstract final class Assets {
+abstract final class assets {
   static const String package = 'lpdv_tv';
 
   static const $AssetsImagesGen images = $AssetsImagesGen();

@@ -40,8 +40,9 @@ class _LiveSreenState extends State<LiveSreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: MyColors.primaryBlue,
+      backgroundColor: palette.canvas,
       body: SafeArea(
         top: true,
         child: SingleChildScrollView(
@@ -58,8 +59,8 @@ class _LiveSreenState extends State<LiveSreen> {
                         children: [
                           TextSpan(
                             text: "En direct ",
-                            style: GoogleFonts.inter(
-                              color: Colors.white,
+                            style: GoogleFonts.roboto(
+                              color: palette.text,
                               fontSize: 24.sp,
                               fontWeight: FontWeight.w800,
                             ),
@@ -78,7 +79,7 @@ class _LiveSreenState extends State<LiveSreen> {
                                 shape: BoxShape.circle,
                               ),
                               child: SvgPicture.asset(
-                                Assets.images.iconHome.iconHeart.path,
+                                assets.images.iconHome.iconHeart.path,
                               ),
                             )
                             .animate(delay: 350.ms)
@@ -138,7 +139,7 @@ class _LiveSreenState extends State<LiveSreen> {
                           children: [
                             CustomeCardWithTextAndIcon(
                               text: 'EN DIRECT',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.roboto(
                                 color: MyColors.primaryWhite,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 8.sp,
@@ -151,7 +152,7 @@ class _LiveSreenState extends State<LiveSreen> {
                             CustomeCardWithTextAndIcon(
                               text: '3 241',
                               textColor: MyColors.primaryWhite,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.roboto(
                                 color: MyColors.primaryWhite,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 8.sp,
@@ -176,8 +177,8 @@ class _LiveSreenState extends State<LiveSreen> {
                   children: [
                     Text(
                       'Culte du Dimanche Matin',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryWhite,
+                      style: GoogleFonts.roboto(
+                        color: palette.text,
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
                       ),
@@ -185,8 +186,8 @@ class _LiveSreenState extends State<LiveSreen> {
                     SizedBox(height: 3.h),
                     Text(
                       'Pasteur Jean Luc Moukala · LPDV',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryGray,
+                      style: GoogleFonts.roboto(
+                        color: palette.muted,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w400,
                       ),
@@ -194,8 +195,8 @@ class _LiveSreenState extends State<LiveSreen> {
                     SizedBox(height: 16.h),
                     Text(
                       'Rejoignez-nous pour ce culte dominical en direct depuis nos studios. Un temps de louange, de prière et de la Parole de Dieu.',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryGray,
+                      style: GoogleFonts.roboto(
+                        color: palette.muted,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w400,
                       ),
@@ -207,7 +208,7 @@ class _LiveSreenState extends State<LiveSreen> {
                       children: [
                         CustomeCardWithTextAndIcon(
                           text: 'Lire',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.roboto(
                             color: MyColors.primaryBlack,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
@@ -248,8 +249,8 @@ class _LiveSreenState extends State<LiveSreen> {
                     SizedBox(height: 10.h),
                     Text(
                       'Culte du Dimanche Matin',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryWhite,
+                      style: GoogleFonts.roboto(
+                        color: palette.text,
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
                       ),
@@ -261,8 +262,8 @@ class _LiveSreenState extends State<LiveSreen> {
                       children: [
                         Text(
                           'Culte du Dimanche Matin',
-                          style: GoogleFonts.inter(
-                            color: MyColors.primaryWhite,
+                          style: GoogleFonts.roboto(
+                            color: palette.text,
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w400,
                           ),
@@ -270,7 +271,7 @@ class _LiveSreenState extends State<LiveSreen> {
 
                         CustomeCardWithTextAndIcon(
                           text: 'En cours',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.roboto(
                             color: MyColors.primaryWhite,
                             fontWeight: FontWeight.w500,
                             fontSize: 10.sp,
@@ -293,22 +294,18 @@ class _LiveSreenState extends State<LiveSreen> {
                           border: Border(
                             top: index == 0
                                 ? BorderSide(
-                                    color: MyColors.primaryGray.withValues(
-                                      alpha: 0.7,
-                                    ),
+                                    color: palette.muted.withValues(alpha: 0.7),
                                   )
                                 : BorderSide.none,
                             bottom: BorderSide(
-                              color: MyColors.primaryGray.withValues(
-                                alpha: 0.7,
-                              ),
+                              color: palette.muted.withValues(alpha: 0.7),
                             ),
                           ),
                         ),
                         child: Text(
                           "13h30 Heure de Gloire",
-                          style: GoogleFonts.inter(
-                            color: MyColors.primaryGray,
+                          style: GoogleFonts.roboto(
+                            color: palette.muted,
                             fontWeight: FontWeight.w500,
                             fontSize: 14.sp,
                           ),

@@ -1,0 +1,86 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:lpdv_tv/core/model/api/api_result.dart';
+import 'package:lpdv_tv/core/model/error/exception.dart';
+
+/// Timeout par défaut pour les requêtes HTTP (30 secondes)
+const Duration defaultRequestTimeout = Duration(seconds: 30);
+
+/// Effectue une requête POST et retourne le résultat parsé
+Future<ApiResult<T>> postRequest<T>({
+  required http.Client client,
+  required String baseUrl,
+  required String endpoint,
+  required Object body,
+  required T Function(dynamic item) fromJson,
+  Map<String, String>? headers,
+  Duration timeout = defaultRequestTimeout,
+}) async {
+  try {
+    final response = await client
+        .post(
+          Uri.parse('$baseUrl/$endpoint'),
+          body: json.encode(body),
+          headers: headers ?? {'Content-Type': 'application/json'},
+        )
+        .timeout(timeout);
+
+    return _handleResponse(response, fromJson);
+  } on TimeoutException {
+    throw NetWorkException();
+  }
+}
+
+/// Effectue une requête GET et retourne le résultat parsé
+Future<ApiResult<T>> getRequest<T>({
+  required http.Client client,
+  required String baseUrl,
+  required String endpoint,
+  required T Function(dynamic item) fromJson,
+  Map<String, String>? headers,
+  Duration timeout = defaultRequestTimeout,
+}) async {
+  try {
+    final response = await client
+        .get(
+          Uri.parse('$baseUrl/$endpoint'),
+          headers: headers ?? {'Content-Type': 'application/json'},
+        )
+        .timeout(timeout);
+
+    return _handleResponse(response, fromJson);
+  } on TimeoutException {
+    throw NetWorkException();
+  }
+}
+
+/// Traite la réponse HTTP et retourne le résultat approprié
+ApiResult<T> _handleResponse<T>(
+  http.Response response,
+  T Function(dynamic item) fromJson,
+) {
+  if (response.statusCode == 200 && response.body.isNotEmpty) {
+    return ApiResult.fromResponse(response, fromJson);
+  } else if (response.statusCode == 401 || response.statusCode == 403) {
+    // Le message du backend (souvent technique) n'est pas affiché : un 401/403
+    // qui arrive ici a déjà échappé au renouvellement de token.
+    throw InternalException(
+      message: 'GlobalParams.ERROR_UNAUTHORIZED,',
+      code: ' FailureCode.errorUnauthorized',
+    );
+  } else if (response.statusCode == 404) {
+    throw NotFoundException();
+  } else if (response.statusCode >= 500) {
+    var message = 'Une erreur serveur est survenue';
+    try {
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      message = (body['error'] as String?) ?? message;
+    } catch (_) {
+      message = 'Une erreur est survenue. Veuillez réessayer plus tard.';
+    }
+    throw InternalException(message: message);
+  } else {
+    throw ServerException();
+  }
+}

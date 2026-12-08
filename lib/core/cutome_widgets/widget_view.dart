@@ -1,13 +1,8 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:sliver_tools/sliver_tools.dart';
-
-
-
-
 
 /// AppBar personnalisée avec bouton retour et icônes d'actions
 // class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -66,43 +61,39 @@ class _HomeScaffoldOverViewState extends State<HomeScaffoldOverView> {
         SliverStack(
           children: [
             // if (widget.showBackground)
-              SliverToBoxAdapter(
-                child: Container(
-                  height: 1.sh,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black,
-                        Colors.black,
-                        Colors.grey.shade600,
-                        Colors.grey.shade400.withValues(alpha: 0.5),
-                        Colors.grey.shade200.withValues(alpha: 0.3),
-                        Colors.white,
-                        Colors.white,
-                      ],
-                      stops: const [
-                        0.0, // noir pur
-                        0.35, // noir jusqu'à 35%
-                        0.42, // transition douce vers gris
-                        0.47, // milieu du gris
-                        0.52, // fin du gris
-                        0.58, // blanc commence
-                        1.0, // blanc pur
-                      ],
-                    ),
+            SliverToBoxAdapter(
+              child: Container(
+                height: 1.sh,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black,
+                      Colors.black,
+                      Colors.grey.shade600,
+                      Colors.grey.shade400.withValues(alpha: 0.5),
+                      Colors.grey.shade200.withValues(alpha: 0.3),
+                      Colors.white,
+                      Colors.white,
+                    ],
+                    stops: const [
+                      0.0, // noir pur
+                      0.35, // noir jusqu'à 35%
+                      0.42, // transition douce vers gris
+                      0.47, // milieu du gris
+                      0.52, // fin du gris
+                      0.58, // blanc commence
+                      1.0, // blanc pur
+                    ],
                   ),
                 ),
               ),
+            ),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               sliver: SliverMainAxisGroup(
-                slivers: [
-                  ...widget.sliverList.map(
-                    (e) => e,
-                  ),
-                ],
+                slivers: [...widget.sliverList.map((e) => e)],
               ),
             ),
           ],
@@ -139,16 +130,13 @@ class CustomRefreshIndicator extends StatelessWidget {
   }
 }
 
-
-
-
 /// Widget personnalisé pour afficher un texte avec une icône dans un conteneur
 //ignore: must_be_immutable
 class CustomeCardWithTextAndIcon extends StatelessWidget {
-   CustomeCardWithTextAndIcon({
+  CustomeCardWithTextAndIcon({
     super.key,
     required this.text,
-     this.textColor,
+    this.textColor,
     required this.backgroundColor,
     this.borderColor,
     this.icon,
@@ -188,13 +176,122 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
           ],
           Text(
             text,
-            style: style ?? GoogleFonts.inter(
-              color: textColor?? Colors.black,
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w400,
-            ),
+            style:
+                style ??
+                GoogleFonts.roboto(
+                  color: textColor ?? Colors.black,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w400,
+                ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// --------------------------- PRIMAIRE BUTTON ---------------------------
+/// -----------------------------------------------------------------------
+/// -----------------------------------------------------------------------
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.backgroundColor,
+    this.colorText,
+    this.borderSideColor,
+    this.borderRadius = 9,
+    this.fontWeight = FontWeight.w600,
+    this.fontSize = 14,
+    this.letterSpacing = 0.5,
+    this.customIcon,
+    this.iconColor = Colors.transparent,
+  });
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool isLoading;
+  final Color? backgroundColor;
+  final Color? colorText;
+  final Color? borderSideColor;
+  final double borderRadius;
+  final FontWeight fontWeight;
+  final double fontSize;
+  final double? letterSpacing;
+  final Widget? customIcon;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    // Désactivé ou en chargement : fond et libellé neutres (décision du
+    // 2026-10-08), cf. docs/design-system/roadmap.md.
+    final isDisabled = isLoading || onPressed == null;
+    return SizedBox(
+      width: double.infinity,
+      height: 40.h,
+      child: ElevatedButton(
+        onPressed: isDisabled ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: backgroundColor ?? MyColors.primaryOrange,
+          foregroundColor: MyColors.primaryBlack,
+          disabledBackgroundColor: MyColors.primaryOrange.withValues(
+            alpha: 0.5,
+          ),
+          disabledForegroundColor: Colors.grey,
+          overlayColor: MyColors.primaryBlack.withValues(alpha: 0.12),
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: borderSideColor ?? Colors.transparent),
+            borderRadius: BorderRadius.circular(borderRadius),
+          ),
+          elevation: 0,
+        ),
+        child: isLoading
+            ? SizedBox(
+                width: 20.w,
+                height: 20.w,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    MyColors.primaryWhite,
+                  ),
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 20, color: iconColor),
+                    SizedBox(width: 8.w),
+                  ],
+                  if (customIcon != null) ...[
+                    customIcon!,
+                    SizedBox(width: 8.w),
+                  ],
+                  // Réduit le libellé seulement s'il ne tient pas (taille de
+                  // texte système agrandie), au lieu de déborder.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: GoogleFonts.roboto(
+                          color:
+                              colorText ??
+                              (isDisabled
+                                  ? Colors.grey
+                                  : MyColors.primaryBlack),
+                          fontWeight: fontWeight,
+                          letterSpacing: letterSpacing,
+                          fontSize: fontSize.sp,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

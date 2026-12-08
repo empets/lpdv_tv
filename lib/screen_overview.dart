@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
 import 'package:lpdv_tv/feature/view_more/prensentation/page/view_more_screen.dart';
@@ -21,9 +22,10 @@ class _OverviewScreenState extends State<OverviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: MyColors.primaryBlue,
-      appBar: AppBar(backgroundColor: MyColors.primaryBlue, elevation: 0),
+      backgroundColor: palette.canvas,
+      appBar: AppBar(backgroundColor: palette.canvas, elevation: 0),
       body: SafeArea(
         top: true,
         child: RefreshIndicator(
@@ -35,40 +37,41 @@ class _OverviewScreenState extends State<OverviewScreen> {
               HomeScreen(),
               LiveSreen(isActive: _currentIndex == 1),
               ViewMoreScreen(),
+              ParametresScreen(),
             ],
           ),
         ),
       ),
       bottomNavigationBar:
           BottomNavigationBar(
-                backgroundColor: MyColors.primaryBlue,
+                backgroundColor: palette.canvas,
                 selectedItemColor: MyColors.primaryOrange,
-                unselectedItemColor: Colors.white,
+                unselectedItemColor: palette.muted,
                 elevation: 0,
-                selectedLabelStyle: GoogleFonts.inter(
+                selectedLabelStyle: GoogleFonts.roboto(
                   color: MyColors.primaryOrange,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
                 ),
-                unselectedLabelStyle: GoogleFonts.inter(
-                  color: Colors.white,
+                unselectedLabelStyle: GoogleFonts.roboto(
+                  color: palette.muted,
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,
                 ),
                 items: [
                   BottomNavigationBarItem(
-                    backgroundColor: MyColors.primaryBlue,
+                    backgroundColor: palette.canvas,
                     icon: Icon(Icons.home),
                     label: 'Home',
                   ),
                   BottomNavigationBarItem(
-                    backgroundColor: MyColors.primaryBlue,
+                    // backgrouwndColor: MyColors.primaryBlue,
                     icon: SvgPicture.asset(
-                      Assets.images.iconLiving.iconLiving.path,
+                      assets.images.iconLiving.iconLiving.path,
                       colorFilter: ColorFilter.mode(
                         _currentIndex == 1
                             ? MyColors.primaryOrange
-                            : Colors.white,
+                            : palette.muted,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -76,9 +79,14 @@ class _OverviewScreenState extends State<OverviewScreen> {
                   ),
 
                   BottomNavigationBarItem(
-                    backgroundColor: MyColors.primaryBlue,
+                    backgroundColor: palette.canvas,
                     icon: Icon(Icons.more_vert_outlined),
                     label: 'Plus',
+                  ),
+                  BottomNavigationBarItem(
+                    backgroundColor: palette.canvas,
+                    icon: Icon(Icons.person_outline),
+                    label: 'Compte',
                   ),
                 ],
 

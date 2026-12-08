@@ -18,49 +18,50 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
     {
       'title': 'Émissions',
       'subTitle': 'Tous nos programmes',
-      'icon': Assets.images.iconPlus.iconPlayeVideo.path,
+      'icon': assets.images.iconPlus.iconPlayeVideo.path,
     },
     {
       'title': 'Concerts & Événements',
       'subTitle': 'Agenda et billetterie',
-      'icon': Assets.images.iconPlus.iconCalendar.path,
+      'icon': assets.images.iconPlus.iconCalendar.path,
     },
     {
       'title': 'Librairie',
       'subTitle': 'Livres, CD, DVD',
-      'icon': Assets.images.iconPlus.iconLibrayrie.path,
+      'icon': assets.images.iconPlus.iconLibrayrie.path,
     },
     {
       'title': 'Intervenants',
       'subTitle': 'Nos pasteurs et enseignants',
-      'icon': Assets.images.iconPlus.iconIntervenant.path,
+      'icon': assets.images.iconPlus.iconIntervenant.path,
     },
     {
       'title': 'Églises',
       'subTitle': 'Trouver une église',
-      'icon': Assets.images.iconPlus.iconChurch.path,
+      'icon': assets.images.iconPlus.iconChurch.path,
     },
     {
       'title': 'Faire un don',
       'subTitle': 'Soutenir la mission',
-      'icon': Assets.images.iconPlus.iconGift.path,
+      'icon': assets.images.iconPlus.iconGift.path,
     },
     {
       'title': 'Demande de prière',
       'subTitle': 'Nous confier vos besoins',
-      'icon': Assets.images.iconPlus.iconDemandePriere.path,
+      'icon': assets.images.iconPlus.iconDemandePriere.path,
     },
     {
       'title': 'Devenir partenaire',
       'subTitle': 'S\'engager avec nous',
-      'icon': Assets.images.iconPlus.iconPartenaire.path,
+      'icon': assets.images.iconPlus.iconPartenaire.path,
     },
   ];
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: MyColors.primaryBlue,
+      backgroundColor: palette.canvas,
       body: SafeArea(
         top: true,
         bottom: true,
@@ -77,7 +78,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                   margin: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
                   padding: EdgeInsets.all(14.w),
                   decoration: BoxDecoration(
-                    color: Color(0xFF131216),
+                    color: palette.surface,
                     borderRadius: BorderRadius.circular(17.r),
                   ),
                   child: Row(
@@ -94,7 +95,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                             child: index != 0
                                 ? SvgPicture.asset(item['icon'])
                                 : Image.asset(
-                                    Assets.images.iconPlus.iconPlayeVideo.path,
+                                    assets.images.iconPlus.iconPlayeVideo.path,
                                   ),
                           ),
                           SizedBox(width: 15.w),
@@ -103,16 +104,16 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                             children: [
                               Text(
                                 item['title'],
-                                style: GoogleFonts.inter(
-                                  color: MyColors.primaryWhite,
+                                style: GoogleFonts.roboto(
+                                  color: palette.text,
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
                                 item['subTitle'],
-                                style: GoogleFonts.inter(
-                                  color: MyColors.primaryGray,
+                                style: GoogleFonts.roboto(
+                                  color: palette.muted,
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w400,
                                 ),
@@ -125,7 +126,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                       Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 18.w,
-                        color: MyColors.primaryGray,
+                        color: palette.muted,
                         fontWeight: FontWeight.w600,
                       ),
                     ],
@@ -137,7 +138,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                 margin: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
                 padding: EdgeInsets.all(14.w),
                 decoration: BoxDecoration(
-                  color: Color(0xFF131216),
+                  color: palette.surface,
                   borderRadius: BorderRadius.circular(17.r),
                 ),
                 child: Row(
@@ -152,7 +153,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                             borderRadius: BorderRadius.circular(10.r),
                           ),
                           child: SvgPicture.asset(
-                            Assets.images.iconPlus.iconCalendar.path,
+                            assets.images.iconPlus.iconCalendar.path,
                           ),
                         ),
                         SizedBox(width: 15.w),
@@ -161,16 +162,16 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                           children: [
                             Text(
                               "L'Évangile au cœur de chaqu",
-                              style: GoogleFonts.inter(
-                                color: MyColors.primaryWhite,
+                              style: GoogleFonts.roboto(
+                                color: palette.text,
                                 fontSize: 15.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
                               "Prédications · Enseignements",
-                              style: GoogleFonts.inter(
-                                color: MyColors.primaryGray,
+                              style: GoogleFonts.roboto(
+                                color: palette.muted,
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -183,7 +184,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                     Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 18.w,
-                      color: MyColors.primaryGray,
+                      color: palette.muted,
                       fontWeight: FontWeight.w600,
                     ),
                   ],

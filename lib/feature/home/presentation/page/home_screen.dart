@@ -12,9 +12,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return SafeArea(
       child: Container(
-        color: MyColors.primaryBlue,
+        color: palette.canvas,
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -31,7 +32,7 @@ class HomeScreen extends StatelessWidget {
                 child: Stack(
                   children: [
                     Image.asset(
-                      Assets.images.iconHome.image1.path,
+                      assets.images.iconHome.image1.path,
                       fit: BoxFit.cover,
                       height: 0.28.sh,
                       width: double.infinity,
@@ -50,10 +51,10 @@ class HomeScreen extends StatelessWidget {
                               // Colors.black,
                               // Colors.black,
                               // Colors.grey.shade600,
-                              Color(0xFF050814).withValues(alpha: 0.2),
-                              Color(0xFF050814).withValues(alpha: 0.3),
-                              Color(0xFF050814),
-                              Color(0xFF050814),
+                              palette.canvas.withValues(alpha: 0.2),
+                              palette.canvas.withValues(alpha: 0.3),
+                              palette.canvas,
+                              palette.canvas,
                             ],
                             stops: const [
                               // 0.0, // noir pur
@@ -72,20 +73,19 @@ class HomeScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               CustomeCardWithTextAndIcon(
-                                    text: 'À la une',
-                                    textColor: MyColors.primaryBlack,
-                                    backgroundColor: MyColors.primaryOrange,
-                                    withIcon: false,
-                                    borderRadius: BorderRadius.circular(16.r),
-                                  ),
-                                 
+                                text: 'À la une',
+                                textColor: MyColors.primaryBlack,
+                                backgroundColor: MyColors.primaryOrange,
+                                withIcon: false,
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
 
                               Container(
                                 margin: EdgeInsets.symmetric(vertical: 8.h),
                                 child: Text(
                                   "L'Évangile au cœur de chaque foyer",
-                                  style: GoogleFonts.inter(
-                                    color: MyColors.primaryWhite,
+                                  style: GoogleFonts.roboto(
+                                    color: palette.text,
                                     fontSize: 18.sp,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -93,7 +93,7 @@ class HomeScreen extends StatelessWidget {
                               ),
                               Text(
                                 "Prédications · Enseignements · Louange",
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.roboto(
                                   color: MyColors.primaryOrange,
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.w400,
@@ -114,30 +114,31 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Container(
                       margin: EdgeInsets.only(top: 4.h),
-                      child: CustomeCardWithTextAndIcon(
-                        text: 'Regarder',
-                        style: GoogleFonts.inter(
-                          color: MyColors.primaryBlack,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        backgroundColor: MyColors.primaryOrange,
-                        withIcon: true,
-                        icon: Icons.play_arrow_outlined,
-                        iconColor: MyColors.primaryBlack,
-                        borderRadius: BorderRadius.circular(16.r),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>  VideoPlayerScreen(),
-                            ),
-                          );
-                        },
-                      ).animate(delay: 350.ms).fadeIn(duration: 600.ms).slideY(
-                    begin: 0.2,
-                    end: 0,
-                  ),
+                      child:
+                          CustomeCardWithTextAndIcon(
+                                text: 'Regarder',
+                                style: GoogleFonts.roboto(
+                                  color: MyColors.primaryBlack,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                backgroundColor: MyColors.primaryOrange,
+                                withIcon: true,
+                                icon: Icons.play_arrow_outlined,
+                                iconColor: MyColors.primaryBlack,
+                                borderRadius: BorderRadius.circular(16.r),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => VideoPlayerScreen(),
+                                    ),
+                                  );
+                                },
+                              )
+                              .animate(delay: 350.ms)
+                              .fadeIn(duration: 600.ms)
+                              .slideY(begin: 0.2, end: 0),
                     ),
                     SizedBox(width: 25.w),
 
@@ -145,7 +146,7 @@ class HomeScreen extends StatelessWidget {
                       margin: EdgeInsets.only(top: 4.h),
                       child: CustomeCardWithTextAndIcon(
                         text: 'Découvrir',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.roboto(
                           color: MyColors.primaryOrange,
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
@@ -166,74 +167,66 @@ class HomeScreen extends StatelessWidget {
               SizedBox(height: 12.h),
 
               Container(
-                    margin: EdgeInsets.symmetric(horizontal: 7.w),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 8.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: MyColors.primaryRed.withValues(alpha: 0.3),
-                      border: Border.all(
-                        color: MyColors.primaryRed.withValues(alpha: 0.5),
-                      ),
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                margin: EdgeInsets.symmetric(horizontal: 7.w),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: MyColors.primaryRed.withValues(alpha: 0.3),
+                  border: Border.all(
+                    color: MyColors.primaryRed.withValues(alpha: 0.5),
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
                       children: [
-                        Row(
+                        Icon(
+                          Icons.circle,
+                          color: MyColors.primaryRed,
+                          size: 10.w,
+                        ),
+                        SizedBox(width: 10.w),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.circle,
-                              color: MyColors.primaryRed,
-                              size: 10.w,
+                            Text(
+                              'En direct',
+                              style: GoogleFonts.roboto(
+                                color: const Color.fromARGB(255, 229, 11, 33),
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
-                            SizedBox(width: 10.w),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'En direct',
-                                  style: GoogleFonts.inter(
-                                    color: const Color.fromARGB(
-                                      255,
-                                      229,
-                                      11,
-                                      33,
-                                    ),
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                Text(
-                                  'Culte du Dimanche Matin',
-                                  style: GoogleFonts.inter(
-                                    color: MyColors.primaryWhite,
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  'LPDV Live — 3 241 spectateurs',
-                                  style: GoogleFonts.inter(
-                                    color: MyColors.primaryGray,
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              'Culte du Dimanche Matin',
+                              style: GoogleFonts.roboto(
+                                color: palette.text,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              'LPDV Live — 3 241 spectateurs',
+                              style: GoogleFonts.roboto(
+                                color: palette.muted,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
-
-                        CutomePlayButton().animate(delay: 350.ms).fadeIn(duration: 600.ms).slideY(
-                    begin: 0.2,
-                    end: 0,
-                  ),
                       ],
                     ),
-                  ),
-                 
+
+                    CutomePlayButton()
+                        .animate(delay: 350.ms)
+                        .fadeIn(duration: 600.ms)
+                        .slideY(begin: 0.2, end: 0),
+                  ],
+                ),
+              ),
+
               SizedBox(height: 6.h),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
@@ -241,7 +234,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     CustomeEventTitleCard(title: 'En ce moment'),
 
-                    Container(
+                    SizedBox(
                       height: 0.2.sh,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
@@ -267,7 +260,7 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     CustomeEventTitleCard(title: 'Nos Émissions'),
-                    Container(
+                    SizedBox(
                       height: 0.2.sh,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
@@ -291,7 +284,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     CustomeEventTitleCard(title: 'Concerts & Événements'),
 
-                    Container(
+                    SizedBox(
                       height: 0.2.sh,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
@@ -314,14 +307,14 @@ class HomeScreen extends StatelessWidget {
                 margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 30),
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
                 decoration: BoxDecoration(
-                  border: Border.all(color: MyColors.primaryGray),
+                  border: Border.all(color: palette.muted),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Image.asset(
-                      Assets.images.iconHome.iconPersonneFrees.path,
+                      assets.images.iconHome.iconPersonneFrees.path,
                       height: 24.h,
                     ),
                     SizedBox(width: 10.w),
@@ -331,8 +324,8 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Demande de prière',
-                            style: GoogleFonts.inter(
-                              color: MyColors.primaryWhite,
+                            style: GoogleFonts.roboto(
+                              color: palette.text,
                               fontSize: 18.sp,
                               fontWeight: FontWeight.w700,
                             ),
@@ -340,8 +333,8 @@ class HomeScreen extends StatelessWidget {
                           SizedBox(height: 5.h),
                           Text(
                             'Vous souhaitez partager un sujet de prière ? \nNotre équipe prie pour vous.',
-                            style: GoogleFonts.inter(
-                              color: MyColors.primaryGray,
+                            style: GoogleFonts.roboto(
+                              color: palette.muted,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w400,
                             ),
@@ -349,7 +342,7 @@ class HomeScreen extends StatelessWidget {
                           SizedBox(height: 18.h),
                           CustomeCardWithTextAndIcon(
                             text: 'Envoyer une demande',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: MyColors.primaryOrange,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
@@ -382,15 +375,23 @@ class HomeScreen extends StatelessWidget {
 class CustomeAppHeader extends StatelessWidget {
   const CustomeAppHeader({
     super.key,
-     this.isHomeScreen = true
+    this.isHomeScreen = true,
+    this.horizontal = 12,
+    this.vertical = 8,
   });
 
   final bool isHomeScreen;
+  final double horizontal;
+  final double vertical;
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontal.w,
+        vertical: vertical.h,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -399,15 +400,15 @@ class CustomeAppHeader extends StatelessWidget {
               children: [
                 TextSpan(
                   text: "LPDV ",
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
+                  style: GoogleFonts.roboto(
+                    color: palette.text,
                     fontSize: 22.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 TextSpan(
                   text: "TV",
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.roboto(
                     color: MyColors.primaryOrange,
                     fontSize: 22.sp,
                     fontWeight: FontWeight.w800,
@@ -417,29 +418,27 @@ class CustomeAppHeader extends StatelessWidget {
             ),
           ),
           if (isHomeScreen)
-          Row(
-            children: [
-              SvgPicture.asset(Assets.images.iconHome.iconSearch.path),
-              SizedBox(width: 16.w),
-              SvgPicture.asset(
-                Assets.images.iconHome.iconNotification.path,
-              ),
-              SizedBox(width: 7.w),
-              // Container(
-              //       padding: EdgeInsets.all(5.w),
-              //       decoration: BoxDecoration(
-              //         color: MyColors.primaryOrange,
-              //         shape: BoxShape.circle,
-              //       ),
-              //       child: SvgPicture.asset(
-              //         assets.images.iconHome.iconHeart,
-              //       ),
-              //     )
-              //     .animate(delay: 350.ms)
-              //     .fadeIn(duration: 600.ms)
-              //     .slideY(begin: 0.2, end: 0),
-            ],
-          ),
+            Row(
+              children: [
+                SvgPicture.asset(assets.images.iconHome.iconSearch.path),
+                SizedBox(width: 16.w),
+                SvgPicture.asset(assets.images.iconHome.iconNotification.path),
+                SizedBox(width: 7.w),
+                // Container(
+                //       padding: EdgeInsets.all(5.w),
+                //       decoration: BoxDecoration(
+                //         color: MyColors.primaryOrange,
+                //         shape: BoxShape.circle,
+                //       ),
+                //       child: SvgPicture.asset(
+                //         assets.images.iconHome.iconHeart,
+                //       ),
+                //     )
+                //     .animate(delay: 350.ms)
+                //     .fadeIn(duration: 600.ms)
+                //     .slideY(begin: 0.2, end: 0),
+              ],
+            ),
         ],
       ),
     );
@@ -452,14 +451,15 @@ class CustomeEventTitleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Container(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             title,
-            style: GoogleFonts.inter(
-              color: MyColors.primaryWhite,
+            style: GoogleFonts.roboto(
+              color: palette.text,
               fontSize: 18.sp,
               fontWeight: FontWeight.w700,
             ),
@@ -468,7 +468,7 @@ class CustomeEventTitleCard extends StatelessWidget {
             children: [
               Text(
                 'Tout voir',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.roboto(
                   color: MyColors.primaryOrange,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w400,
@@ -529,7 +529,7 @@ class CutomeEventCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Image.asset(
-                    Assets.images.iconHome.image2.path,
+                    assets.images.iconHome.image2.path,
                     fit: BoxFit.cover,
                     height: 0.17.sh,
                     width: 0.6.sw,
@@ -543,7 +543,7 @@ class CutomeEventCard extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Color(0xFF050814).withValues(alpha: 0.9),
+                          MyColors.primaryBlue.withValues(alpha: 0.9),
                         ],
                       ),
                     ),
@@ -571,7 +571,7 @@ class CutomeEventCard extends StatelessWidget {
                       alignment: Alignment.centerRight,
                       child: CustomeCardWithTextAndIcon(
                         text: eventNowDuration ?? '',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.roboto(
                           color: MyColors.primaryWhite,
                           fontSize: 8.sp,
                           fontWeight: FontWeight.w700,
@@ -595,7 +595,7 @@ class CutomeEventCard extends StatelessWidget {
                       children: [
                         CustomeCardWithTextAndIcon(
                           text: eventNowType ?? '',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.roboto(
                             color: MyColors.primaryOrange,
                             fontSize: 9.sp,
                             fontWeight: FontWeight.w700,
@@ -611,10 +611,10 @@ class CutomeEventCard extends StatelessWidget {
                           ),
                           borderRadius: BorderRadius.circular(16.r),
                         ),
-                        CutomePlayButton().animate(delay: 350.ms).fadeIn(duration: 600.ms).slideY(
-                    begin: 0.2,
-                    end: 0,
-                  ),
+                        CutomePlayButton()
+                            .animate(delay: 350.ms)
+                            .fadeIn(duration: 600.ms)
+                            .slideY(begin: 0.2, end: 0),
                       ],
                     ),
                     SizedBox(height: 6.h),
@@ -628,10 +628,10 @@ class CutomeEventCard extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0xFF050814).withValues(alpha: 0.2),
-                            Color(0xFF050814).withValues(alpha: 0.3),
-                            Color(0xFF050814),
-                            Color(0xFF050814),
+                            MyColors.primaryBlue.withValues(alpha: 0.2),
+                            MyColors.primaryBlue.withValues(alpha: 0.3),
+                            MyColors.primaryBlue,
+                            MyColors.primaryBlue,
                           ],
                           stops: const [
                             0.47, // milieu du gris
@@ -646,7 +646,7 @@ class CutomeEventCard extends StatelessWidget {
                         children: [
                           Text(
                             title ?? '',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: MyColors.primaryWhite,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
@@ -655,7 +655,7 @@ class CutomeEventCard extends StatelessWidget {
                           SizedBox(height: 3.h),
                           Text(
                             description ?? '',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: Color(0xFF8A8A8A),
                               fontSize: 9.sp,
                               fontWeight: FontWeight.w400,
@@ -677,7 +677,7 @@ class CutomeEventCard extends StatelessWidget {
                           margin: EdgeInsets.symmetric(vertical: 3.h),
                           child: Text(
                             title ?? '',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: MyColors.primaryWhite,
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w400,
@@ -686,7 +686,7 @@ class CutomeEventCard extends StatelessWidget {
                         ),
                         Text(
                           description ?? '',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.roboto(
                             color: MyColors.primaryOrange,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w400,
@@ -705,7 +705,7 @@ class CutomeEventCard extends StatelessWidget {
                           margin: EdgeInsets.symmetric(vertical: 3.h),
                           child: Text(
                             title ?? '',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: MyColors.primaryWhite,
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w400,
@@ -723,7 +723,7 @@ class CutomeEventCard extends StatelessWidget {
                             SizedBox(width: 4.w),
                             Text(
                               description ?? '',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.roboto(
                                 color: MyColors.primaryOrange,
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w400,
@@ -743,7 +743,7 @@ class CutomeEventCard extends StatelessWidget {
                             SizedBox(width: 4.w),
                             Text(
                               subdescription ?? '',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.roboto(
                                 color: MyColors.primaryWhite,
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w400,
@@ -755,12 +755,12 @@ class CutomeEventCard extends StatelessWidget {
                     ),
                   ],
 
-                   if (isPlayerSection) ...[
+                  if (isPlayerSection) ...[
                     Align(
                       alignment: Alignment.centerRight,
                       child: CustomeCardWithTextAndIcon(
                         text: eventNowDuration ?? '',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.roboto(
                           color: MyColors.primaryWhite,
                           fontSize: 8.sp,
                           fontWeight: FontWeight.w700,
@@ -779,8 +779,6 @@ class CutomeEventCard extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: .1.sh),
-               
-                  
 
                     Container(
                       width: 0.6.sw,
@@ -791,10 +789,10 @@ class CutomeEventCard extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color(0xFF050814).withValues(alpha: 0.2),
-                            Color(0xFF050814).withValues(alpha: 0.3),
-                            Color(0xFF050814),
-                            Color(0xFF050814),
+                            MyColors.primaryBlue.withValues(alpha: 0.2),
+                            MyColors.primaryBlue.withValues(alpha: 0.3),
+                            MyColors.primaryBlue,
+                            MyColors.primaryBlue,
                           ],
                           stops: const [
                             0.47, // milieu du gris
@@ -809,7 +807,7 @@ class CutomeEventCard extends StatelessWidget {
                         children: [
                           Text(
                             title ?? '',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: MyColors.primaryWhite,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
@@ -818,7 +816,7 @@ class CutomeEventCard extends StatelessWidget {
                           SizedBox(height: 3.h),
                           Text(
                             description ?? '',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: Color(0xFF8A8A8A),
                               fontSize: 9.sp,
                               fontWeight: FontWeight.w400,
@@ -830,7 +828,6 @@ class CutomeEventCard extends StatelessWidget {
                       ),
                     ),
                   ],
-
                 ],
               ),
             ),
@@ -902,7 +899,8 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: padding ?? EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+        padding:
+            padding ?? EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
         decoration: BoxDecoration(
           color: backgroundColor,
           border: borderColor ?? Border.all(color: backgroundColor),
@@ -923,7 +921,7 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
               text,
               style:
                   style ??
-                  GoogleFonts.inter(
+                  GoogleFonts.roboto(
                     color: textColor ?? Colors.black,
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,

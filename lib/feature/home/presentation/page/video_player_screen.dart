@@ -11,21 +11,22 @@ class VideoPlayerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: MyColors.primaryBlue,
+      backgroundColor: palette.canvas,
       appBar: AppBar(
-        backgroundColor: MyColors.primaryBlue,
-        leading:CustomeBackNavigator(),
+        backgroundColor: palette.canvas,
+        leading: CustomeBackNavigator(),
       ),
       body: SafeArea(
         top: true,
         child: SingleChildScrollView(
           child: Column(
             children: [
-               CustomVideoPlayer(
-          url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-        ),
-              
+              CustomVideoPlayer(
+                url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+              ),
+
               // Stack(
               //   children: [
               //     Container(
@@ -78,7 +79,6 @@ class VideoPlayerScreen extends StatelessWidget {
               //   height: 0.7.h,
               //   color: MyColors.primaryGray.withValues(alpha: 0.4),
               // ),
-
               Container(
                 margin: EdgeInsets.symmetric(vertical: 16.h),
                 padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -91,7 +91,7 @@ class VideoPlayerScreen extends StatelessWidget {
                         children: [
                           CustomeCardWithTextAndIcon(
                             text: 'Prédication',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.roboto(
                               color: MyColors.primaryOrange,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
@@ -111,20 +111,18 @@ class VideoPlayerScreen extends StatelessWidget {
 
                           CustomeCardWithTextAndIcon(
                             text: '43 min',
-                            style: GoogleFonts.inter(
-                              color: MyColors.primaryWhite,
+                            style: GoogleFonts.roboto(
+                              color: palette.text,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
                             ),
-                            borderColor: Border.all(
-                              color: MyColors.primaryGray,
-                            ),
-                            backgroundColor: MyColors.primaryGray.withValues(
+                            borderColor: Border.all(color: palette.muted),
+                            backgroundColor: palette.muted.withValues(
                               alpha: 0.2,
                             ),
                             withIcon: true,
                             icon: Icons.access_time_rounded,
-                            iconColor: MyColors.primaryWhite,
+                            iconColor: palette.text,
                             padding: EdgeInsets.symmetric(
                               horizontal: 12.w,
                               vertical: 6.h,
@@ -138,16 +136,16 @@ class VideoPlayerScreen extends StatelessWidget {
 
                     Text(
                       'La Puissance de la Prière',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryWhite,
+                      style: GoogleFonts.roboto(
+                        color: palette.text,
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       'Pasteur Jean Luc · Hier',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryGray,
+                      style: GoogleFonts.roboto(
+                        color: palette.muted,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w400,
                       ),
@@ -157,7 +155,7 @@ class VideoPlayerScreen extends StatelessWidget {
                       children: [
                         CustomeCardWithTextAndIcon(
                           text: 'Lire',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.roboto(
                             color: MyColors.primaryBlack,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
@@ -198,42 +196,42 @@ class VideoPlayerScreen extends StatelessWidget {
                     SizedBox(height: 16.h),
                     Divider(
                       height: 0.7.h,
-                      color: MyColors.primaryGray.withValues(alpha: 0.4),
+                      color: palette.muted.withValues(alpha: 0.4),
                     ),
                     SizedBox(height: 16.h),
 
-                      Text(
-                        'À propos',
-                        style: GoogleFonts.inter(
-                          color: MyColors.primaryWhite,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    SizedBox(height: 16.h),
                     Text(
-                      'Une rencontre puissante avec la Parole de Dieu. Laissez-vous toucher par ce message qui transforme les vies et apporte l\'espérance.',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryGray,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                     SizedBox(height: 16.h),
-                    Divider(
-                      height: 0.7.h,
-                      color: MyColors.primaryGray.withValues(alpha: 0.4),
-                    ),
-                    SizedBox(height: 16.h),
-                      Text(
-                      'Contenus similaires',
-                      style: GoogleFonts.inter(
-                        color: MyColors.primaryWhite,
+                      'À propos',
+                      style: GoogleFonts.roboto(
+                        color: palette.text,
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                       Container(
+                    SizedBox(height: 16.h),
+                    Text(
+                      'Une rencontre puissante avec la Parole de Dieu. Laissez-vous toucher par ce message qui transforme les vies et apporte l\'espérance.',
+                      style: GoogleFonts.roboto(
+                        color: palette.muted,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Divider(
+                      height: 0.7.h,
+                      color: palette.muted.withValues(alpha: 0.4),
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'Contenus similaires',
+                      style: GoogleFonts.roboto(
+                        color: palette.text,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(
                       height: 0.2.sh,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,

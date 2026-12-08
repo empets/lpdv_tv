@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,8 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-
-
 
 // class CustomVideoPlayer extends StatefulWidget {
 //   final String url;
@@ -313,7 +310,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 //               // --------------------------------------------------
 //               // VIDEO
 //               // --------------------------------------------------
-      
+
 //               Container(
 //                 margin: EdgeInsets.symmetric(vertical: 20.h),
 //                 child: Video(
@@ -321,14 +318,14 @@ import 'package:media_kit_video/media_kit_video.dart';
 //                   fill: MyColors.primaryBlue,
 //                 ),
 //               ),
-      
+
 //               // --------------------------------------------------
 //               // CONTROLES
 //               // --------------------------------------------------
-      
+
 //               if (_showControls)
 //                 _buildControls(),
-               
+
 //             ],
 //           ),
 //         ),
@@ -494,7 +491,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 //           //     ],
 //           //   ),
 //           // ),
-       
+
 //         ],
 //       ),
 //     );
@@ -633,11 +630,6 @@ import 'package:media_kit_video/media_kit_video.dart';
 //   }
 // }
 
-
-
-
-
-
 class CustomVideoPlayer extends StatefulWidget {
   final String url;
   final String? title;
@@ -716,8 +708,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
       if (widget.autoPlay) {
         await Future.delayed(const Duration(milliseconds: 500));
         await _player.play();
-      }
-      else if(!widget.autoPlay) {
+      } else if (!widget.autoPlay) {
         await _player.pause();
       }
 
@@ -725,9 +716,9 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     } catch (e) {
       debugPrint('❌ Erreur: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Erreur: $e')));
       }
     }
   }
@@ -765,7 +756,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     }
   }
 
-   void _togglePip() {
+  void _togglePip() {
     setState(() => _isPipMode = !_isPipMode);
     if (!_isPipMode) {
       _showControlsTemporarily();
@@ -780,28 +771,35 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
   }
 
   void _showSpeedDialog() {
+    final palette = MyPalette.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: MyColors.primaryWhite,
+      backgroundColor: palette.surface,
       builder: (context) {
         final speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-            
-              ...speeds
-                .map((speed) => Container(
+              ...speeds.map(
+                (speed) => Container(
                   margin: EdgeInsets.symmetric(horizontal: 6.w),
-                  decoration:  BoxDecoration(
-                    border: _currentSpeed == speed ? Border.all(color: MyColors.primaryGray) : null,
+                  decoration: BoxDecoration(
+                    border: _currentSpeed == speed
+                        ? Border.all(color: palette.muted)
+                        : null,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: ListTile(
                     title: Row(
                       children: [
-                      
-                        Text('${speed}x', style: GoogleFonts.inter(color: MyColors.primaryBlack, fontSize: 12.sp),),
+                        Text(
+                          '${speed}x',
+                          style: GoogleFonts.roboto(
+                            color: palette.text,
+                            fontSize: 12.sp,
+                          ),
+                        ),
                       ],
                     ),
                     trailing: _currentSpeed == speed
@@ -813,8 +811,9 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                       Navigator.pop(context);
                     },
                   ),
-                ))
-                .toList(),]
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -822,12 +821,12 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
   }
 
   void _showVolumeDialog() {
+    final palette = MyPalette.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: MyColors.primaryWhite,
+      backgroundColor: palette.surface,
       builder: (context) {
         return StatefulBuilder(
-          
           builder: (context, setModalState) {
             return SafeArea(
               child: Padding(
@@ -837,7 +836,10 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                   children: [
                     Text(
                       'Volume',
-                      style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.roboto(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Slider(
@@ -845,13 +847,19 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                       min: 0,
                       max: 100,
                       activeColor: MyColors.primaryOrange,
-                      inactiveColor: MyColors.primaryGray.withValues(alpha: 0.4),
+                      inactiveColor: palette.muted.withValues(alpha: 0.4),
                       onChanged: (value) {
                         setModalState(() => _currentVolume = value);
                         _player.setVolume(value);
                       },
                     ),
-                    Text('${_currentVolume.toInt()}%', style: GoogleFonts.inter(color: MyColors.primaryBlack, fontSize: 12.sp,)),
+                    Text(
+                      '${_currentVolume.toInt()}%',
+                      style: GoogleFonts.roboto(
+                        color: palette.text,
+                        fontSize: 12.sp,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -866,10 +874,8 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => _FullscreenPlayer(
-          player: _player,
-          controller: _controller,
-        ),
+        builder: (_) =>
+            _FullscreenPlayer(player: _player, controller: _controller),
       ),
     );
   }
@@ -887,8 +893,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
-
-      // Mode PIP
+    // Mode PIP
     if (_isPipMode && widget.enablePip) {
       return PipWidget(
         player: _player,
@@ -897,7 +902,6 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
         title: widget.title,
       );
     }
-
 
     return GestureDetector(
       onTap: _toggleControls,
@@ -908,8 +912,9 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
           children: [
             // VIDEO
             Container(
-               margin: EdgeInsets.only(bottom: 5.h),
-              child: Video(controller: _controller)),
+              margin: EdgeInsets.only(bottom: 5.h),
+              child: Video(controller: _controller),
+            ),
 
             // BUFFERING
             if (_isBuffering)
@@ -963,10 +968,10 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                 Row(
                   children: [
                     if (!widget.isLive)
-                    IconButton(
-                      icon: const Icon(Icons.speed, color: Colors.white),
-                      onPressed: _showSpeedDialog,
-                    ),
+                      IconButton(
+                        icon: const Icon(Icons.speed, color: Colors.white),
+                        onPressed: _showSpeedDialog,
+                      ),
                     IconButton(
                       icon: const Icon(Icons.volume_up, color: Colors.white),
                       onPressed: _showVolumeDialog,
@@ -989,9 +994,6 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
               ),
               const SizedBox(width: 24),
 
-          
-
-
               GestureDetector(
                 onTap: _togglePlay,
                 child: Container(
@@ -1006,7 +1008,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                         color: Colors.black26,
                         blurRadius: 8,
                         offset: Offset(0, 2),
-                      )
+                      ),
                     ],
                   ),
                   child: Icon(
@@ -1019,7 +1021,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
               const SizedBox(width: 24),
               _ControlButton(
                 icon: Icons.forward_10,
-                
+
                 onPressed: _forward10Seconds,
               ),
             ],
@@ -1102,11 +1104,7 @@ class _ControlButton extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.55),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          color: Colors.white,
-          size: size / 1.7,
-        ),
+        child: Icon(icon, color: Colors.white, size: size / 1.7),
       ),
     );
   }
@@ -1116,10 +1114,7 @@ class _FullscreenPlayer extends StatefulWidget {
   final Player player;
   final VideoController controller;
 
-  const _FullscreenPlayer({
-    required this.player,
-    required this.controller,
-  });
+  const _FullscreenPlayer({required this.player, required this.controller});
 
   @override
   State<_FullscreenPlayer> createState() => _FullscreenPlayerState();
@@ -1209,38 +1204,36 @@ class _FullscreenPlayerState extends State<_FullscreenPlayer> {
   }
 }
 
-
-
- 
 // ============================================================
 // WIDGET PIP (Picture-in-Picture)
 // ============================================================
- 
+
 class PipWidget extends StatefulWidget {
   final Player player;
   final VideoController controller;
   final VoidCallback onClosePip;
   final String? title;
- 
+
   const PipWidget({
+    super.key,
     required this.player,
     required this.controller,
     required this.onClosePip,
     this.title,
   });
- 
+
   @override
   State<PipWidget> createState() => _PipWidgetState();
 }
- 
+
 class _PipWidgetState extends State<PipWidget> {
   bool _showControls = true;
   Timer? _controlsTimer;
   Offset _offset = const Offset(8, 8);
   bool _isPlaying = false;
- 
+
   StreamSubscription<bool>? _subscription;
- 
+
   @override
   void initState() {
     super.initState();
@@ -1250,7 +1243,7 @@ class _PipWidgetState extends State<PipWidget> {
       setState(() => _isPlaying = value);
     });
   }
- 
+
   void _showControlsTemporarily() {
     setState(() => _showControls = true);
     _controlsTimer?.cancel();
@@ -1259,26 +1252,26 @@ class _PipWidgetState extends State<PipWidget> {
       setState(() => _showControls = false);
     });
   }
- 
+
   @override
   void dispose() {
     _subscription?.cancel();
     _controlsTimer?.cancel();
     super.dispose();
   }
- 
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
     const pipWidth = 280.0;
     const pipHeight = 160.0;
- 
+
     // Limiter la position
     final limitedOffset = Offset(
       _offset.dx.clamp(0, screenSize.width - pipWidth),
       _offset.dy.clamp(0, screenSize.height - pipHeight - 50),
     );
- 
+
     return Positioned(
       left: limitedOffset.dx,
       top: limitedOffset.dy,
@@ -1318,7 +1311,7 @@ class _PipWidgetState extends State<PipWidget> {
                 borderRadius: BorderRadius.circular(12),
                 child: Video(controller: widget.controller),
               ),
- 
+
               // CLOSE BUTTON (toujours visible)
               Positioned(
                 top: 4,
@@ -1339,7 +1332,7 @@ class _PipWidgetState extends State<PipWidget> {
                   ),
                 ),
               ),
- 
+
               // CONTROLS
               if (_showControls)
                 Container(
@@ -1373,7 +1366,7 @@ class _PipWidgetState extends State<PipWidget> {
                             ),
                           ),
                         ),
- 
+
                       // Play/Pause button
                       Center(
                         child: GestureDetector(
@@ -1388,7 +1381,7 @@ class _PipWidgetState extends State<PipWidget> {
                           ),
                         ),
                       ),
- 
+
                       // Empty space for balance
                       const SizedBox.shrink(),
                     ],

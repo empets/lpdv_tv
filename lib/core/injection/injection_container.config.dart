@@ -1,0 +1,76 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// InjectableConfigGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
+import 'package:get_it/get_it.dart' as _i174;
+import 'package:http/http.dart' as _i519;
+import 'package:injectable/injectable.dart' as _i526;
+
+import '../../feature/auth/data/remote_service/remote_service_repository.dart'
+    as _i455;
+import '../../feature/auth/data/remote_service/remote_service_repository_impl.dart'
+    as _i993;
+import '../../feature/auth/data/repository/auth_repository.dart' as _i1036;
+import '../../feature/auth/data/repository/auth_repository_impl.dart' as _i648;
+import '../../feature/auth/domaine/repository/auth_repository.dart' as _i503;
+import '../../feature/auth/domaine/usecase/authen_usecase.dart' as _i813;
+import '../../feature/auth/presentation/bloc/login_bloc.dart' as _i5;
+import '../../feature/auth/presentation/bloc/register_bloc.dart' as _i633;
+import '../interceptor/auth_interceptor.dart' as _i681;
+import '../storage/auth_token_storage.dart' as _i32;
+import 'injection_container.dart' as _i809;
+
+extension GetItInjectableX on _i174.GetIt {
+  // initializes the registration of main-scope dependencies inside of GetIt
+  _i174.GetIt init({
+    String? environment,
+    _i526.EnvironmentFilter? environmentFilter,
+  }) {
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final injectableModule = _$InjectableModule();
+    gh.lazySingleton<_i519.Client>(() => injectableModule.httpClient);
+    gh.lazySingleton<_i558.FlutterSecureStorage>(() => injectableModule.prefs);
+    gh.lazySingleton<_i1036.AuthRepository>(
+      () => _i1036.AuthRepository(
+        tokenStorage: gh<_i32.AuthTokenStorage>(),
+        client: gh<_i519.Client>(),
+      ),
+    );
+    gh.lazySingleton<_i681.AuthInterceptor>(
+      () => _i681.AuthInterceptor(storage: gh<_i32.AuthTokenStorage>()),
+    );
+    gh.lazySingleton<_i455.AuthRemoteServiceRepository>(
+      () => _i993.RemoteServiceRepositoryImpl(gh<_i519.Client>()),
+    );
+    gh.lazySingleton<_i32.AuthTokenStorage>(
+      () => _i32.AuthTokenStorage(storage: gh<_i558.FlutterSecureStorage>()),
+    );
+    gh.lazySingleton<_i503.AuthRepository>(
+      () => _i648.AuthRepositoryImpl(
+        gh<_i455.AuthRemoteServiceRepository>(),
+        gh<_i32.AuthTokenStorage>(),
+      ),
+    );
+    gh.factory<_i5.LoginBloc>(
+      () => _i5.LoginBloc(repository: gh<_i1036.AuthRepository>()),
+    );
+    gh.lazySingleton<_i813.AuthenUsecase>(
+      () => _i813.AuthenUsecase(gh<_i503.AuthRepository>()),
+    );
+    gh.factory<_i633.RegisterBloc>(
+      () => _i633.RegisterBloc(repository: gh<_i813.AuthenUsecase>()),
+    );
+    return this;
+  }
+}
+
+class _$InjectableModule extends _i809.InjectableModule {}

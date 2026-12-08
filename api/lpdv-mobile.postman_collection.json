@@ -1,0 +1,5003 @@
+{
+  "info": {
+    "name": "Laparoledevie TV — API mobile",
+    "description": "## Démarrage (Postman)\n\n1. Importer la collection **et** un environnement (`LPDV — Production` ou `LPDV — Local`), puis le sélectionner.\n2. Renseigner `email` / `password` dans l'environnement (un compte créé sur le site, ou via `POST /auth/register`).\n3. Lancer **POST /auth/login** : le script de la requête enregistre `accessToken`, `refreshToken` et `userId` dans les variables de la collection. Toutes les requêtes protégées les utilisent ensuite. Après 15 min, lancer **POST /auth/refresh**.\n\nLa spec OpenAPI (`lpdv-mobile.openapi.json`) décrit en plus les schémas de réponse.\n\nAPI REST de la plateforme Laparoledevie TV, pour l'application mobile. Toutes les routes sont préfixées par `/api/v1` (production : `https://api.laparoledevie.tv/api/v1`).\n\n## Authentification (clients mobiles)\n\n- Le site web utilise des cookies httpOnly ; **le mobile utilise le header** `Authorization: Bearer <accessToken>`. Les deux sont acceptés par l'API.\n- `POST /auth/login` et `POST /auth/register` renvoient `{ user, accessToken, refreshToken }`.\n- Le jeton d'accès (JWT) expire après **15 min** ; le refresh token après **14 jours**. À réception d'un `401`, appeler `POST /auth/refresh` avec `{ \"refreshToken\": \"…\" }` dans le corps : la réponse fournit un **nouveau couple** de jetons, qui remplace le précédent. Si le refresh échoue (`401`), renvoyer vers l'écran de connexion. Stocker les jetons dans le Keychain / Keystore.\n- Les jetons sont **sans état** côté serveur : `POST /auth/logout` n'efface que les cookies du site ; sur mobile, se déconnecter = supprimer les jetons stockés.\n- Chaque requête indique son niveau d'accès dans sa description : 🌐 public, 🔓 authentification optionnelle (réponse enrichie si connecté : progression, favoris, droits d'accès…), 🔒 authentification requise.\n- Les routes du back-office (rôles `admin` / `moderator`) ne figurent pas dans cette collection.\n\n## Conventions\n\n- **JSON** en entrée comme en sortie (sauf exceptions signalées : flux RSS podcast, export de données…).\n- **Listes paginées** : paramètres `page` (à partir de 1) et `perPage` ; réponse `{ \"data\": [...], \"meta\": { \"total\", \"page\", \"perPage\", \"lastPage\" } }`. Certaines listes courtes renvoient directement un tableau.\n- **Langue** : paramètre `lang=fr|en` (français par défaut), accepté sur toutes les routes de lecture du catalogue.\n- **Identifiants** : UUID. Les contenus, émissions, intervenants… acceptent aussi leur **slug** quand le paramètre s'appelle `idOrSlug`.\n- **Erreurs** : `{ \"statusCode\": 400, \"message\": \"…\" | [\"…\"], \"error\": \"Bad Request\" }`. `message` est un tableau pour les erreurs de validation. Les champs inconnus envoyés dans un corps sont ignorés.\n- **Limitation de débit** : 10 requêtes/s et 120 requêtes/min par IP ; plus strict sur `login` / `register` (5/min) et `refresh` (20/min). Au-delà : `429 Too Many Requests`.\n\n## Lecture des médias\n\n- `videoUrl` / `audioUrl` d'un contenu peuvent être un fichier (`.mp4`, `.mp3`…) ou un flux **HLS** (`.m3u8`) : AVPlayer et ExoPlayer/Media3 lisent les deux nativement.\n- Un **direct** (`GET /livestreams/...`) expose `streamUrl` : un flux HLS `.m3u8`, **ou** un lien YouTube / Facebook quand le direct est diffusé sur ces plateformes. Dans ce cas, l'ouvrir dans une WebView / le lecteur de la plateforme.\n- **Upload** (avatar, publication…) : `POST /media/presign` → `PUT` du fichier **directement** sur l'URL signée renvoyée (pas de header Authorization sur ce PUT) → `POST /media/confirm`. Au-delà de 64 Mo, utiliser les routes `multipart`.\n\n## Notifications push\n\nLes routes `/push/*` implémentent le **Web Push** (VAPID) du site : `POST /push/subscribe` attend un abonnement navigateur `{ endpoint, keys: { p256dh, auth } }`. **Il n'existe pas encore d'enregistrement de jeton FCM / APNs** : les notifications push natives demandent un développement côté API. En attendant, `GET /notifications` donne les notifications in-app.\n\n## Chat et audience des directs (temps réel)\n\nSocket.IO (hors REST) sur `wss://api.laparoledevie.tv`, chemin `/socket.io` :\n\n```js\nconst socket = io(wsUrl, { transports: ['websocket'], auth: { token: accessToken } }); // token facultatif : invité = lecture seule\nsocket.emit('join', { liveId }, (ack) => {});        // ack : { joined, viewers }\nsocket.emit('message', { liveId, body: 'Amen !' }, (ack) => {}); // ack : { ok: true } ou { error }\nsocket.emit('leave', { liveId });\nsocket.on('message', (msg) => {});                    // nouveau message du chat\nsocket.on('viewers', ({ liveId, count }) => {});      // nombre de spectateurs\n```\n\nL'historique du chat se récupère en REST (dossier *Directs*).\n\n## Mise à jour\n\nCette documentation est générée à partir du code (`apps/api/scripts/export-postman.mjs`) ; les exemples contiennent des valeurs fictives.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentification",
+      "description": "Inscription, connexion, renouvellement des jetons, utilisateur courant.",
+      "item": [
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "🌐 **Public**.\n\nRoutes d'authentification : 5 tentatives par minute. Le défaut global (120/min)\nlaisserait le bruteforce de mots de passe largement praticable.\n\n**Corps :**\n- `name` : `string` (obligatoire)\n- `email` : `string (email)` (obligatoire)\n- `password` : `string` (obligatoire)\n- `phone` : `string`\n- `phone2` : `string`\n- `birthDate` : `string (date-time)`\n- `address` : `string`\n- `city` : `string`\n- `country` : `string`\n- `nationality` : `string`\n- `churchId` : `string (uuid)`\n- `conversionDate` : `string (date-time)`\n\n**Réponse 201 :** `AuthResponse` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"email\": \"utilisateur@example.com\",\n  \"password\": \"MotDePasse123!\",\n  \"phone\": \"+2250700000000\",\n  \"birthDate\": \"2026-12-25T10:00:00.000Z\",\n  \"city\": \"Abidjan\",\n  \"country\": \"CI\",\n  \"churchId\": \"00000000-0000-0000-0000-000000000000\",\n  \"conversionDate\": \"2026-12-25T10:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "  const r = pm.response.json();",
+                  "  if (r.accessToken) pm.collectionVariables.set('accessToken', r.accessToken);",
+                  "  if (r.refreshToken) pm.collectionVariables.set('refreshToken', r.refreshToken);",
+                  "  if (r.user && r.user.id) pm.collectionVariables.set('userId', r.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Corps :**\n- `email` : `string (email)` (obligatoire)\n- `password` : `string` (obligatoire)\n\n**Réponse 201 :** `AuthResponse` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "  const r = pm.response.json();",
+                  "  if (r.accessToken) pm.collectionVariables.set('accessToken', r.accessToken);",
+                  "  if (r.refreshToken) pm.collectionVariables.set('refreshToken', r.refreshToken);",
+                  "  if (r.user && r.user.id) pm.collectionVariables.set('userId', r.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "🌐 **Public**.\n\nÉchange un refresh token contre un nouveau couple de jetons.\n\nLe refresh token était **émis à la connexion mais inéchangeable** : aucune route ne\nle redeemait. Conséquence : à l'expiration du jeton d'accès (15 min), l'utilisateur\nétait simplement déconnecté — pas de session longue, au milieu d'une vidéo.\n\n**Corps :**\n- `refreshToken` : `string`",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "  const r = pm.response.json();",
+                  "  if (r.accessToken) pm.collectionVariables.set('accessToken', r.accessToken);",
+                  "  if (r.refreshToken) pm.collectionVariables.set('refreshToken', r.refreshToken);",
+                  "  if (r.user && r.user.id) pm.collectionVariables.set('userId', r.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "🌐 **Public**.\n\nDéconnexion : efface les cookies d'authentification.\n\n**Réponse 201 :** `{ ok: true }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `User` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profil & social",
+      "description": "Profil, mot de passe, membres, abonnements entre utilisateurs et aux émissions.",
+      "item": [
+        {
+          "name": "GET /members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members?q=grâce",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "grâce",
+                  "description": "`string`",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `ProfileSummary[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/:usernameOrId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:usernameOrId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":usernameOrId"
+              ],
+              "variable": [
+                {
+                  "key": "usernameOrId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `PublicProfile` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/:id/followers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id/followers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id",
+                "followers"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `ProfileSummary[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/:id/following",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id/following",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id",
+                "following"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `ProfileSummary[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users/:id/follow",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id/follow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id",
+                "follow"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ following: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /users/:id/follow",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id/follow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id",
+                "follow"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ following: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `MyProfile` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nTous les champs sont optionnels : seuls les champs envoyés sont modifiés. `null` efface la valeur.\n\n**Corps :**\n- `name` : `string | null`\n- `username` : `string | null`\n- `bio` : `string | null`\n- `avatarUrl` : `string | null`\n- `coverUrl` : `string | null`\n- `city` : `string | null`\n- `country` : `string | null`\n- `phone` : `string | null`\n- `phone2` : `string | null`\n- `birthDate` : `string | null`\n- `address` : `string | null`\n- `nationality` : `string | null`\n- `churchId` : `string | null`\n- `conversionDate` : `string | null`\n\n**Réponse 200 :** `ProfileSummary` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"username\": \"jeandupont\",\n  \"bio\": \"Texte…\",\n  \"avatarUrl\": \"https://example.com/avatar.jpg\",\n  \"coverUrl\": \"https://example.com/cover.jpg\",\n  \"city\": \"Abidjan\",\n  \"country\": \"CI\",\n  \"phone\": \"+2250700000000\",\n  \"birthDate\": \"1990-05-01\",\n  \"churchId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /profile/change-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/profile/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "change-password"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `currentPassword` : `string` (obligatoire)\n- `newPassword` : `string` (obligatoire)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"MotDePasse123!\",\n  \"newPassword\": \"MotDePasse123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `Subscription[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `targetType` : `\"intervenant\" | \"category\"` (obligatoire)\n- `targetId` : `string (uuid)` (obligatoire)\n\n**Réponse 201 :** `{ subscribed: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"intervenant\",\n  \"targetId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /subscriptions",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `targetType` : `\"intervenant\" | \"category\"` (obligatoire)\n- `targetId` : `string (uuid)` (obligatoire)\n\n**Réponse 200 :** `{ subscribed: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"intervenant\",\n  \"targetId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Compte",
+      "description": "Données personnelles : export et suppression du compte.",
+      "item": [
+        {
+          "name": "GET /account/data-export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/account/data-export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "data-export"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nExport complet des données personnelles (JSON téléchargeable).\n\n**Réponse 200 :** `Record<string, unknown>` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /account",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nSuppression du compte et de toutes les données personnelles (droit à l'oubli).\n\n**Réponse 200 :** `{ deleted: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Fil d'accueil",
+      "description": "Nouveautés des émissions et intervenants suivis.",
+      "item": [
+        {
+          "name": "GET /feed/subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/feed/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "feed",
+                "subscriptions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nFil personnalisé : contenus des orateurs/catégories auxquels l'utilisateur est abonné.\n\n**Réponse 200 :** `Paginated<Content>` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Catalogue",
+      "description": "Contenus, catégories, émissions, intervenants, églises, événements, reprise de lecture.",
+      "item": [
+        {
+          "name": "GET /contents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contents"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "video",
+                  "description": "`\"video\" | \"audio\" | \"article\"` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "intervenantId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "churchId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)` — optionnel — Contenus des intervenants rattachés à cette église (page église).",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "grâce",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "featured",
+                  "value": "false",
+                  "description": "`boolean` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "kids",
+                  "value": "false",
+                  "description": "`boolean` — optionnel — Espace enfants (issue #37) : ne lister que les contenus adaptés aux enfants.",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "recent",
+                  "description": "`\"recent\" | \"popular\" | \"title\"` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "tag",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`integer` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`integer` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`\"fr\" | \"en\"` — optionnel — Langue de lecture des champs texte : `fr` (défaut) | `en`. Applique `translations` si présentes.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Paginated<Content>` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /contents/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contents/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contents",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Content` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Category[] | Paginated<Category>` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /intervenants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/intervenants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "intervenants"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "churchId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Intervenant[] | Paginated<Intervenant>` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /intervenants/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/intervenants/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "intervenants",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Intervenant` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /categories/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /churches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/churches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "churches"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Church[] | Paginated<Church>` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /churches/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/churches/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "churches",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Church` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /emissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emissions"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `Emission[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /emissions/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emissions/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emissions",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `Emission` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /podcasts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/podcasts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "podcasts"
+              ]
+            },
+            "description": "🌐 **Public**.\n\nListe des émissions au format podcast, avec l'URL de leur flux (découverte).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /podcasts/:slug/rss",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/podcasts/:slug/rss",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "podcasts",
+                ":slug",
+                "rss"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nFlux RSS podcast d'une émission — conforme Apple Podcasts / Spotify.\n\n**Réponse :** `application/rss+xml; charset=utf-8` (pas du JSON).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settings"
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /analytics/view",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/view",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "view"
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Corps :**\n- `contentId` : `string (uuid)` (obligatoire)\n- `sessionId` : `string (uuid)` (obligatoire)\n\n**Réponse 201 :** `{ viewed: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentId\": \"00000000-0000-0000-0000-000000000000\",\n  \"sessionId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /analytics/heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/heartbeat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "heartbeat"
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Corps :**\n- `contentId` : `string (uuid)` (obligatoire)\n- `sessionId` : `string (uuid)` (obligatoire)\n- `positionSeconds` : `number` (obligatoire)\n\n**Réponse 201 :** `{ ok: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentId\": \"00000000-0000-0000-0000-000000000000\",\n  \"sessionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"positionSeconds\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /playback/resume/:contentId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/playback/resume/:contentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playback",
+                "resume",
+                ":contentId"
+              ],
+              "variable": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ positionSeconds: number }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /playback/continue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/playback/continue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playback",
+                "continue"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `(Content & { resumeSeconds: number })[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /slides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/slides",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "slides"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Slide[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "upcoming",
+                  "description": "`\"upcoming\" | \"past\" | \"all\"` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `EventItem[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /events/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `EventItem` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /events/:id/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events/:id/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                ":id",
+                "register"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nInscription publique à un événement (formulaire ouvert, sans compte requis).\n\n**Corps :**\n- `name` : `string` (obligatoire)\n- `email` : `string (email)` (obligatoire)\n- `phone` : `string`\n\n**Réponse 201 :** `{ id: string; registrationsCount: number; isFull: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"email\": \"utilisateur@example.com\",\n  \"phone\": \"+2250700000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /ads",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ads"
+              ],
+              "query": [
+                {
+                  "key": "placement",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `AdBanner[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Recherche",
+      "description": "Recherche plein texte (Meilisearch).",
+      "item": [
+        {
+          "name": "GET /search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "grâce",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nRecherche globale instantanée (Meilisearch, tolérante aux fautes). Public.\n\n**Réponse 200 :** `{ data: SearchHit[]; meta: { total: number; page: number; perPage: number; query: string } }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Directs",
+      "description": "Directs, chat (historique et envoi), rappels. Le temps réel passe par Socket.IO (voir introduction).",
+      "item": [
+        {
+          "name": "GET /livestreams",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "live",
+                  "description": "`\"live\" | \"upcoming\" | \"past\"` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`\"fr\" | \"en\"` — optionnel — Langue de lecture des champs texte : `fr` (défaut) | `en`. Applique `translations` si présentes.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `LiveStream[] | Paginated<LiveStream>` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /livestreams/viewers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/viewers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                "viewers"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nCompteurs de spectateurs en un appel : ?ids=a,b,c → { [liveId]: count }.\n\n**Réponse 200 :** `Record<string, number>` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /livestreams/livestream-reminders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/livestream-reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                "livestream-reminders"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nDirects pour lesquels l'utilisateur a activé un rappel."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /livestreams/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `LiveStream` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /livestreams/:id/chat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/:id/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                ":id",
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `LiveChatMessage[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /livestreams/:id/viewers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/:id/viewers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                ":id",
+                "viewers"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /livestreams/:id/chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/:id/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                ":id",
+                "chat"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `liveId` : `string (uuid)` (obligatoire)\n- `body` : `string` (obligatoire)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"liveId\": \"00000000-0000-0000-0000-000000000000\",\n  \"body\": \"Texte…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /livestreams/:id/remind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livestreams/:id/remind",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livestreams",
+                ":id",
+                "remind"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ reminded: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Programme TV & Replay",
+      "description": "Grille de diffusion, chaînes, en ce moment, Replay, rappels.",
+      "item": [
+        {
+          "name": "GET /schedule",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nGrille sur une période. Par défaut : de **minuit aujourd'hui** à J+7.\n\nLe défaut démarre au début de la journée, pas à l'instant présent : sinon le programme\nen cours (commencé il y a 20 min) disparaîtrait de la grille du jour.\nLa chaîne est en Africa/Abidjan (GMT), donc minuit local = minuit UTC.\n\n**Réponse 200 :** `Airing[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /schedule.ics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule.ics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule.ics"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nExport **iCal** de la grille (RFC 5545). Permet d'ajouter le programme à un agenda\n(Google Agenda, Apple Calendar…).\n\nLes dates sont émises en UTC (suffixe `Z`) : c'est l'agenda du lecteur qui convertit\nvers son fuseau, pas nous.\n\n**Réponse :** `text/calendar; charset=utf-8` (pas du JSON).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /channels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/channels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "channels"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nChaînes de diffusion (le multi-chaînes est prêt ; une seule est seedée).\n\n**Réponse 200 :** `Channel[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /schedule/now",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule/now",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule",
+                "now"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\nEn cours + à suivre.\n\n**Réponse 200 :** `ScheduleNow` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /replay",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/replay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "replay"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Replay** — vue dérivée de la grille : les contenus déjà diffusés et encore\ndans leur fenêtre de rattrapage. Le service `programme` fournit les diffusions,\n`catalog` les contenus : on agrège ici (pas de jointure inter-bases).\n\n**Réponse 200 :** `ReplayItem[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /schedule/:id/remind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule/:id/remind",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule",
+                ":id",
+                "remind"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ reminded: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /schedule/:id/remind",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule/:id/remind",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule",
+                ":id",
+                "remind"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ reminded: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bible",
+      "description": "Traductions, livres, chapitres, recherche, Strong, dictionnaire, cartes, marque-pages, plans de lecture.",
+      "item": [
+        {
+          "name": "GET /bible/translations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/translations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "translations"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `BibleTranslation[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `BibleBook[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/search?q=grâce",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "grâce",
+                  "description": "`string`",
+                  "disabled": false
+                },
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`integer` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`\"fr\" | \"en\"` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ data: BibleVerse[]; meta: { total: number; query: string; translation: string } }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/dictionary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/dictionary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "dictionary"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "grâce",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ total: number; items: DictEntry[] }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/strong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/strong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "strong"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "grâce",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ total: number; items: StrongEntry[] }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/strong/:number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/strong/:number",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "strong",
+                ":number"
+              ],
+              "variable": [
+                {
+                  "key": "number",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/verse-of-the-day",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/verse-of-the-day",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "verse-of-the-day"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `BibleVerse` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/chapters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/chapters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                "chapters"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `BibleChapter[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/videos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/videos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                "videos"
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ book: string; code: string | null; videos: { title: string; youtubeId: string }[] }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/:chapter/audio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/:chapter/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                ":chapter",
+                "audio"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                },
+                {
+                  "key": "chapter",
+                  "value": "",
+                  "description": "`number`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ audioUrl: string | null; provider: string | null }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/:chapter/:verse/refs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/:chapter/:verse/refs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                ":chapter",
+                ":verse",
+                "refs"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                },
+                {
+                  "key": "chapter",
+                  "value": "",
+                  "description": "`number`"
+                },
+                {
+                  "key": "verse",
+                  "value": "",
+                  "description": "`number`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ ref: string | null; items: { book: string; code: string; chapter: number; verse: number; endChapter: number | null; endVerse: number | null; label: string; text: string | null; votes: number }[]; }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/:chapter/:verse/dictionary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/:chapter/:verse/dictionary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                ":chapter",
+                ":verse",
+                "dictionary"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                },
+                {
+                  "key": "chapter",
+                  "value": "",
+                  "description": "`number`"
+                },
+                {
+                  "key": "verse",
+                  "value": "",
+                  "description": "`number`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ ref: string; items: DictEntry[] }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/:chapter/:verse/map",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/:chapter/:verse/map",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                ":chapter",
+                ":verse",
+                "map"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                },
+                {
+                  "key": "chapter",
+                  "value": "",
+                  "description": "`number`"
+                },
+                {
+                  "key": "verse",
+                  "value": "",
+                  "description": "`number`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ ref: string; places: { name: string; lat: number; lon: number; description?: string; refs?: string[] }[] }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/:book/:chapter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/:book/:chapter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                ":book",
+                ":chapter"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "book",
+                  "value": "",
+                  "description": "`string`"
+                },
+                {
+                  "key": "chapter",
+                  "value": "",
+                  "description": "`number`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ book: string; code: string | null; videos: { title: string; youtubeId: string }[] }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /bible/marks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bible/marks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "marks"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `BibleMarks` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /bible/marks",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bible/marks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bible",
+                "marks"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `book` : `string` (obligatoire)\n- `chapter` : `integer` (obligatoire)\n- `verse` : `integer` (obligatoire)\n- `bookmarked` : `boolean`\n- `color` : `string | null`\n- `note` : `string | null`\n\n**Réponse 200 :** `unknown` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book\": \"JHN\",\n  \"chapter\": 1,\n  \"verse\": 1,\n  \"bookmarked\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reading-plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reading-plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reading-plans"
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `ReadingPlanSummary[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reading-plans/:slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reading-plans/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reading-plans",
+                ":slug"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `ReadingPlanDetail` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /reading-plans/:slug/start",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reading-plans/:slug/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reading-plans",
+                ":slug",
+                "start"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `ReadingPlanProgress` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /reading-plans/:slug/progress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reading-plans/:slug/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reading-plans",
+                ":slug",
+                "progress"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `day` : `number` (obligatoire)\n\n**Réponse 201 :** `ReadingPlanProgress` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"day\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Librairie",
+      "description": "Ouvrages, auteurs, téléchargement (URL signée 5 min), étagère personnelle.",
+      "item": [
+        {
+          "name": "GET /books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "ebook",
+                  "description": "`\"ebook\" | \"audio\" | \"papier\"` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "free",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "author",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Book[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /books/:idOrSlug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/:idOrSlug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                ":idOrSlug"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "idOrSlug",
+                  "value": "",
+                  "description": "`string`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Book` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /authors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /books/:id/download",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/books/:id/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "books",
+                ":id",
+                "download"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "file",
+                  "description": "`\"file\" | \"sample\"` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\nLien de téléchargement **signé, à durée courte**.\n\nL'extrait (`?kind=sample`) est libre ; le fichier complet exige une session, et un\ndroit d'accès s'il est payant. `OptionalJwtAuthGuard` : on ne rejette pas d'emblée,\nc'est le service qui décide (401 / 402 selon le cas).\n\n**Réponse 200 :** `SignedDownload` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /shelf",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shelf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shelf"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "fr",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nÉtagère personnelle : les ouvrages auxquels l'utilisateur a droit.\n\n**Réponse 200 :** `Book[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Playlists & favoris",
+      "description": "Playlists, favoris, « à regarder plus tard ».",
+      "item": [
+        {
+          "name": "GET /playlists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/playlists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `PlaylistSummary[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /playlists",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/playlists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `name` : `string` (obligatoire)\n\n**Réponse 201 :** `PlaylistSummary` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /playlists/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/playlists/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `name` : `string` (obligatoire)\n\n**Réponse 200 :** `{ id: string; name: string }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /playlists/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/playlists/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ deleted: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /playlists/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/playlists/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ playlist: PlaylistSummary; items: Content[] }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /playlists/:id/items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/playlists/:id/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists",
+                ":id",
+                "items"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `contentId` : `string (uuid)` (obligatoire)\n\n**Réponse 201 :** `{ added: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /playlists/:id/items/:contentId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/playlists/:id/items/:contentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "playlists",
+                ":id",
+                "items",
+                ":contentId"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                },
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ added: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /favorites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `Content[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /favorites/:contentId",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/:contentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                ":contentId"
+              ],
+              "variable": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ on: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /favorites/:contentId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/:contentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                ":contentId"
+              ],
+              "variable": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ on: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /watch-later",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/watch-later",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "watch-later"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `Content[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /watch-later/:contentId",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/watch-later/:contentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "watch-later",
+                ":contentId"
+              ],
+              "variable": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ on: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /watch-later/:contentId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/watch-later/:contentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "watch-later",
+                ":contentId"
+              ],
+              "variable": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ on: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /contents/:contentId/collections",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/contents/:contentId/collections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contents",
+                ":contentId",
+                "collections"
+              ],
+              "variable": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nÉtat d'un contenu pour l'utilisateur (favori / à regarder / playlists) — pour l'état des boutons.\n\n**Réponse 200 :** `ContentCollections` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Communauté",
+      "description": "Commentaires, publications, réactions, signalements, mur de prière, petits groupes.",
+      "item": [
+        {
+          "name": "GET /comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comments?contentId=00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "contentId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`",
+                  "disabled": false
+                },
+                {
+                  "key": "sort",
+                  "value": "recent",
+                  "description": "`\"recent\" | \"oldest\" | \"popular\"` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`integer` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`integer` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `Paginated<Comment> | Comment[]` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /feed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/feed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "feed"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /comments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `contentId` : `string (uuid)` (obligatoire)\n- `body` : `string` (obligatoire)\n- `parentId` : `string (uuid)`\n- `mentionedUserIds` : `string (uuid)[]`\n\n**Réponse 201 :** `Comment` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentId\": \"00000000-0000-0000-0000-000000000000\",\n  \"body\": \"Texte…\",\n  \"parentId\": \"00000000-0000-0000-0000-000000000000\",\n  \"mentionedUserIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /comments/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `body` : `string` (obligatoire)\n\n**Réponse 200 :** `Comment` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Texte…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /comments/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ deleted: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /comments/:id/report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:id/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                ":id",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `reason` : `string`\n\n**Réponse 201 :** `{ reported: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Contenu inapproprié\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /comments/:id/reactions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:id/reactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                ":id",
+                "reactions"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `type` : `\"like\" | \"love\" | \"pray\" | \"praise\"` (obligatoire)\n\n**Réponse 201 :** `unknown` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"like\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /comments/:id/reactions",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:id/reactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comments",
+                ":id",
+                "reactions"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `unknown` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "string",
+                  "description": "`string` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `Paginated<CommunityPost>` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /posts/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/:authorId/posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:authorId/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":authorId",
+                "posts"
+              ],
+              "variable": [
+                {
+                  "key": "authorId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `CommunityPost[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /posts/:id/reactions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id/reactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                ":id",
+                "reactions"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `type` : `\"like\" | \"love\" | \"pray\" | \"praise\"` (obligatoire)\n\n**Réponse 201 :** `unknown` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"like\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /posts/:id/reactions",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id/reactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                ":id",
+                "reactions"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `unknown` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /posts/:id/report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                ":id",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `reason` : `string`\n\n**Réponse 201 :** `{ reported: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Contenu inapproprié\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /posts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nPublication de la communauté (témoignage ou méditation).\n\n**Corps :**\n- `kind` : `\"testimony\" | \"meditation\"` (obligatoire)\n- `title` : `string`\n- `body` : `string` (obligatoire)\n\n**Réponse 201 :** `CommunityPost` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"testimony\",\n  \"title\": \"Titre\",\n  \"body\": \"Texte…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /posts/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `title` : `string`\n- `body` : `string`\n\n**Réponse 200 :** `CommunityPost` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Titre\",\n  \"body\": \"Texte…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /posts/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ deleted: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `GroupSummary[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /groups",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `name` : `string` (obligatoire)\n- `description` : `string | null`\n\n**Réponse 201 :** `GroupDetail` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"description\": \"Texte…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /groups/join",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "join"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `code` : `string` (obligatoire)\n\n**Réponse 201 :** `GroupDetail` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ABC123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /groups/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `GroupDetail` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /groups/:id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `name` : `string`\n- `description` : `string | null`\n- `readingPlanId` : `string (uuid) | null`\n\n**Réponse 200 :** `GroupDetail` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"description\": \"Texte…\",\n  \"readingPlanId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /groups/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `{ deleted: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /groups/:id/leave",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id",
+                "leave"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ left: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /groups/:id/members/:userId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id/members/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id",
+                "members",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                },
+                {
+                  "key": "userId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ removed: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /groups/:id/messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `Paginated<GroupMessage>` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /groups/:id/messages",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups/:id/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                ":id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `body` : `string` (obligatoire)\n\n**Réponse 201 :** `GroupMessage` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Texte…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /prayers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/prayers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prayers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Réponse 200 :** `Paginated<PrayerRequestView>` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /prayers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prayers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prayers"
+              ]
+            },
+            "description": "🔓 **Authentification optionnelle** : fonctionne sans jeton ; avec, la requête est rattachée à l'utilisateur (réponse enrichie, progression, droits d'accès…).\n\n**Corps :**\n- `body` : `string` (obligatoire)\n- `name` : `string`\n- `email` : `string (email)`\n- `isAnonymous` : `boolean`\n- `isPublic` : `boolean`\n\n**Réponse 201 :** `{ sent: boolean; isPublic: boolean; message: string }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Texte…\",\n  \"name\": \"Jean Dupont\",\n  \"email\": \"utilisateur@example.com\",\n  \"isAnonymous\": false,\n  \"isPublic\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /prayers/:id/pray",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/prayers/:id/pray",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prayers",
+                ":id",
+                "pray"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ prayed: boolean; prayingCount: number }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /prayers/:id/answered",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prayers/:id/answered",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prayers",
+                ":id",
+                "answered"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `answered` : `boolean` (obligatoire)\n\n**Réponse 200 :** `{ isAnswered: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answered\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notifications & contact",
+      "description": "Notifications in-app, rappels, Web Push, newsletter, formulaire de contact.",
+      "item": [
+        {
+          "name": "GET /notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                },
+                {
+                  "key": "perPage",
+                  "value": "20",
+                  "description": "`number` — optionnel",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `NotificationList` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /notifications/:id/read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/:id/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ read: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /notifications/read-all",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ read: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /event-reminders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/event-reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "event-reminders"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `string[]` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /events/:id/remind",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events/:id/remind",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                ":id",
+                "remind"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 201 :** `{ reminded: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /events/:id/remind",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events/:id/remind",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events",
+                ":id",
+                "remind"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Réponse 200 :** `{ reminded: boolean }` (schéma détaillé dans la spec OpenAPI)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /push/vapid-public-key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/push/vapid-public-key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "push",
+                "vapid-public-key"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Réponse 200 :** `{ publicKey: string; enabled: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /push/subscribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/push/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "push",
+                "subscribe"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `endpoint` : `string` (obligatoire)\n- `keys` : `object` (obligatoire)\n\n**Réponse 201 :** `{ subscribed: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"string\",\n  \"keys\": {\n    \"p256dh\": \"string\",\n    \"auth\": \"string\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /push/unsubscribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/push/unsubscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "push",
+                "unsubscribe"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `endpoint` : `string` (obligatoire)\n\n**Réponse 201 :** `{ subscribed: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /newsletter/subscribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/newsletter/subscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "newsletter",
+                "subscribe"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Corps :**\n- `email` : `string (email)` (obligatoire)\n- `name` : `string`\n- `source` : `string`\n\n**Réponse 201 :** `{ subscribed: boolean; status: 'pending' | 'confirmed'; emailSent: boolean; message: string }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"utilisateur@example.com\",\n  \"name\": \"Jean Dupont\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /newsletter/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/newsletter/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "newsletter",
+                "confirm"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Corps :**\n- `email` : `string (email)` (obligatoire)\n- `token` : `string` (obligatoire)\n\n**Réponse 201 :** `{ confirmed: boolean; alreadyConfirmed: boolean; message: string }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"utilisateur@example.com\",\n  \"token\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /newsletter/unsubscribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/newsletter/unsubscribe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "newsletter",
+                "unsubscribe"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Corps :**\n- `email` : `string (email)` (obligatoire)\n- `token` : `string`\n\n**Réponse 201 :** `{ subscribed: boolean }` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"utilisateur@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "contact"
+              ]
+            },
+            "description": "🌐 **Public**.\n\n**Corps :**\n- `name` : `string` (obligatoire)\n- `email` : `string (email)` (obligatoire)\n- `subject` : `string`\n- `message` : `string` (obligatoire)\n- `country` : `string`\n\n**Réponse 201 :** `unknown` (schéma détaillé dans la spec OpenAPI).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jean Dupont\",\n  \"email\": \"utilisateur@example.com\",\n  \"subject\": \"Objet du message\",\n  \"message\": \"Texte…\",\n  \"country\": \"CI\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Upload de médias",
+      "description": "Upload présigné : presign → PUT direct sur le stockage → confirm.",
+      "item": [
+        {
+          "name": "POST /media/presign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/presign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "presign"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n1) Demande une URL présignée (upload direct MinIO). Tout utilisateur connecté (avatars, couvertures…).\n\n**Corps :**\n- `filename` : `string` (obligatoire)\n- `contentType` : `string` (obligatoire)\n- `kind` : `\"image\" | \"video\" | \"audio\" | \"attachment\"`\n\n**Réponse 201 :** `{ key: string; uploadUrl: string; publicUrl: string }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"photo.jpg\",\n  \"contentType\": \"image/jpeg\",\n  \"kind\": \"image\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "confirm"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n2) Confirme l'upload → enregistre les métadonnées (+ Cloudinary si activé).\n\n**Corps :**\n- `key` : `string` (obligatoire)\n- `mimeType` : `string` (obligatoire)\n- `size` : `integer`\n\n**Réponse 201 :** `{ url: string; cloudinaryUrl?: string | null }` (schéma détaillé dans la spec OpenAPI).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"uploads/2026/12/photo.jpg\",\n  \"mimeType\": \"image/jpeg\",\n  \"size\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/multipart/init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/multipart/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "multipart",
+                "init"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `filename` : `string` (obligatoire)\n- `contentType` : `string` (obligatoire)\n- `kind` : `\"video\" | \"audio\" | \"attachment\"`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"photo.jpg\",\n  \"contentType\": \"image/jpeg\",\n  \"kind\": \"video\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/multipart/presign-part",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/multipart/presign-part",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "multipart",
+                "presign-part"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\nPrésignature d'une partie ; le navigateur la PUT signée puis garde l'ETag de la réponse.\n\n**Corps :**\n- `key` : `string` (obligatoire)\n- `uploadId` : `string (uuid)` (obligatoire)\n- `partNumber` : `integer` (obligatoire)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"uploads/2026/12/photo.jpg\",\n  \"uploadId\": \"00000000-0000-0000-0000-000000000000\",\n  \"partNumber\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/multipart/complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/multipart/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "multipart",
+                "complete"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `key` : `string` (obligatoire)\n- `uploadId` : `string (uuid)` (obligatoire)\n- `mimeType` : `string` (obligatoire)\n- `size` : `integer`\n- `parts` : `MultipartPartDto[]` (obligatoire)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"uploads/2026/12/photo.jpg\",\n  \"uploadId\": \"00000000-0000-0000-0000-000000000000\",\n  \"mimeType\": \"image/jpeg\",\n  \"size\": 0,\n  \"parts\": [\n    {\n      \"partNumber\": 1,\n      \"etag\": \"\\\"9b2cf535f27731c974343645a3985328\\\"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/multipart/abort",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/multipart/abort",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "multipart",
+                "abort"
+              ]
+            },
+            "description": "🔒 **Authentification requise** (`Authorization: Bearer <accessToken>`).\n\n**Corps :**\n- `key` : `string` (obligatoire)\n- `uploadId` : `string (uuid)` (obligatoire)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"uploads/2026/12/photo.jpg\",\n  \"uploadId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "`string (uuid)`"
+                }
+              ]
+            },
+            "description": "🌐 **Public**.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Santé du service",
+      "description": "Disponibilité de la gateway et des services internes.",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "🌐 **Public**.\n\nLiveness de la passerelle (ne dépend de rien).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /health/services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "services"
+              ]
+            },
+            "description": "🌐 **Public**.\n\nSanté agrégée : un service est « up » si sa file RPC a au moins un consommateur.\n\nInterroge l'API de management RabbitMQ — **zéro dépendance** ajoutée aux services.\nDégrade proprement (`unknown`) si le management n'est pas joignable.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

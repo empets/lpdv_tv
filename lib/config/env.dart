@@ -8,13 +8,13 @@ class AppConfig {
     _environment = env;
     switch (env) {
       case Environment.development:
-        _baseUrl = 'https://dev.api.example.com';
+        _baseUrl = 'http://localhost:3011/api/v1';
         break;
       case Environment.staging:
-        _baseUrl = 'https://stg.api.example.com';
+        _baseUrl = 'https://api.laparoledevie.tv/api/v1';
         break;
       case Environment.production:
-        _baseUrl = 'https://api.example.com';
+        _baseUrl = 'https://api.laparoledevie.tv/api/v1';
         break;
     }
   }

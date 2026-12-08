@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lpdv_tv/core/bloc/simple_bloc_observer.dart';
+import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/my_app.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:lpdv_tv/config/env.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
   AppConfig.setup(Environment.production);
-  runApp( MyApp());
+  await configureDependencies();
+  Bloc.observer = const SimpleBlocObserver();
+  runApp(MyApp());
 }
