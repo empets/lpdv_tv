@@ -217,7 +217,7 @@ return $default(_that.name,_that.email,_that.password,_that.phone,_that.birthDat
 @JsonSerializable()
 
 class _RequestAuthRegister implements RequestAuthRegister {
-   _RequestAuthRegister({required this.name, required this.email, required this.password, this.phone = "", this.birthDate = "", this.city = "", this.country = "", this.churchId = "", this.conversionDate = ""});
+   _RequestAuthRegister({required this.name, required this.email, required this.password, this.phone = "", this.birthDate = "", this.city = "", this.country = "", this.churchId = "00000000-0000-0000-0000-000000000000", this.conversionDate = ""});
   factory _RequestAuthRegister.fromJson(Map<String, dynamic> json) => _$RequestAuthRegisterFromJson(json);
 
 @override final  String name;
@@ -291,6 +291,272 @@ as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non
 as String,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
 as String,churchId: null == churchId ? _self.churchId : churchId // ignore: cast_nullable_to_non_nullable
 as String,conversionDate: null == conversionDate ? _self.conversionDate : conversionDate // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$RequestAuthLogin {
+
+ String get email; String get password;
+/// Create a copy of RequestAuthLogin
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RequestAuthLoginCopyWith<RequestAuthLogin> get copyWith => _$RequestAuthLoginCopyWithImpl<RequestAuthLogin>(this as RequestAuthLogin, _$identity);
+
+  /// Serializes this RequestAuthLogin to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RequestAuthLogin&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,email,password);
+
+@override
+String toString() {
+  return 'RequestAuthLogin(email: $email, password: $password)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RequestAuthLoginCopyWith<$Res>  {
+  factory $RequestAuthLoginCopyWith(RequestAuthLogin value, $Res Function(RequestAuthLogin) _then) = _$RequestAuthLoginCopyWithImpl;
+@useResult
+$Res call({
+ String email, String password
+});
+
+
+
+
+}
+/// @nodoc
+class _$RequestAuthLoginCopyWithImpl<$Res>
+    implements $RequestAuthLoginCopyWith<$Res> {
+  _$RequestAuthLoginCopyWithImpl(this._self, this._then);
+
+  final RequestAuthLogin _self;
+  final $Res Function(RequestAuthLogin) _then;
+
+/// Create a copy of RequestAuthLogin
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? password = null,}) {
+  return _then(_self.copyWith(
+email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RequestAuthLogin].
+extension RequestAuthLoginPatterns on RequestAuthLogin {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RequestAuthLogin value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RequestAuthLogin() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RequestAuthLogin value)  $default,){
+final _that = this;
+switch (_that) {
+case _RequestAuthLogin():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RequestAuthLogin value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RequestAuthLogin() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String email,  String password)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RequestAuthLogin() when $default != null:
+return $default(_that.email,_that.password);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email,  String password)  $default,) {final _that = this;
+switch (_that) {
+case _RequestAuthLogin():
+return $default(_that.email,_that.password);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String email,  String password)?  $default,) {final _that = this;
+switch (_that) {
+case _RequestAuthLogin() when $default != null:
+return $default(_that.email,_that.password);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _RequestAuthLogin implements RequestAuthLogin {
+   _RequestAuthLogin({required this.email, required this.password});
+  factory _RequestAuthLogin.fromJson(Map<String, dynamic> json) => _$RequestAuthLoginFromJson(json);
+
+@override final  String email;
+@override final  String password;
+
+/// Create a copy of RequestAuthLogin
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RequestAuthLoginCopyWith<_RequestAuthLogin> get copyWith => __$RequestAuthLoginCopyWithImpl<_RequestAuthLogin>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$RequestAuthLoginToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequestAuthLogin&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,email,password);
+
+@override
+String toString() {
+  return 'RequestAuthLogin(email: $email, password: $password)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RequestAuthLoginCopyWith<$Res> implements $RequestAuthLoginCopyWith<$Res> {
+  factory _$RequestAuthLoginCopyWith(_RequestAuthLogin value, $Res Function(_RequestAuthLogin) _then) = __$RequestAuthLoginCopyWithImpl;
+@override @useResult
+$Res call({
+ String email, String password
+});
+
+
+
+
+}
+/// @nodoc
+class __$RequestAuthLoginCopyWithImpl<$Res>
+    implements _$RequestAuthLoginCopyWith<$Res> {
+  __$RequestAuthLoginCopyWithImpl(this._self, this._then);
+
+  final _RequestAuthLogin _self;
+  final $Res Function(_RequestAuthLogin) _then;
+
+/// Create a copy of RequestAuthLogin
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,}) {
+  return _then(_RequestAuthLogin(
+email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

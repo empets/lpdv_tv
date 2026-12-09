@@ -54,6 +54,13 @@ class _RequestSnapshot {
 class AuthInterceptor extends InterceptorContract {
   static void log(String msg) => developer.log(msg, name: 'AuthInterceptor');
 
+  static const _reset = '\x1B[0m';
+  static const _cyan = '\x1B[36m';
+  static const _green = '\x1B[32m';
+  static const _yellow = '\x1B[33m';
+  static const _magenta = '\x1B[35m';
+  static const _orange = '\x1B[38;5;208m';
+
   final AuthTokenStorage _storage;
 
   /// Client brut (sans intercepteur) pour rejouer les requêtes et appeler
@@ -85,10 +92,23 @@ class AuthInterceptor extends InterceptorContract {
     }
 
     final body = request is http.Request ? request.body : '';
+    final buffer = StringBuffer('curl -X ${request.method} ${request.url}');
+    if (request is http.Request) {
+      request.headers.forEach((key, value) {
+        buffer.write(' -H "$key: $value"');
+      });
+      if (request.body.isNotEmpty) {
+        buffer.write(" -d '${request.body}'");
+      }
+    }
     log(
-      '🚀 REQUEST  ${request.method}  ${request.url}\n'
-      '   headers=${request.headers}\n'
-      '   body=$body',
+      '$_cyan════════════════════════════════ 🛠 CURL [ ${request.url}]  ════════════════════════════════════════════════\n'
+      '$_cyan CURL : ${buffer.toString()}$_reset',
+    );
+
+    log(
+      '$_green════════════════════════════════ 🚀 REQUEST [ ${request.url}]  ════════════════════════════════════════════════\n'
+      '$_green REQUEST : ${request.method}  ${request.url}\n$_reset',
     );
 
     return request;
@@ -102,7 +122,13 @@ class AuthInterceptor extends InterceptorContract {
     _pendingRequest = null;
 
     final body = response is http.Response ? response.body : '';
-    log('📥 RESPONSE statusCode=${response.statusCode} body=$body');
+    // log(
+    //   '$_magenta📥 RESPONSE statusCode=${response.statusCode} body=$body$_reset',
+    // );
+    log(
+      '$_magenta════════════════════════════════ 📦  BODY [ ${response.request?.url}]   ════════════════════════════════════════════════\n'
+      '$_magenta  BODY : $body$_reset',
+    );
 
     if (response.statusCode != 401 || pendingRequest == null) {
       return response;
@@ -122,7 +148,7 @@ class AuthInterceptor extends InterceptorContract {
 
     final retryRequest = pendingRequest.toRequest();
     retryRequest.headers['authorization'] = 'Bearer $newAccessToken';
-    log('🔄 RETRY   ${retryRequest.method} ${retryRequest.url}');
+    log('$_orange🔄 RETRY   ${retryRequest.method} ${retryRequest.url}$_reset');
     final streamedRetry = await _plainClient.send(retryRequest);
     return http.Response.fromStream(streamedRetry);
   }

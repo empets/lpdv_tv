@@ -15,6 +15,14 @@ abstract class AuthRegisterResponsModel with _$AuthRegisterResponsModel {
 
   factory AuthRegisterResponsModel.fromJson(Map<String, dynamic> json) =>
       _$AuthRegisterResponsModelFromJson(json);
+
+  static AuthRegisterRespons toDomain(AuthRegisterResponsModel model) {
+    return AuthRegisterRespons(
+      accessToken: model.accessToken.getOrEmpty(),
+      refreshToken: model.refreshToken.getOrEmpty(),
+      user: AuthRegisterUserResponsModel.toDomain(model.user),
+    );
+  }
 }
 
 @freezed
@@ -31,30 +39,37 @@ abstract class AuthRegisterUserResponsModel
 
   factory AuthRegisterUserResponsModel.fromJson(Map<String, dynamic> json) =>
       _$AuthRegisterUserResponsModelFromJson(json);
+
+  static AuthRegisterUserRespons toDomain(AuthRegisterUserResponsModel model) {
+    return AuthRegisterUserRespons(
+      id: model.id.getOrEmpty(),
+      name: model.name.getOrEmpty(),
+      email: model.email.getOrEmpty(),
+      username: model.username.getOrEmpty(),
+      avatarUrl: model.avatarUrl.getOrEmpty(),
+      roles: model.roles ?? [],
+    );
+  }
 }
 
 /// Conversion vers les entités du domaine (hors classe `freezed` : une méthode
 /// déclarée dans la classe abstraite devrait être réimplémentée par le code
 /// généré).
-extension AuthRegisterResponsModelExt on AuthRegisterResponsModel {
-  AuthRegisterRespons toDomain() {
-    return AuthRegisterRespons(
-      accessToken: accessToken.getOrEmpty(),
-      refreshToken: refreshToken.getOrEmpty(),
-      user: user.toDomain(),
-    );
-  }
-}
 
-extension AuthRegisterUserResponsModelExt on AuthRegisterUserResponsModel {
-  AuthRegisterUserRespons toDomain() {
-    return AuthRegisterUserRespons(
-      id: id.getOrEmpty(),
-      name: name.getOrEmpty(),
-      email: email.getOrEmpty(),
-      username: username.getOrEmpty(),
-      avatarUrl: avatarUrl.getOrEmpty(),
-      roles: roles ?? [],
+@freezed
+abstract class AuthLoginResponsModel with _$AuthLoginResponsModel {
+  factory AuthLoginResponsModel({
+    required String? accessToken,
+    required String? refreshToken,
+  }) = _AuthLoginResponsModel;
+
+  factory AuthLoginResponsModel.fromJson(Map<String, dynamic> json) =>
+      _$AuthLoginResponsModelFromJson(json);
+
+  static AuthLoginRespons toDomain(AuthLoginResponsModel model) {
+    return AuthLoginRespons(
+      accessToken: model.accessToken.getOrEmpty(),
+      refreshToken: model.refreshToken.getOrEmpty(),
     );
   }
 }

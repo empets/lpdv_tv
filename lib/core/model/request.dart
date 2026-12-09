@@ -3,17 +3,20 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'request.freezed.dart';
 part 'request.g.dart';
 
-@freezed
+@Freezed(genericArgumentFactories: true)
 abstract class RequestParams<T> with _$RequestParams<T> {
+  @JsonSerializable(explicitToJson: true, genericArgumentFactories: true)
   factory RequestParams({
-    required dynamic data,
+    required T data,
     String? user,
     String? deviceId,
     required String serviceLibelle,
   }) = _RequestParams<T>;
 
-  factory RequestParams.fromJson(Map<String, dynamic> json) =>
-      _$RequestParamsFromJson(json);
+  factory RequestParams.fromJson(
+    Map<String, dynamic> json,
+    T Function(Object?) fromJsonT,
+  ) => _$RequestParamsFromJson(json, fromJsonT);
 }
 
 @freezed

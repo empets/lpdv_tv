@@ -12,12 +12,13 @@ import 'package:lpdv_tv/core/model/formz_model/email_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/password_text_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/text_formz.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
-import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_usecase.dart';
+import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/login_screen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
 
 import '../bloc/register_bloc.dart';
-import '../bloc/register_event.dart';
-import '../bloc/register_state.dart';
+import '../bloc/event/register_event.dart';
+import '../bloc/state/register_state.dart';
 
 /// Code pays envoyé à l'API → libellé affiché.
 const _countries = <String, String>{
@@ -53,11 +54,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _cityController = TextEditingController();
   final _churchIdController = TextEditingController();
-  final _bloc = RegisterBloc(repository: getIt<AuthenUsecase>());
+  final _bloc = RegisterBloc(repository: getIt<AuthenRegisterUsecase>());
 
   int _step = 0;
   bool _forward = true;
   bool _obscurePassword = true;
+  bool _churchIdSubmitted = false;
   DateTime? _birthDate;
   String? _country;
   DateTime? _conversionDate;
@@ -85,6 +87,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _passwordErrorOf(PasswordTextFormz field) =>
       field.isPure ? null : _validatePassword(field.value);
+
+  static final _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
+    r'[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
+  /// `churchId` facultatif, mais l'API exige un UUID quand il est fourni
+  /// (sinon elle répond `400 Internal server error`).
+  String? _churchIdErrorOf(String value) {
+    final id = value.trim();
+    if (id.isEmpty || _uuidPattern.hasMatch(id)) {
+      return null;
+    }
+    return 'Identifiant église invalide (UUID attendu)';
+  }
 
   bool _validateCurrentStep() {
     if (_step == 0) {
@@ -166,22 +183,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_validateCurrentStep()) {
       return;
     }
+    final churchError = _churchIdErrorOf(_churchIdController.text);
+    setState(() => _churchIdSubmitted = churchError != null);
+    if (churchError != null) {
+      AppAlert.showError(context, churchError);
+      return;
+    }
     _bloc.add(RegisterEvent.submitted());
   }
 
   void _onStatusChanged(BuildContext context, RegisterState state) {
-    switch (state.status) {
-      case FormzSubmissionStatus.success:
-        AppAlert.showSuccess(context, 'Compte créé avec succès');
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const OverviewScreen()),
-          (route) => false,
-        );
-      case FormzSubmissionStatus.failure:
-        AppAlert.showError(context, state.errorMessage);
-      default:
-        break;
+    if (state.status.isSuccess) {
+      AppAlert.showSuccess(context, 'Succèss information', showOnTop: true);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const OverviewScreen()),
+        (route) => false,
+      );
+      return;
     }
+
+    if (state.status.isFailure) {
+      return AppAlert.showError(showOnTop: true, context, state.errorMessage);
+    }
+  }
+
+  @override
+  void initState() {
+    _bloc.add(
+      RegisterEvent.churchIdChanged("00000000-0000-0000-0000-000000000000"),
+    );
+    super.initState();
   }
 
   @override
@@ -211,17 +242,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     if (_step == 0) _buildHeader(),
                     if (_step != 0)
                       Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: MyColors.primaryOrange.withValues(
-                                alpha: 0.1,
-                              ),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
                         child: RichText(
                           text: TextSpan(
                             children: [
@@ -478,9 +498,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             builder: (context, state) => ProductionFormCustomer(
               controller: _churchIdController,
               inputLabel: 'Identifiant église',
-              textLabel: 'Ex. EGL-0001',
+              textLabel: 'UUID de votre église (facultatif)',
               icon: Icons.church_outlined,
-              errorText: null,
+              errorText: _churchIdSubmitted
+                  ? _churchIdErrorOf(_churchIdController.text)
+                  : null,
               msgError: '',
               onChanged: (v) => _bloc.add(RegisterEvent.churchIdChanged(v)),
             ),
@@ -556,15 +578,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: MyColors.primaryOrange.withValues(alpha: 0.1),
-                blurRadius: 10,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
           child: RichText(
             text: TextSpan(
               children: [
@@ -594,7 +607,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'Bienvenue sur votre plateforme',
           style: GoogleFonts.roboto(
             color: palette.text,
-            fontSize: 20.sp,
+            fontSize: 17.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -602,7 +615,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'Créer votre compte dès maintenant',
           style: GoogleFonts.roboto(
             color: palette.text,
-            fontSize: 20.sp,
+            fontSize: 17.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -624,7 +637,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       title.toUpperCase(),
       style: GoogleFonts.roboto(
         color: MyColors.primaryOrange,
-        fontSize: isStepTitle ? 20.sp : 0.sp,
+        fontSize: isStepTitle ? 17.sp : 0.sp,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -733,7 +746,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
               .toList(),
           onChanged: _onCountryChanged,
-          validator: (v) => v == null ? 'Pays requis' : null,
+          // validator: (v) => v == null ? 'Pays requis' : null,
           decoration: _fieldDecoration(),
           dropdownColor: palette.surface,
           style: GoogleFonts.roboto(
@@ -761,7 +774,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
         TextButton(
-          onPressed: isLoading ? null : () => Navigator.pop(context),
+          onPressed: isLoading
+              ? null
+              : () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const LoginScreen())),
           style: TextButton.styleFrom(
             foregroundColor: MyColors.primaryOrange,
             padding: EdgeInsets.zero,

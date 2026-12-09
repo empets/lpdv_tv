@@ -17,3 +17,10 @@ abstract class RegisterEvent with _$RegisterEvent {
       RegisterConversionDateChanged;
   factory RegisterEvent.submitted() = RegisterSubmitted;
 }
+
+@freezed
+abstract class LoginEvent with _$LoginEvent {
+  factory LoginEvent.emailChanged(String value) = EmailChangedLogin;
+  factory LoginEvent.passwordChanged(String value) = PasswordChangedLogin;
+  factory LoginEvent.submitted() = SubmittedLogin;
+}

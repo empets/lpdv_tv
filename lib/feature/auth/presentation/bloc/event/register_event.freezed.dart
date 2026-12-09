@@ -851,4 +851,340 @@ String toString() {
 
 
 
+/// @nodoc
+mixin _$LoginEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LoginEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $LoginEventCopyWith<$Res>  {
+$LoginEventCopyWith(LoginEvent _, $Res Function(LoginEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [LoginEvent].
+extension LoginEventPatterns on LoginEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( EmailChangedLogin value)?  emailChanged,TResult Function( PasswordChangedLogin value)?  passwordChanged,TResult Function( SubmittedLogin value)?  submitted,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case EmailChangedLogin() when emailChanged != null:
+return emailChanged(_that);case PasswordChangedLogin() when passwordChanged != null:
+return passwordChanged(_that);case SubmittedLogin() when submitted != null:
+return submitted(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( EmailChangedLogin value)  emailChanged,required TResult Function( PasswordChangedLogin value)  passwordChanged,required TResult Function( SubmittedLogin value)  submitted,}){
+final _that = this;
+switch (_that) {
+case EmailChangedLogin():
+return emailChanged(_that);case PasswordChangedLogin():
+return passwordChanged(_that);case SubmittedLogin():
+return submitted(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( EmailChangedLogin value)?  emailChanged,TResult? Function( PasswordChangedLogin value)?  passwordChanged,TResult? Function( SubmittedLogin value)?  submitted,}){
+final _that = this;
+switch (_that) {
+case EmailChangedLogin() when emailChanged != null:
+return emailChanged(_that);case PasswordChangedLogin() when passwordChanged != null:
+return passwordChanged(_that);case SubmittedLogin() when submitted != null:
+return submitted(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String value)?  emailChanged,TResult Function( String value)?  passwordChanged,TResult Function()?  submitted,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case EmailChangedLogin() when emailChanged != null:
+return emailChanged(_that.value);case PasswordChangedLogin() when passwordChanged != null:
+return passwordChanged(_that.value);case SubmittedLogin() when submitted != null:
+return submitted();case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String value)  emailChanged,required TResult Function( String value)  passwordChanged,required TResult Function()  submitted,}) {final _that = this;
+switch (_that) {
+case EmailChangedLogin():
+return emailChanged(_that.value);case PasswordChangedLogin():
+return passwordChanged(_that.value);case SubmittedLogin():
+return submitted();case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String value)?  emailChanged,TResult? Function( String value)?  passwordChanged,TResult? Function()?  submitted,}) {final _that = this;
+switch (_that) {
+case EmailChangedLogin() when emailChanged != null:
+return emailChanged(_that.value);case PasswordChangedLogin() when passwordChanged != null:
+return passwordChanged(_that.value);case SubmittedLogin() when submitted != null:
+return submitted();case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class EmailChangedLogin implements LoginEvent {
+   EmailChangedLogin(this.value);
+  
+
+ final  String value;
+
+/// Create a copy of LoginEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$EmailChangedLoginCopyWith<EmailChangedLogin> get copyWith => _$EmailChangedLoginCopyWithImpl<EmailChangedLogin>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EmailChangedLogin&&(identical(other.value, value) || other.value == value));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,value);
+
+@override
+String toString() {
+  return 'LoginEvent.emailChanged(value: $value)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $EmailChangedLoginCopyWith<$Res> implements $LoginEventCopyWith<$Res> {
+  factory $EmailChangedLoginCopyWith(EmailChangedLogin value, $Res Function(EmailChangedLogin) _then) = _$EmailChangedLoginCopyWithImpl;
+@useResult
+$Res call({
+ String value
+});
+
+
+
+
+}
+/// @nodoc
+class _$EmailChangedLoginCopyWithImpl<$Res>
+    implements $EmailChangedLoginCopyWith<$Res> {
+  _$EmailChangedLoginCopyWithImpl(this._self, this._then);
+
+  final EmailChangedLogin _self;
+  final $Res Function(EmailChangedLogin) _then;
+
+/// Create a copy of LoginEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? value = null,}) {
+  return _then(EmailChangedLogin(
+null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class PasswordChangedLogin implements LoginEvent {
+   PasswordChangedLogin(this.value);
+  
+
+ final  String value;
+
+/// Create a copy of LoginEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PasswordChangedLoginCopyWith<PasswordChangedLogin> get copyWith => _$PasswordChangedLoginCopyWithImpl<PasswordChangedLogin>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordChangedLogin&&(identical(other.value, value) || other.value == value));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,value);
+
+@override
+String toString() {
+  return 'LoginEvent.passwordChanged(value: $value)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PasswordChangedLoginCopyWith<$Res> implements $LoginEventCopyWith<$Res> {
+  factory $PasswordChangedLoginCopyWith(PasswordChangedLogin value, $Res Function(PasswordChangedLogin) _then) = _$PasswordChangedLoginCopyWithImpl;
+@useResult
+$Res call({
+ String value
+});
+
+
+
+
+}
+/// @nodoc
+class _$PasswordChangedLoginCopyWithImpl<$Res>
+    implements $PasswordChangedLoginCopyWith<$Res> {
+  _$PasswordChangedLoginCopyWithImpl(this._self, this._then);
+
+  final PasswordChangedLogin _self;
+  final $Res Function(PasswordChangedLogin) _then;
+
+/// Create a copy of LoginEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? value = null,}) {
+  return _then(PasswordChangedLogin(
+null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SubmittedLogin implements LoginEvent {
+   SubmittedLogin();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubmittedLogin);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LoginEvent.submitted()';
+}
+
+
+}
+
+
+
+
 // dart format on

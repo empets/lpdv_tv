@@ -29,3 +29,14 @@ abstract class AuthRegisterUserRespons with _$AuthRegisterUserRespons {
   factory AuthRegisterUserRespons.fromJson(Map<String, dynamic> json) =>
       _$AuthRegisterUserResponsFromJson(json);
 }
+
+@freezed
+abstract class AuthLoginRespons with _$AuthLoginRespons {
+  factory AuthLoginRespons({
+    required String accessToken,
+    required String refreshToken,
+  }) = _AuthLoginRespons;
+
+  factory AuthLoginRespons.fromJson(Map<String, dynamic> json) =>
+      _$AuthLoginResponsFromJson(json);
+}

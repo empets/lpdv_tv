@@ -13,10 +13,19 @@ abstract class RequestAuthRegister with _$RequestAuthRegister {
     @Default("") String birthDate,
     @Default("") String city,
     @Default("") String country,
-    @Default("") String churchId,
+    @Default("00000000-0000-0000-0000-000000000000") String churchId,
     @Default("") String conversionDate,
   }) = _RequestAuthRegister;
 
   factory RequestAuthRegister.fromJson(Map<String, dynamic> json) =>
       _$RequestAuthRegisterFromJson(json);
+}
+
+@freezed
+abstract class RequestAuthLogin with _$RequestAuthLogin {
+  factory RequestAuthLogin({required String email, required String password}) =
+      _RequestAuthLogin;
+
+  factory RequestAuthLogin.fromJson(Map<String, dynamic> json) =>
+      _$RequestAuthLoginFromJson(json);
 }

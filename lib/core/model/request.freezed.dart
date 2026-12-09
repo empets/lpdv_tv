@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RequestParams<T> {
 
- dynamic get data; String? get user; String? get deviceId; String get serviceLibelle;
+ T get data; String? get user; String? get deviceId; String get serviceLibelle;
 /// Create a copy of RequestParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -23,7 +23,7 @@ mixin _$RequestParams<T> {
 $RequestParamsCopyWith<T, RequestParams<T>> get copyWith => _$RequestParamsCopyWithImpl<T, RequestParams<T>>(this as RequestParams<T>, _$identity);
 
   /// Serializes this RequestParams to a JSON map.
-  Map<String, dynamic> toJson();
+  Map<String, dynamic> toJson(Object? Function(T) toJsonT);
 
 
 @override
@@ -48,7 +48,7 @@ abstract mixin class $RequestParamsCopyWith<T,$Res>  {
   factory $RequestParamsCopyWith(RequestParams<T> value, $Res Function(RequestParams<T>) _then) = _$RequestParamsCopyWithImpl;
 @useResult
 $Res call({
- dynamic data, String? user, String? deviceId, String serviceLibelle
+ T data, String? user, String? deviceId, String serviceLibelle
 });
 
 
@@ -68,7 +68,7 @@ class _$RequestParamsCopyWithImpl<T,$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? data = freezed,Object? user = freezed,Object? deviceId = freezed,Object? serviceLibelle = null,}) {
   return _then(_self.copyWith(
 data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
-as dynamic,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as T,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as String?,deviceId: freezed == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
 as String?,serviceLibelle: null == serviceLibelle ? _self.serviceLibelle : serviceLibelle // ignore: cast_nullable_to_non_nullable
 as String,
@@ -156,7 +156,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( dynamic data,  String? user,  String? deviceId,  String serviceLibelle)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( T data,  String? user,  String? deviceId,  String serviceLibelle)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RequestParams() when $default != null:
 return $default(_that.data,_that.user,_that.deviceId,_that.serviceLibelle);case _:
@@ -177,7 +177,7 @@ return $default(_that.data,_that.user,_that.deviceId,_that.serviceLibelle);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( dynamic data,  String? user,  String? deviceId,  String serviceLibelle)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( T data,  String? user,  String? deviceId,  String serviceLibelle)  $default,) {final _that = this;
 switch (_that) {
 case _RequestParams():
 return $default(_that.data,_that.user,_that.deviceId,_that.serviceLibelle);case _:
@@ -197,7 +197,7 @@ return $default(_that.data,_that.user,_that.deviceId,_that.serviceLibelle);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( dynamic data,  String? user,  String? deviceId,  String serviceLibelle)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( T data,  String? user,  String? deviceId,  String serviceLibelle)?  $default,) {final _that = this;
 switch (_that) {
 case _RequestParams() when $default != null:
 return $default(_that.data,_that.user,_that.deviceId,_that.serviceLibelle);case _:
@@ -209,13 +209,13 @@ return $default(_that.data,_that.user,_that.deviceId,_that.serviceLibelle);case 
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true, genericArgumentFactories: true)
 class _RequestParams<T> implements RequestParams<T> {
    _RequestParams({required this.data, this.user, this.deviceId, required this.serviceLibelle});
-  factory _RequestParams.fromJson(Map<String, dynamic> json) => _$RequestParamsFromJson(json);
+  factory _RequestParams.fromJson(Map<String, dynamic> json,T Function(Object?) fromJsonT) => _$RequestParamsFromJson(json,fromJsonT);
 
-@override final  dynamic data;
+@override final  T data;
 @override final  String? user;
 @override final  String? deviceId;
 @override final  String serviceLibelle;
@@ -227,8 +227,8 @@ class _RequestParams<T> implements RequestParams<T> {
 _$RequestParamsCopyWith<T, _RequestParams<T>> get copyWith => __$RequestParamsCopyWithImpl<T, _RequestParams<T>>(this, _$identity);
 
 @override
-Map<String, dynamic> toJson() {
-  return _$RequestParamsToJson<T>(this, );
+Map<String, dynamic> toJson(Object? Function(T) toJsonT) {
+  return _$RequestParamsToJson<T>(this, toJsonT);
 }
 
 @override
@@ -253,7 +253,7 @@ abstract mixin class _$RequestParamsCopyWith<T,$Res> implements $RequestParamsCo
   factory _$RequestParamsCopyWith(_RequestParams<T> value, $Res Function(_RequestParams<T>) _then) = __$RequestParamsCopyWithImpl;
 @override @useResult
 $Res call({
- dynamic data, String? user, String? deviceId, String serviceLibelle
+ T data, String? user, String? deviceId, String serviceLibelle
 });
 
 
@@ -273,7 +273,7 @@ class __$RequestParamsCopyWithImpl<T,$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? data = freezed,Object? user = freezed,Object? deviceId = freezed,Object? serviceLibelle = null,}) {
   return _then(_RequestParams<T>(
 data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
-as dynamic,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as T,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as String?,deviceId: freezed == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
 as String?,serviceLibelle: null == serviceLibelle ? _self.serviceLibelle : serviceLibelle // ignore: cast_nullable_to_non_nullable
 as String,

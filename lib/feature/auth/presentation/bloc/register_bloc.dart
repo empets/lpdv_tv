@@ -1,21 +1,22 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:formz/formz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/model/formz_model/contact_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/email_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/password_text_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/text_formz.dart';
 import 'package:lpdv_tv/feature/auth/domaine/entities/request/auth_request.dart';
-import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_usecase.dart';
+import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
 
-import 'register_event.dart';
-import 'register_state.dart';
+import 'event/register_event.dart';
+import 'state/register_state.dart';
 
 @injectable
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
-  final AuthenUsecase _repository;
+  final AuthenRegisterUsecase _repository;
 
-  RegisterBloc({required AuthenUsecase repository})
+  RegisterBloc({required AuthenRegisterUsecase repository})
     : _repository = repository,
       super(RegisterState.initial()) {
     on<RegisterNameChanged>(_onNameChanged);
@@ -146,45 +147,35 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       return;
     }
 
-    emit(
-      current.copyWith(
-        status: FormzSubmissionStatus.inProgress,
-        errorMessage: '',
+    emit(current.copyWith(status: FormzSubmissionStatus.inProgress));
+
+    final result = await _repository.call(
+      RequestAuthRegister(
+        name: current.name.value.trim(),
+        email: current.email.value.trim(),
+        password: current.password.value,
+        phone: _optional(current.phone.value) ?? '',
+        birthDate: _optional(current.birthDate.value) ?? '',
+        city: _optional(current.city.value) ?? '',
+        country: _optional(current.country.value) ?? '',
+        churchId: _optional(current.churchId.value) ?? '',
+        conversionDate: _optional(current.conversionDate.value) ?? '',
       ),
     );
 
-    try {
-      final result = await _repository.call(
-        RequestAuthRegister(
-          name: current.name.value,
-          email: current.email.value.trim(),
-          password: current.password.value,
-          phone: _optional(current.phone.value) ?? '',
-          birthDate: _optional(current.birthDate.value) ?? '',
-          city: _optional(current.city.value) ?? '',
-          country: _optional(current.country.value) ?? '',
-          churchId: _optional(current.churchId.value) ?? '',
-          conversionDate: _optional(current.conversionDate.value) ?? '',
-        ),
-      );
-
-      result.fold(
-        (failure) => emit(
-          current.copyWith(
-            status: FormzSubmissionStatus.failure,
-            errorMessage: failure.message,
-          ),
-        ),
-        (success) =>
-            emit(current.copyWith(status: FormzSubmissionStatus.success)),
-      );
-    } catch (_) {
-      emit(
+    result.fold(
+      (failure) => emit(
         current.copyWith(
           status: FormzSubmissionStatus.failure,
-          errorMessage: 'Inscription impossible. Vérifiez votre réseau.',
+          errorMessage: failure.message.getOrEmpty(),
         ),
-      );
-    }
+      ),
+      (success) => emit(
+        current.copyWith(
+          status: FormzSubmissionStatus.success,
+          authRegisterRespons: success,
+        ),
+      ),
+    );
   }
 }

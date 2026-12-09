@@ -1,33 +1,31 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:formz/formz.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/model/formz_model/email_formz.dart';
-import 'package:lpdv_tv/core/model/formz_model/text_formz.dart';
-
-import '../../data/repository/auth_repository.dart';
-import 'authenfication_state.dart';
-import 'login_event.dart';
+import 'package:lpdv_tv/core/model/formz_model/password_text_formz.dart';
+import 'package:lpdv_tv/feature/auth/domaine/entities/request/auth_request.dart';
+import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
+import 'package:lpdv_tv/feature/auth/presentation/bloc/event/register_event.dart';
+import 'package:lpdv_tv/feature/auth/presentation/bloc/state/register_state.dart';
 
 @injectable
-class LoginBloc extends Bloc<LoginEvent, AuthenficationState> {
-  final AuthRepository _repository;
+class AuthenLoginBloc extends Bloc<LoginEvent, LoginState> {
+  final AuthenLoginUsecase _repository;
 
-  LoginBloc({AuthRepository? repository})
-    : _repository = repository ?? AuthRepository(),
-      super(AuthenficationState.initial()) {
-    on<LoginEmailChanged>(_onEmailChanged);
-    on<LoginPasswordChanged>(_onPasswordChanged);
-    on<LoginSubmitted>(_onSubmitted);
+  AuthenLoginBloc({required AuthenLoginUsecase repository})
+    : _repository = repository,
+      super(LoginState.initial()) {
+    on<EmailChangedLogin>(_onEmailChanged);
+    on<PasswordChangedLogin>(_onPasswordChanged);
+    on<SubmittedLogin>(_onSubmitted);
   }
 
-  AuthenficationState _validated(AuthenficationState form) {
+  LoginState _validated(LoginState form) {
     return form.copyWith(isValide: form.email.isValid && form.password.isValid);
   }
 
-  void _onEmailChanged(
-    LoginEmailChanged event,
-    Emitter<AuthenficationState> emit,
-  ) {
+  void _onEmailChanged(EmailChangedLogin event, Emitter<LoginState> emit) {
     emit(
       _validated(
         state.copyWith(email: EmailFormz.dirty(event.value), errorMessage: ''),
@@ -36,13 +34,13 @@ class LoginBloc extends Bloc<LoginEvent, AuthenficationState> {
   }
 
   void _onPasswordChanged(
-    LoginPasswordChanged event,
-    Emitter<AuthenficationState> emit,
+    PasswordChangedLogin event,
+    Emitter<LoginState> emit,
   ) {
     emit(
       _validated(
         state.copyWith(
-          password: TextFormz.dirty(event.value),
+          password: PasswordTextFormz.dirty(event.value),
           errorMessage: '',
         ),
       ),
@@ -50,13 +48,13 @@ class LoginBloc extends Bloc<LoginEvent, AuthenficationState> {
   }
 
   Future<void> _onSubmitted(
-    LoginSubmitted event,
-    Emitter<AuthenficationState> emit,
+    SubmittedLogin event,
+    Emitter<LoginState> emit,
   ) async {
     final current = _validated(
       state.copyWith(
         email: EmailFormz.dirty(state.email.value),
-        password: TextFormz.dirty(state.password.value),
+        password: PasswordTextFormz.dirty(state.password.value),
       ),
     );
     if (!current.isValide) {
@@ -64,34 +62,28 @@ class LoginBloc extends Bloc<LoginEvent, AuthenficationState> {
       return;
     }
 
-    emit(
-      current.copyWith(
-        status: FormzSubmissionStatus.inProgress,
-        errorMessage: '',
+    emit(current.copyWith(status: FormzSubmissionStatus.inProgress));
+
+    final result = await _repository.call(
+      RequestAuthLogin(
+        email: current.email.value,
+        password: current.password.value,
       ),
     );
 
-    try {
-      final accessToken = await _repository.login(
-        email: current.email.value,
-        password: current.password.value,
-      );
-
-      emit(
-        accessToken == null
-            ? current.copyWith(
-                status: FormzSubmissionStatus.failure,
-                errorMessage: 'Identifiants invalides',
-              )
-            : current.copyWith(status: FormzSubmissionStatus.success),
-      );
-    } catch (_) {
-      emit(
+    result.fold(
+      (failure) => emit(
         current.copyWith(
           status: FormzSubmissionStatus.failure,
-          errorMessage: 'Connexion impossible. Vérifiez votre réseau.',
+          errorMessage: failure.message.getOrEmpty(),
         ),
-      );
-    }
+      ),
+      (success) => emit(
+        current.copyWith(
+          status: FormzSubmissionStatus.success,
+          authLoginRespons: success,
+        ),
+      ),
+    );
   }
 }

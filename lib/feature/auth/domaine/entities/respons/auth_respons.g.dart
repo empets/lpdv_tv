@@ -44,3 +44,15 @@ Map<String, dynamic> _$AuthRegisterUserResponsToJson(
   'avatarUrl': instance.avatarUrl,
   'roles': instance.roles,
 };
+
+_AuthLoginRespons _$AuthLoginResponsFromJson(Map<String, dynamic> json) =>
+    _AuthLoginRespons(
+      accessToken: json['accessToken'] as String,
+      refreshToken: json['refreshToken'] as String,
+    );
+
+Map<String, dynamic> _$AuthLoginResponsToJson(_AuthLoginRespons instance) =>
+    <String, dynamic>{
+      'accessToken': instance.accessToken,
+      'refreshToken': instance.refreshToken,
+    };

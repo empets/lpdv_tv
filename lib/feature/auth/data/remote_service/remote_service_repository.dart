@@ -6,4 +6,8 @@ abstract class AuthRemoteServiceRepository {
   Future<ApiResult<AuthRegisterResponsModel>> authenRegister(
     RequestAuthRegister parama,
   );
+
+  Future<ApiResult<AuthLoginResponsModel>> authenLogin(
+    RequestAuthLogin request,
+  );
 }

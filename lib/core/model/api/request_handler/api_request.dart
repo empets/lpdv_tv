@@ -62,12 +62,16 @@ ApiResult<T> _handleResponse<T>(
 ) {
   if (response.statusCode == 200 && response.body.isNotEmpty) {
     return ApiResult.fromResponse(response, fromJson);
-  } else if (response.statusCode == 401 || response.statusCode == 403) {
+  } else if (response.statusCode == 400 ||
+      response.statusCode == 402 ||
+      response.statusCode == 403) {
     // Le message du backend (souvent technique) n'est pas affiché : un 401/403
     // qui arrive ici a déjà échappé au renouvellement de token.
+    final body = json.decode(response.body) as Map<String, dynamic>;
+
     throw InternalException(
-      message: 'GlobalParams.ERROR_UNAUTHORIZED,',
-      code: ' FailureCode.errorUnauthorized',
+      message: body["message"] ?? "Une erreur est survenue",
+      statusCode: response.statusCode,
     );
   } else if (response.statusCode == 404) {
     throw NotFoundException();
@@ -75,12 +79,14 @@ ApiResult<T> _handleResponse<T>(
     var message = 'Une erreur serveur est survenue';
     try {
       final body = json.decode(response.body) as Map<String, dynamic>;
+
       message = (body['error'] as String?) ?? message;
     } catch (_) {
       message = 'Une erreur est survenue. Veuillez réessayer plus tard.';
     }
     throw InternalException(message: message);
   } else {
-    throw ServerException();
+    final body = json.decode(response.body) as Map<String, dynamic>;
+    throw InternalException(message: body['message'] ?? response.body);
   }
 }

@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:formz/formz.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/core/constat/app_colors.dart';
 import 'package:lpdv_tv/core/cutome_widgets/production_form_customer.dart';
 import 'package:lpdv_tv/core/cutome_widgets/widget_view.dart';
+import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
+import 'package:lpdv_tv/feature/auth/presentation/bloc/event/register_event.dart';
+import 'package:lpdv_tv/feature/auth/presentation/bloc/state/register_state.dart';
+import 'package:lpdv_tv/gen/assets.gen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
 
-import '../bloc/authenfication_state.dart';
 import '../bloc/login_bloc.dart';
-import '../bloc/login_event.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -25,7 +30,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _bloc = LoginBloc();
+  final _bloc = AuthenLoginBloc(repository: getIt<AuthenLoginUsecase>());
   String? _emailError;
   String? _passwordError;
   bool _obscurePassword = true;
@@ -69,23 +74,23 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    _bloc.add(const LoginSubmitted());
+    _bloc.add(SubmittedLogin());
   }
 
   Widget _fieldIcon(IconData icon) {
     return Icon(icon, color: MyColors.primaryOrange, size: 20.sp);
   }
 
-  void _onStatusChanged(BuildContext context, AuthenficationState state) {
+  void _onStatusChanged(BuildContext context, LoginState state) {
     switch (state.status) {
       case FormzSubmissionStatus.success:
-        AppAlert.showSuccess(context, 'Connexion réussie');
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const OverviewScreen()),
-          (route) => false,
-        );
+        AppAlert.showSuccess(context, 'Connexion réussie', showOnTop: true);
+      // Navigator.of(context).pushAndRemoveUntil(
+      //   MaterialPageRoute(builder: (_) => const OverviewScreen()),
+      //   (route) => false,
+      // );RegisterScreen()
       case FormzSubmissionStatus.failure:
-        AppAlert.showError(context, state.errorMessage);
+        return AppAlert.showError(context, state.errorMessage, showOnTop: true);
       default:
         break;
     }
@@ -94,29 +99,43 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
-    return BlocListener<LoginBloc, AuthenficationState>(
+    return BlocListener<AuthenLoginBloc, LoginState>(
       bloc: _bloc,
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _onStatusChanged,
-      child: BlocBuilder<LoginBloc, AuthenficationState>(
+      child: BlocBuilder<AuthenLoginBloc, LoginState>(
         bloc: _bloc,
         builder: (context, state) {
           final isLoading = state.status == FormzSubmissionStatus.inProgress;
           return Scaffold(
             backgroundColor: palette.canvas,
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              automaticallyImplyLeading: true,
-            ),
+
             body: SafeArea(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 32.h),
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          margin: EdgeInsets.only(bottom: 20.h, top: 20.h),
+                          child: SizedBox(
+                            height: 19.h,
+                            width: 19.w,
+                            child: SvgPicture.asset(
+                              assets.images.navigator.arrowBack.path,
+                              width: 12.w,
+                              height: 12.h,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                     _enter(_buildBrand(), 0),
-                    SizedBox(height: 32.h),
+
                     _enter(_buildHeader(), 1),
                     SizedBox(height: 32.h),
                     _enter(
@@ -132,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             errorText: _emailError,
                             msgError: '',
                             onChanged: (v) {
-                              _bloc.add(LoginEmailChanged(v));
+                              _bloc.add(EmailChangedLogin(v));
                               if (_emailError != null) {
                                 setState(() => _emailError = null);
                               }
@@ -164,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             errorText: _passwordError,
                             msgError: '',
                             onChanged: (v) {
-                              _bloc.add(LoginPasswordChanged(v));
+                              _bloc.add(PasswordChangedLogin(v));
                               if (_passwordError != null) {
                                 setState(() => _passwordError = null);
                               }
@@ -178,8 +197,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     _enter(
                       PrimaryButton(
                         label: 'Se connecter',
-                        isLoading: isLoading,
-                        onPressed: _submit,
+                        isLoading:
+                            state.status == FormzSubmissionStatus.inProgress,
+                        onPressed: state.status.isInProgress || !state.isValide
+                            ? null
+                            : _submit,
                       ),
                       3,
                     ),
@@ -201,15 +223,15 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           TextSpan(
             text: 'LPDV ',
-            style: GoogleFonts.inter(
-              color: MyPalette.of(context).text,
+            style: GoogleFonts.roboto(
+              color: MyColors.secondaryblue,
               fontSize: 22.sp,
               fontWeight: FontWeight.w800,
             ),
           ),
           TextSpan(
             text: 'TV',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.roboto(
               color: MyColors.primaryOrange,
               fontSize: 22.sp,
               fontWeight: FontWeight.w800,
@@ -225,20 +247,12 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 40.w,
-          height: 4.h,
-          decoration: BoxDecoration(
-            color: MyColors.primaryOrange,
-            borderRadius: BorderRadius.circular(2.r),
-          ),
-        ),
         SizedBox(height: 16.h),
         Text(
           'Content de vous revoir',
           style: GoogleFonts.inter(
             color: palette.text,
-            fontSize: 26.sp,
+            fontSize: 17.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -270,10 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         TextButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const RegisterScreen()),
-          ),
+          onPressed: () => Navigator.pop(context),
           style: TextButton.styleFrom(
             foregroundColor: MyColors.primaryOrange,
             padding: EdgeInsets.zero,
@@ -290,6 +301,33 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class RoundIconButton extends StatelessWidget {
+  const RoundIconButton({super.key, required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(11),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(11),
+        child: Container(
+          margin: EdgeInsets.only(left: 14.w),
+          padding: EdgeInsets.all(11.w),
+          child: Icon(icon, size: 19.sp, color: AppColors.ink),
+        ),
+      ),
     );
   }
 }

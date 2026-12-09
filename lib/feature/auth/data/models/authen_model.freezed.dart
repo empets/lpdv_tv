@@ -584,4 +584,270 @@ as List<String>?,
 
 }
 
+
+/// @nodoc
+mixin _$AuthLoginResponsModel {
+
+ String? get accessToken; String? get refreshToken;
+/// Create a copy of AuthLoginResponsModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthLoginResponsModelCopyWith<AuthLoginResponsModel> get copyWith => _$AuthLoginResponsModelCopyWithImpl<AuthLoginResponsModel>(this as AuthLoginResponsModel, _$identity);
+
+  /// Serializes this AuthLoginResponsModel to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoginResponsModel&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
+
+@override
+String toString() {
+  return 'AuthLoginResponsModel(accessToken: $accessToken, refreshToken: $refreshToken)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthLoginResponsModelCopyWith<$Res>  {
+  factory $AuthLoginResponsModelCopyWith(AuthLoginResponsModel value, $Res Function(AuthLoginResponsModel) _then) = _$AuthLoginResponsModelCopyWithImpl;
+@useResult
+$Res call({
+ String? accessToken, String? refreshToken
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthLoginResponsModelCopyWithImpl<$Res>
+    implements $AuthLoginResponsModelCopyWith<$Res> {
+  _$AuthLoginResponsModelCopyWithImpl(this._self, this._then);
+
+  final AuthLoginResponsModel _self;
+  final $Res Function(AuthLoginResponsModel) _then;
+
+/// Create a copy of AuthLoginResponsModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,}) {
+  return _then(_self.copyWith(
+accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuthLoginResponsModel].
+extension AuthLoginResponsModelPatterns on AuthLoginResponsModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuthLoginResponsModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuthLoginResponsModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuthLoginResponsModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuthLoginResponsModel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuthLoginResponsModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuthLoginResponsModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuthLoginResponsModel() when $default != null:
+return $default(_that.accessToken,_that.refreshToken);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken)  $default,) {final _that = this;
+switch (_that) {
+case _AuthLoginResponsModel():
+return $default(_that.accessToken,_that.refreshToken);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? accessToken,  String? refreshToken)?  $default,) {final _that = this;
+switch (_that) {
+case _AuthLoginResponsModel() when $default != null:
+return $default(_that.accessToken,_that.refreshToken);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuthLoginResponsModel implements AuthLoginResponsModel {
+   _AuthLoginResponsModel({required this.accessToken, required this.refreshToken});
+  factory _AuthLoginResponsModel.fromJson(Map<String, dynamic> json) => _$AuthLoginResponsModelFromJson(json);
+
+@override final  String? accessToken;
+@override final  String? refreshToken;
+
+/// Create a copy of AuthLoginResponsModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuthLoginResponsModelCopyWith<_AuthLoginResponsModel> get copyWith => __$AuthLoginResponsModelCopyWithImpl<_AuthLoginResponsModel>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuthLoginResponsModelToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthLoginResponsModel&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
+
+@override
+String toString() {
+  return 'AuthLoginResponsModel(accessToken: $accessToken, refreshToken: $refreshToken)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuthLoginResponsModelCopyWith<$Res> implements $AuthLoginResponsModelCopyWith<$Res> {
+  factory _$AuthLoginResponsModelCopyWith(_AuthLoginResponsModel value, $Res Function(_AuthLoginResponsModel) _then) = __$AuthLoginResponsModelCopyWithImpl;
+@override @useResult
+$Res call({
+ String? accessToken, String? refreshToken
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuthLoginResponsModelCopyWithImpl<$Res>
+    implements _$AuthLoginResponsModelCopyWith<$Res> {
+  __$AuthLoginResponsModelCopyWithImpl(this._self, this._then);
+
+  final _AuthLoginResponsModel _self;
+  final $Res Function(_AuthLoginResponsModel) _then;
+
+/// Create a copy of AuthLoginResponsModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,}) {
+  return _then(_AuthLoginResponsModel(
+accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
 // dart format on

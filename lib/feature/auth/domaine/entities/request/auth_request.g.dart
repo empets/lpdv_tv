@@ -15,7 +15,8 @@ _RequestAuthRegister _$RequestAuthRegisterFromJson(Map<String, dynamic> json) =>
       birthDate: json['birthDate'] as String? ?? "",
       city: json['city'] as String? ?? "",
       country: json['country'] as String? ?? "",
-      churchId: json['churchId'] as String? ?? "",
+      churchId:
+          json['churchId'] as String? ?? "00000000-0000-0000-0000-000000000000",
       conversionDate: json['conversionDate'] as String? ?? "",
     );
 
@@ -32,3 +33,12 @@ Map<String, dynamic> _$RequestAuthRegisterToJson(
   'churchId': instance.churchId,
   'conversionDate': instance.conversionDate,
 };
+
+_RequestAuthLogin _$RequestAuthLoginFromJson(Map<String, dynamic> json) =>
+    _RequestAuthLogin(
+      email: json['email'] as String,
+      password: json['password'] as String,
+    );
+
+Map<String, dynamic> _$RequestAuthLoginToJson(_RequestAuthLogin instance) =>
+    <String, dynamic>{'email': instance.email, 'password': instance.password};

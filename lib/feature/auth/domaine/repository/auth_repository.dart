@@ -7,4 +7,9 @@ abstract class AuthRepository {
   Future<Either<Failure, AuthRegisterRespons>> authenRegister(
     RequestAuthRegister request,
   );
+
+  Future<Either<Failure, AuthLoginRespons>> authenLogin(
+    RequestAuthLogin request,
+  );
 }
+

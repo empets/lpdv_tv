@@ -33,6 +33,9 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/luncher_icon
   $AssetsImagesLuncherIconGen get luncherIcon =>
       const $AssetsImagesLuncherIconGen();
+
+  /// Directory path: assets/images/navigator
+  $AssetsImagesNavigatorGen get navigator => const $AssetsImagesNavigatorGen();
 }
 
 class $AssetsImagesIconBibleGen {
@@ -215,6 +218,17 @@ class $AssetsImagesLuncherIconGen {
 
   /// List of all assets
   List<dynamic> get values => [logoFinie, iconLauncher, playstore];
+}
+
+class $AssetsImagesNavigatorGen {
+  const $AssetsImagesNavigatorGen();
+
+  /// File path: assets/images/navigator/arrow_back.svg
+  SvgGenImage get arrowBack =>
+      const SvgGenImage('assets/images/navigator/arrow_back.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [arrowBack];
 }
 
 abstract final class assets {

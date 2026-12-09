@@ -4,10 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/connexion/check_connexion.dart';
-import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_usecase.dart';
+import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
+import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
+import 'package:lpdv_tv/feature/auth/presentation/bloc/login_bloc.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/register_bloc.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/register_screen.dart';
+import 'package:lpdv_tv/screen_overview.dart';
 
 import 'core/injection/injection_container.dart';
 
@@ -42,9 +45,18 @@ class MyApp extends StatelessWidget {
           home: ConnectivityWrapper(child: child!),
         );
       },
-      child: BlocProvider(
-        create: (context) => RegisterBloc(repository: getIt<AuthenUsecase>()),
-        child: RegisterScreen(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) =>
+                RegisterBloc(repository: getIt<AuthenRegisterUsecase>()),
+          ),
+          BlocProvider(
+            create: (context) =>
+                AuthenLoginBloc(repository: getIt<AuthenLoginUsecase>()),
+          ),
+        ],
+        child: OverviewScreen(),
       ),
 
       //RegisterScreen()

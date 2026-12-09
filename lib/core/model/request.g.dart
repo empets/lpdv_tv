@@ -6,21 +6,25 @@ part of 'request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_RequestParams<T> _$RequestParamsFromJson<T>(Map<String, dynamic> json) =>
-    _RequestParams<T>(
-      data: json['data'],
-      user: json['user'] as String?,
-      deviceId: json['deviceId'] as String?,
-      serviceLibelle: json['serviceLibelle'] as String,
-    );
+_RequestParams<T> _$RequestParamsFromJson<T>(
+  Map<String, dynamic> json,
+  T Function(Object? json) fromJsonT,
+) => _RequestParams<T>(
+  data: fromJsonT(json['data']),
+  user: json['user'] as String?,
+  deviceId: json['deviceId'] as String?,
+  serviceLibelle: json['serviceLibelle'] as String,
+);
 
-Map<String, dynamic> _$RequestParamsToJson<T>(_RequestParams<T> instance) =>
-    <String, dynamic>{
-      'data': instance.data,
-      'user': instance.user,
-      'deviceId': instance.deviceId,
-      'serviceLibelle': instance.serviceLibelle,
-    };
+Map<String, dynamic> _$RequestParamsToJson<T>(
+  _RequestParams<T> instance,
+  Object? Function(T value) toJsonT,
+) => <String, dynamic>{
+  'data': toJsonT(instance.data),
+  'user': instance.user,
+  'deviceId': instance.deviceId,
+  'serviceLibelle': instance.serviceLibelle,
+};
 
 _RequestPaginate<T> _$RequestPaginateFromJson<T>(Map<String, dynamic> json) =>
     _RequestPaginate<T>(

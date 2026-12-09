@@ -7,10 +7,10 @@ class NotFoundException implements Exception {}
 class InternalException implements Exception {
   InternalException({
     this.message = 'Une erreur serveur est survenue',
-    this.code = '',
+    this.statusCode = 0,
   });
   final String message;
-  final String code;
+  final int statusCode;
 
   @override
   String toString() => message;

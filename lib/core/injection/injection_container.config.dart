@@ -22,7 +22,9 @@ import '../../feature/auth/data/remote_service/remote_service_repository_impl.da
 import '../../feature/auth/data/repository/auth_repository.dart' as _i1036;
 import '../../feature/auth/data/repository/auth_repository_impl.dart' as _i648;
 import '../../feature/auth/domaine/repository/auth_repository.dart' as _i503;
-import '../../feature/auth/domaine/usecase/authen_usecase.dart' as _i813;
+import '../../feature/auth/domaine/usecase/authen_login_usecase.dart' as _i557;
+import '../../feature/auth/domaine/usecase/authen_register_usecase.dart'
+    as _i923;
 import '../../feature/auth/presentation/bloc/login_bloc.dart' as _i5;
 import '../../feature/auth/presentation/bloc/register_bloc.dart' as _i633;
 import '../interceptor/auth_interceptor.dart' as _i681;
@@ -60,14 +62,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i32.AuthTokenStorage>(),
       ),
     );
-    gh.factory<_i5.LoginBloc>(
-      () => _i5.LoginBloc(repository: gh<_i1036.AuthRepository>()),
+    gh.lazySingleton<_i557.AuthenLoginUsecase>(
+      () => _i557.AuthenLoginUsecase(gh<_i503.AuthRepository>()),
     );
-    gh.lazySingleton<_i813.AuthenUsecase>(
-      () => _i813.AuthenUsecase(gh<_i503.AuthRepository>()),
+    gh.lazySingleton<_i923.AuthenRegisterUsecase>(
+      () => _i923.AuthenRegisterUsecase(gh<_i503.AuthRepository>()),
     );
     gh.factory<_i633.RegisterBloc>(
-      () => _i633.RegisterBloc(repository: gh<_i813.AuthenUsecase>()),
+      () => _i633.RegisterBloc(repository: gh<_i923.AuthenRegisterUsecase>()),
+    );
+    gh.factory<_i5.AuthenLoginBloc>(
+      () => _i5.AuthenLoginBloc(repository: gh<_i557.AuthenLoginUsecase>()),
     );
     return this;
   }
