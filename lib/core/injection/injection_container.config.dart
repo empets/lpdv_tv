@@ -19,7 +19,6 @@ import '../../feature/auth/data/remote_service/remote_service_repository.dart'
     as _i455;
 import '../../feature/auth/data/remote_service/remote_service_repository_impl.dart'
     as _i993;
-import '../../feature/auth/data/repository/auth_repository.dart' as _i1036;
 import '../../feature/auth/data/repository/auth_repository_impl.dart' as _i648;
 import '../../feature/auth/domaine/repository/auth_repository.dart' as _i503;
 import '../../feature/auth/domaine/usecase/authen_login_usecase.dart' as _i557;
@@ -27,6 +26,17 @@ import '../../feature/auth/domaine/usecase/authen_register_usecase.dart'
     as _i923;
 import '../../feature/auth/presentation/bloc/login_bloc.dart' as _i5;
 import '../../feature/auth/presentation/bloc/register_bloc.dart' as _i633;
+import '../../feature/home/data/remote_service/home_remote_service.dart'
+    as _i362;
+import '../../feature/home/data/remote_service/home_remote_service_impl.dart'
+    as _i767;
+import '../../feature/home/data/repository/home_repository_impl.dart' as _i435;
+import '../../feature/home/domaine/repository/home_repository.dart' as _i533;
+import '../../feature/home/domaine/usecase/authen_register_usecase.dart'
+    as _i707;
+import '../../feature/home/domaine/usecase/get_categorie_content_by_idorslug_usecase.dart'
+    as _i130;
+import '../../feature/home/presentation/bloc/home_bloc.dart' as _i292;
 import '../interceptor/auth_interceptor.dart' as _i681;
 import '../storage/auth_token_storage.dart' as _i32;
 import 'injection_container.dart' as _i809;
@@ -41,11 +51,8 @@ extension GetItInjectableX on _i174.GetIt {
     final injectableModule = _$InjectableModule();
     gh.lazySingleton<_i519.Client>(() => injectableModule.httpClient);
     gh.lazySingleton<_i558.FlutterSecureStorage>(() => injectableModule.prefs);
-    gh.lazySingleton<_i1036.AuthRepository>(
-      () => _i1036.AuthRepository(
-        tokenStorage: gh<_i32.AuthTokenStorage>(),
-        client: gh<_i519.Client>(),
-      ),
+    gh.lazySingleton<_i362.HomeRemoteService>(
+      () => _i767.HomeRemoteServiceImpl(gh<_i519.Client>()),
     );
     gh.lazySingleton<_i681.AuthInterceptor>(
       () => _i681.AuthInterceptor(storage: gh<_i32.AuthTokenStorage>()),
@@ -62,6 +69,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i32.AuthTokenStorage>(),
       ),
     );
+    gh.lazySingleton<_i533.HomeRepository>(
+      () => _i435.HomeRepositoryImpl(gh<_i362.HomeRemoteService>()),
+    );
     gh.lazySingleton<_i557.AuthenLoginUsecase>(
       () => _i557.AuthenLoginUsecase(gh<_i503.AuthRepository>()),
     );
@@ -73,6 +83,19 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i5.AuthenLoginBloc>(
       () => _i5.AuthenLoginBloc(repository: gh<_i557.AuthenLoginUsecase>()),
+    );
+    gh.lazySingleton<_i707.GetCategoriesContentsUsecase>(
+      () => _i707.GetCategoriesContentsUsecase(gh<_i533.HomeRepository>()),
+    );
+    gh.lazySingleton<_i130.GetCategoriesContentsByIdSlugUsecase>(
+      () => _i130.GetCategoriesContentsByIdSlugUsecase(
+        gh<_i533.HomeRepository>(),
+      ),
+    );
+    gh.factory<_i292.CategoriContentBloc>(
+      () => _i292.CategoriContentBloc(
+        getCategoriesContentsUsecase: gh<_i707.GetCategoriesContentsUsecase>(),
+      ),
     );
     return this;
   }

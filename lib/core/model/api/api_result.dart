@@ -89,7 +89,13 @@ abstract class ApiResult<T> {
       }
 
       if (responseData.containsKey(_jsonNodeDataField)) {
-        return Success(mapper(responseData[_jsonNodeDataField]));
+        final dataField = responseData[_jsonNodeDataField];
+        // Réponse paginée `{ data: [...], meta: {...} }` : la pagination est
+        // portée par `meta`, donc le mapper reçoit l'enveloppe complète.
+        if (dataField is List && responseData.containsKey('meta')) {
+          return Success(mapper(responseData));
+        }
+        return Success(mapper(dataField));
       } else if (responseData.containsKey(_jsonNodeOther)) {
         return Success(mapper(responseData[_jsonNodeOther]));
       } else if (responseData.containsKey(_jsonNodeItemMap)) {
@@ -99,6 +105,16 @@ abstract class ApiResult<T> {
         return Success(mapper(responseData));
       } else {
         if (responseData.isEmpty) {
+          return Success(mapper(responseData));
+        }
+
+        final isSuccessStatus =
+            response.statusCode >= 200 && response.statusCode < 300;
+        final hasErrorMarker = responseData.containsKey('codeErreur') ||
+            responseData.containsKey('error') ||
+            responseData.containsKey('message') ||
+            responseData.containsKey(_jsonNodeStatus);
+        if (isSuccessStatus && !hasErrorMarker) {
           return Success(mapper(responseData));
         }
 

@@ -122,11 +122,9 @@ class AuthInterceptor extends InterceptorContract {
     _pendingRequest = null;
 
     final body = response is http.Response ? response.body : '';
-    // log(
-    //   '$_magenta📥 RESPONSE statusCode=${response.statusCode} body=$body$_reset',
-    // );
+
     log(
-      '$_magenta════════════════════════════════ 📦  BODY [ ${response.request?.url}]   ════════════════════════════════════════════════\n'
+      '$_magenta════════════════════════════════ 📦  BODY STATUS : ${response.statusCode} [ ${response.request?.url}]   ════════════════════════════════════════════════\n'
       '$_magenta  BODY : $body$_reset',
     );
 

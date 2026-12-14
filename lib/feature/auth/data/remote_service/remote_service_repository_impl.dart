@@ -27,6 +27,7 @@ class RemoteServiceRepositoryImpl implements AuthRemoteServiceRepository {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'auth/register',
       body: params.toJson(),
+      
       fromJson: (items) => AuthRegisterResponsModel.fromJson(items),
     );
   }

@@ -8,10 +8,8 @@ import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/login_bloc.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/register_bloc.dart';
-import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/register_screen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
-
 import 'core/injection/injection_container.dart';
 
 class MyApp extends StatelessWidget {
@@ -57,6 +55,7 @@ class MyApp extends StatelessWidget {
           ),
         ],
         child: OverviewScreen(),
+        //
       ),
 
       //RegisterScreen()

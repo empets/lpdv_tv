@@ -147,10 +147,10 @@ extension EmailValidator on String {
   }
 
   bool isValidPassword() {
-    return RegExp(r'^.{8,63}$').hasMatch(this);
-    // return RegExp(
-    //   r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_])[A-Za-z\d\W_]{8,}$',
-    // ).hasMatch(this);
+    // return RegExp(r'^.{8,63}$').hasMatch(this);
+    return RegExp(
+      r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_])[A-Za-z\d\W_]{8,}$',
+    ).hasMatch(this);
   }
 
   bool isValidContact() {
@@ -1010,4 +1010,43 @@ bool isDateExpired(String date, String time) {
   } catch (_) {
     return false;
   }
+}
+
+String formatHoursMinutes(int totalSeconds) {
+  final hours = totalSeconds ~/ 3600;
+  final minutes = (totalSeconds % 3600) ~/ 60;
+  return '${hours}h ${minutes}min'; // "1h 11min"
+}
+
+String formatDateFr(String? isoDate) {
+  if (isoDate == null) return '';
+
+  final d = DateTime.tryParse(isoDate);
+  if (d == null) return ''; // format incorrect → rien n'est affiché
+
+  const jours = [
+    'lundi',
+    'mardi',
+    'mercredi',
+    'jeudi',
+    'vendredi',
+    'samedi',
+    'dimanche',
+  ];
+  const mois = [
+    'Janvier',
+    'Février',
+    'Mars',
+    'Avril',
+    'Mai',
+    'Juin',
+    'Juillet',
+    'Août',
+    'Septembre',
+    'Octobre',
+    'Novembre',
+    'Décembre',
+  ];
+
+  return '${jours[d.weekday - 1]} ${d.day} ${mois[d.month - 1]} ${d.year}';
 }

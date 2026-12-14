@@ -7,7 +7,10 @@ import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/widget/custome_moove_player.dart';
 
 class VideoPlayerScreen extends StatelessWidget {
-  const VideoPlayerScreen({super.key});
+  const VideoPlayerScreen({super.key, this.url, this.title});
+
+  final String? url;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +20,18 @@ class VideoPlayerScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: palette.canvas,
         leading: CustomeBackNavigator(),
+        title: title == null
+            ? null
+            : Text(
+                title!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.roboto(
+                  color: palette.text,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
       ),
       body: SafeArea(
         top: true,
@@ -24,7 +39,7 @@ class VideoPlayerScreen extends StatelessWidget {
           child: Column(
             children: [
               CustomVideoPlayer(
-                url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+                url: url ?? 'https://www.w3schools.com/html/mov_bbb.mp4',
               ),
 
               // Stack(

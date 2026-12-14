@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:formz/formz.dart';
 import 'package:injectable/injectable.dart';
@@ -72,12 +74,15 @@ class AuthenLoginBloc extends Bloc<LoginEvent, LoginState> {
     );
 
     result.fold(
-      (failure) => emit(
-        current.copyWith(
-          status: FormzSubmissionStatus.failure,
-          errorMessage: failure.message.getOrEmpty(),
-        ),
-      ),
+      (failure) {
+        log("message -------------->> ${failure.message.getOrEmpty()}");
+        emit(
+          current.copyWith(
+            status: FormzSubmissionStatus.failure,
+            errorMessage: failure.message.getOrEmpty(),
+          ),
+        );
+      },
       (success) => emit(
         current.copyWith(
           status: FormzSubmissionStatus.success,

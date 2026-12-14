@@ -16,9 +16,7 @@ import 'package:lpdv_tv/feature/auth/presentation/bloc/event/register_event.dart
 import 'package:lpdv_tv/feature/auth/presentation/bloc/state/register_state.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
-
 import '../bloc/login_bloc.dart';
-import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -30,7 +28,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _bloc = AuthenLoginBloc(repository: getIt<AuthenLoginUsecase>());
+
   String? _emailError;
   String? _passwordError;
   bool _obscurePassword = true;
@@ -39,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-    _bloc.close();
+
     super.dispose();
   }
 
@@ -74,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    _bloc.add(SubmittedLogin());
+    // _bloc.add(SubmittedLogin());
   }
 
   Widget _fieldIcon(IconData icon) {
@@ -84,12 +82,26 @@ class _LoginScreenState extends State<LoginScreen> {
   void _onStatusChanged(BuildContext context, LoginState state) {
     switch (state.status) {
       case FormzSubmissionStatus.success:
-        AppAlert.showSuccess(context, 'Connexion réussie', showOnTop: true);
-      // Navigator.of(context).pushAndRemoveUntil(
-      //   MaterialPageRoute(builder: (_) => const OverviewScreen()),
-      //   (route) => false,
-      // );RegisterScreen()
+        if (!context.mounted) {
+          return;
+        }
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const OverviewScreen()),
+          (route) => false,
+        );
+        if (!context.mounted) {
+          return;
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) {
+            AppAlert.showSuccess(context, 'Connexion réussie', showOnTop: true);
+          }
+        });
+        return;
       case FormzSubmissionStatus.failure:
+        if (!context.mounted) {
+          return;
+        }
         return AppAlert.showError(context, state.errorMessage, showOnTop: true);
       default:
         break;
@@ -99,120 +111,151 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
-    return BlocListener<AuthenLoginBloc, LoginState>(
-      bloc: _bloc,
-      listenWhen: (previous, current) => previous.status != current.status,
-      listener: _onStatusChanged,
-      child: BlocBuilder<AuthenLoginBloc, LoginState>(
-        bloc: _bloc,
-        builder: (context, state) {
-          final isLoading = state.status == FormzSubmissionStatus.inProgress;
-          return Scaffold(
-            backgroundColor: palette.canvas,
-
-            body: SafeArea(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          margin: EdgeInsets.only(bottom: 20.h, top: 20.h),
-                          child: SizedBox(
-                            height: 19.h,
-                            width: 19.w,
-                            child: SvgPicture.asset(
-                              assets.images.navigator.arrowBack.path,
-                              width: 12.w,
-                              height: 12.h,
+    return BlocProvider(
+      create: (context) =>
+          AuthenLoginBloc(repository: getIt<AuthenLoginUsecase>()),
+      child: BlocListener<AuthenLoginBloc, LoginState>(
+        listener: (context, state) => _onStatusChanged(context, state),
+        child: BlocBuilder<AuthenLoginBloc, LoginState>(
+          builder: (context, state) {
+            return Scaffold(
+              backgroundColor: palette.canvas,
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Container(
+                            margin: EdgeInsets.only(bottom: 20.h, top: 20.h),
+                            child: SizedBox(
+                              height: 19.h,
+                              width: 19.w,
+                              child: SvgPicture.asset(
+                                assets.images.navigator.arrowBack.path,
+                                width: 12.w,
+                                height: 12.h,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    _enter(_buildBrand(), 0),
+                      _enter(_buildBrand(), 0),
 
-                    _enter(_buildHeader(), 1),
-                    SizedBox(height: 32.h),
-                    _enter(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ProductionFormCustomer(
-                            controller: _emailController,
-                            inputLabel: 'Email',
-                            textLabel: 'votre@email.com',
-                            textInputType: TextInputType.emailAddress,
-                            prefixIcon: _fieldIcon(Icons.email_rounded),
-                            errorText: _emailError,
-                            msgError: '',
-                            onChanged: (v) {
-                              _bloc.add(EmailChangedLogin(v));
-                              if (_emailError != null) {
-                                setState(() => _emailError = null);
-                              }
-                            },
-                          ),
-                          SizedBox(height: 16.h),
-                          ProductionFormCustomer(
-                            controller: _passwordController,
-                            inputLabel: 'Mot de passe',
-                            textLabel: '••••••••',
-                            letSpace: const [],
-                            obscureText: _obscurePassword,
-                            prefixIcon: _fieldIcon(Icons.lock_rounded),
-                            sufixIcon: IconButton(
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_off_rounded
-                                    : Icons.visibility_rounded,
-                                color: MyPalette.of(context).muted,
-                                size: 20.sp,
-                              ),
-                              tooltip: _obscurePassword
-                                  ? 'Afficher'
-                                  : 'Masquer',
+                      _enter(_buildHeader(), 1),
+                      SizedBox(height: 32.h),
+                      _enter(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            BlocBuilder<AuthenLoginBloc, LoginState>(
+                              builder: (context, state) {
+                                return ProductionFormCustomer(
+                                  readOnly: state.status.isInProgress,
+                                  controller: _emailController,
+                                  inputLabel: 'Email',
+                                  textLabel: 'votre@email.com',
+                                  textInputType: TextInputType.emailAddress,
+                                  prefixIcon: _fieldIcon(Icons.email_rounded),
+                                  errorText:
+                                      state.email.isPure || state.email.isValid
+                                      ? null
+                                      : 'Champs obligatoir',
+                                  msgError: '',
+                                  onChanged: (v) {
+                                    context.read<AuthenLoginBloc>().add(
+                                      EmailChangedLogin(v),
+                                    );
+                                    if (_emailError != null) {
+                                      setState(() => _emailError = null);
+                                    }
+                                  },
+                                );
+                              },
                             ),
-                            errorText: _passwordError,
-                            msgError: '',
-                            onChanged: (v) {
-                              _bloc.add(PasswordChangedLogin(v));
-                              if (_passwordError != null) {
-                                setState(() => _passwordError = null);
-                              }
-                            },
-                          ),
-                        ],
+                            SizedBox(height: 16.h),
+                            BlocBuilder<AuthenLoginBloc, LoginState>(
+                              builder: (context, state) {
+                                return ProductionFormCustomer(
+                                  readOnly: state.status.isInProgress,
+                                  controller: _passwordController,
+                                  inputLabel: 'Mot de passe',
+                                  textLabel: '••••••••',
+                                  letSpace: const [],
+                                  obscureText: _obscurePassword,
+                                  prefixIcon: _fieldIcon(Icons.lock_rounded),
+                                  sufixIcon: IconButton(
+                                    onPressed: () => setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    ),
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off_rounded
+                                          : Icons.visibility_rounded,
+                                      color: MyPalette.of(context).muted,
+                                      size: 20.sp,
+                                    ),
+                                    tooltip: _obscurePassword
+                                        ? 'Afficher'
+                                        : 'Masquer',
+                                  ),
+                                  errorText:
+                                      state.password.isPure ||
+                                          state.password.isValid
+                                      ? null
+                                      : 'Champs obligatoir',
+                                  msgError: '',
+                                  onChanged: (v) {
+                                    context.read<AuthenLoginBloc>().add(
+                                      PasswordChangedLogin(v),
+                                    );
+                                    if (_passwordError != null) {
+                                      setState(() => _passwordError = null);
+                                    }
+                                  },
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                        2,
                       ),
-                      2,
-                    ),
-                    SizedBox(height: 28.h),
-                    _enter(
-                      PrimaryButton(
-                        label: 'Se connecter',
-                        isLoading:
-                            state.status == FormzSubmissionStatus.inProgress,
-                        onPressed: state.status.isInProgress || !state.isValide
-                            ? null
-                            : _submit,
+                      SizedBox(height: 28.h),
+                      _enter(
+                        BlocBuilder<AuthenLoginBloc, LoginState>(
+                          builder: (context, state) {
+                            return PrimaryButton(
+                              label: 'Se connecter',
+                              isLoading:
+                                  state.status ==
+                                  FormzSubmissionStatus.inProgress,
+                              onPressed:
+                                  state.status.isInProgress || !state.isValide
+                                  ? null
+                                  : () {
+                                      context.read<AuthenLoginBloc>().add(
+                                        LoginEvent.submitted(),
+                                      );
+                                    },
+                            );
+                          },
+                        ),
+                        3,
                       ),
-                      3,
-                    ),
-                    SizedBox(height: 24.h),
-                    _enter(_buildRegisterLink(), 4),
-                  ],
+                      SizedBox(height: 24.h),
+                      _enter(_buildRegisterLink(), 4),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

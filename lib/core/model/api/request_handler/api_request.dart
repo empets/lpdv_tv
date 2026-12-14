@@ -40,14 +40,21 @@ Future<ApiResult<T>> getRequest<T>({
   required T Function(dynamic item) fromJson,
   Map<String, String>? headers,
   Duration timeout = defaultRequestTimeout,
+  required bool isPosRequest,
 }) async {
   try {
-    final response = await client
-        .get(
-          Uri.parse('$baseUrl/$endpoint'),
-          headers: headers ?? {'Content-Type': 'application/json'},
-        )
-        .timeout(timeout);
+    final response =
+        await (isPosRequest
+                ? client.post(
+                    Uri.parse('$baseUrl/$endpoint'),
+                    body: json.encode({}),
+                    headers: headers ?? {'Content-Type': 'application/json'},
+                  )
+                : client.get(
+                    Uri.parse('$baseUrl/$endpoint'),
+                    headers: headers ?? {'Content-Type': 'application/json'},
+                  ))
+            .timeout(timeout);
 
     return _handleResponse(response, fromJson);
   } on TimeoutException {
@@ -60,7 +67,8 @@ ApiResult<T> _handleResponse<T>(
   http.Response response,
   T Function(dynamic item) fromJson,
 ) {
-  if (response.statusCode == 200 && response.body.isNotEmpty) {
+  if (response.statusCode == 200 ||
+      response.statusCode == 201 && response.body.isNotEmpty) {
     return ApiResult.fromResponse(response, fromJson);
   } else if (response.statusCode == 400 ||
       response.statusCode == 402 ||
