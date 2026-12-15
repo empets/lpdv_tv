@@ -763,12 +763,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     }
   }
 
-  String _formatDuration(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
-  }
+
 
   void _showSpeedDialog() {
     final palette = MyPalette.of(context);
@@ -870,15 +865,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     );
   }
 
-  void _openFullscreen() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            _FullscreenPlayer(player: _player, controller: _controller),
-      ),
-    );
-  }
+
 
   @override
   void dispose() {

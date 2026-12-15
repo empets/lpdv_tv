@@ -49,11 +49,7 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
       listener: (context, state) {
         final bloc = context.read<ProfileSettingsBloc>();
         if (state.saveSuccess) {
-          AppAlert.showSuccess(
-            context,
-            'Profil mis à jour.',
-            showOnTop: true,
-          );
+          AppAlert.showSuccess(context, 'Profil mis à jour.', showOnTop: true);
           if (mounted && _mode != _SettingsMode.view) {
             setState(() => _mode = _SettingsMode.view);
           }
@@ -79,30 +75,7 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: palette.canvas,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            title: Text(
-              'Paramètres',
-              style: GoogleFonts.roboto(
-                color: palette.text,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            actions: [
-              if (_mode == _SettingsMode.view)
-                IconButton(
-                  onPressed: state.isLoading
-                      ? null
-                      : () => context.read<ProfileSettingsBloc>().add(
-                          const ProfileSettingsLoadRequested(),
-                        ),
-                  icon: Icon(Icons.refresh_rounded, color: palette.text),
-                  tooltip: 'Actualiser',
-                ),
-            ],
-          ),
+
           body: SafeArea(
             child: switch (_mode) {
               _SettingsMode.view => _buildView(context, state),
@@ -132,81 +105,76 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
         ),
       );
     }
+    // context.read<ProfileSettingsBloc>().add(
+    //     const ProfileSettingsLoadRequested(),
+    //   );
 
-    return RefreshIndicator(
-      color: MyColors.primaryOrange,
-      onRefresh: () async {
-        context.read<ProfileSettingsBloc>().add(
-          const ProfileSettingsLoadRequested(),
-        );
-      },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 32.h),
-        children: [
-          if (state.isLoading) ...[
-            LinearProgressIndicator(
-              minHeight: 2,
-              color: MyColors.primaryOrange,
-              backgroundColor: palette.border,
-            ),
-            SizedBox(height: 12.h),
-          ],
-          _ProfileHeaderCard(profile: profile),
-          SizedBox(height: 20.h),
-          Text(
-            'Informations du compte',
-            style: GoogleFonts.roboto(
-              color: palette.text,
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          SizedBox(height: 10.h),
-          _ProfileInfoCard(profile: profile),
-          SizedBox(height: 24.h),
-          SizedBox(
-            height: 52.h,
-            child: FilledButton.icon(
-              onPressed: () => setState(() => _mode = _SettingsMode.edit),
-              style: FilledButton.styleFrom(
-                backgroundColor: MyColors.primaryOrange,
-                foregroundColor: MyColors.primaryBlack,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                textStyle: GoogleFonts.roboto(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              icon: Icon(Icons.edit_rounded, size: 20.sp),
-              label: const Text('Modifier le profil'),
-            ),
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 32.h),
+      children: [
+        if (state.isLoading) ...[
+          LinearProgressIndicator(
+            minHeight: 2,
+            color: MyColors.primaryOrange,
+            backgroundColor: palette.border,
           ),
           SizedBox(height: 12.h),
-          SizedBox(
-            height: 52.h,
-            child: OutlinedButton.icon(
-              onPressed: () => setState(() => _mode = _SettingsMode.password),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: palette.text,
-                side: BorderSide(color: palette.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                textStyle: GoogleFonts.roboto(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              icon: Icon(Icons.lock_outline_rounded, size: 20.sp),
-              label: const Text('Changer le mot de passe'),
-            ),
-          ),
         ],
-      ),
+        _ProfileHeaderCard(profile: profile),
+        SizedBox(height: 20.h),
+        Text(
+          'Informations du compte',
+          style: GoogleFonts.roboto(
+            color: palette.text,
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SizedBox(height: 10.h),
+        _ProfileInfoCard(profile: profile),
+        SizedBox(height: 24.h),
+        SizedBox(
+          height: 52.h,
+          child: FilledButton.icon(
+            onPressed: () => setState(() => _mode = _SettingsMode.edit),
+            style: FilledButton.styleFrom(
+              backgroundColor: MyColors.primaryOrange,
+              foregroundColor: MyColors.primaryBlack,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              textStyle: GoogleFonts.roboto(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            icon: Icon(Icons.edit_rounded, size: 20.sp),
+            label: const Text('Modifier le profil'),
+          ),
+        ),
+        SizedBox(height: 12.h),
+        SizedBox(
+          height: 52.h,
+          child: OutlinedButton.icon(
+            onPressed: () => setState(() => _mode = _SettingsMode.password),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: palette.text,
+              side: BorderSide(color: palette.border),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              textStyle: GoogleFonts.roboto(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            icon: Icon(Icons.lock_outline_rounded, size: 20.sp),
+            label: const Text('Changer le mot de passe'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -252,7 +220,8 @@ class _ProfileSettingsViewState extends State<_ProfileSettingsView> {
         children: [
           _ModeHeader(
             title: 'Changer le mot de passe',
-            subtitle: 'Le nouveau mot de passe doit faire au moins 8 caractères.',
+            subtitle:
+                'Le nouveau mot de passe doit faire au moins 8 caractères.',
             onBack: state.isChangingPassword
                 ? null
                 : () => setState(() => _mode = _SettingsMode.view),
@@ -570,8 +539,7 @@ class _ProfileInfoCard extends StatelessWidget {
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             _InfoRow(label: rows[i].$1, value: rows[i].$2, palette: palette),
-            if (i < rows.length - 1)
-              Divider(height: 1, color: palette.border),
+            if (i < rows.length - 1) Divider(height: 1, color: palette.border),
           ],
         ],
       ),
@@ -982,10 +950,7 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
     if (error != null) return;
 
     widget.onSubmit(
-      ChangePasswordRequest(
-        currentPassword: current,
-        newPassword: newPassword,
-      ),
+      ChangePasswordRequest(currentPassword: current, newPassword: newPassword),
     );
   }
 

@@ -13,9 +13,7 @@ import 'package:lpdv_tv/core/model/formz_model/password_text_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/text_formz.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
-import 'package:lpdv_tv/feature/auth/presentation/page/login_screen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
-
 import '../bloc/register_bloc.dart';
 import '../bloc/event/register_event.dart';
 import '../bloc/state/register_state.dart';

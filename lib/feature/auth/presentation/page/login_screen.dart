@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:formz/formz.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
@@ -15,7 +14,6 @@ import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/event/register_event.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/state/register_state.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/register_screen.dart';
-import 'package:lpdv_tv/gen/assets.gen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
 import '../bloc/login_bloc.dart';
 
@@ -53,19 +51,6 @@ class _LoginScreenState extends State<LoginScreen> {
           duration: 420.ms,
           curve: Curves.easeOutCubic,
         );
-  }
-
-  /// Valide les champs et affiche les erreurs sous chaque champ.
-  bool _validateFields() {
-    setState(() {
-      _emailError = _emailController.text.trim().isEmpty
-          ? 'Email requis'
-          : null;
-      _passwordError = _passwordController.text.isEmpty
-          ? 'Mot de passe requis'
-          : null;
-    });
-    return _emailError == null && _passwordError == null;
   }
 
   Widget _fieldIcon(IconData icon) {

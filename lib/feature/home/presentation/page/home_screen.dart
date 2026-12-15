@@ -484,30 +484,27 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildEventsSection() {
-    return _Section(
-      title: 'Concerts & Événements',
-      child: BlocBuilder<UpcomingEventBloc, ApiState<List<Event>>>(
-        builder: (context, state) {
-          if (state is LoadState<List<Event>> ||
-              state is InitialState<List<Event>>) {
-            return const _SkeletonRow();
-          }
-          if (state is FailedState<List<Event>>) {
-            return _ListMessage(
-              icon: Icons.wifi_off_rounded,
-              message: state.message ?? 'Impossible de charger les événements.',
-            );
-          }
-          final events = state is SuccessState<List<Event>>
-              ? state.data
-              : const <Event>[];
-          if (events.isEmpty) {
-            return const _ListMessage(
-              icon: Icons.event_busy_outlined,
-              message: 'Aucun événement à venir.',
-            );
-          }
-          return ListView.builder(
+    return BlocBuilder<UpcomingEventBloc, ApiState<List<Event>>>(
+      builder: (context, state) {
+        if (state is LoadState<List<Event>> ||
+            state is InitialState<List<Event>>) {
+          return const _SkeletonRow();
+        }
+        if (state is FailedState<List<Event>>) {
+          return _ListMessage(
+            icon: Icons.wifi_off_rounded,
+            message: state.message ?? 'Impossible de charger les événements.',
+          );
+        }
+        final events = state is SuccessState<List<Event>>
+            ? state.data
+            : const <Event>[];
+        if (events.isEmpty) {
+          return SizedBox.shrink();
+        }
+        return _Section(
+          title: 'Concerts & Événements',
+          child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: events.length,
             itemBuilder: (context, index) {
@@ -524,9 +521,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 imageUrl: event.imageUrl,
               );
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

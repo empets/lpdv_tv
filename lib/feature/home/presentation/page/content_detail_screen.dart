@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lpdv_tv/core/model/api/api_state.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/event/categorie_event.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
 import 'package:media_kit/media_kit.dart';
@@ -183,7 +182,6 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
-    final paddingTop = MediaQuery.of(context).padding.top;
 
     return BlocProvider(
       create: (context) => GetCategoriContentByIdOrSlugBloc(
