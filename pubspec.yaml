@@ -131,11 +131,11 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path: "assets/images/luncher_icon/icon_launcher.png"
-  remove_alpha_ios: true  # recommandé pour éviter le rejet App Store
+# flutter_launcher_icons:
+#   android: "launcher_icon"
+#   ios: true
+#   image_path: "assets/images/luncher_icon/icon_launcher.png"
+#   remove_alpha_ios: true  # recommandé pour éviter le rejet App Store
 
 # to rebuild assets : flutter packages pub run build_runner build
 flutter_gen:

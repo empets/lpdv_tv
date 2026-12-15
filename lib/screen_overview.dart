@@ -7,7 +7,6 @@ import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
-import 'package:lpdv_tv/feature/view_more/prensentation/page/view_more_screen.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 
 class OverviewScreen extends StatefulWidget {
@@ -24,22 +23,18 @@ class _OverviewScreenState extends State<OverviewScreen> {
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: palette.canvas,
-      appBar: AppBar(backgroundColor: palette.canvas, elevation: 0),
-      body: SafeArea(
-        top: true,
-        child: RefreshIndicator(
-          onRefresh: () async {},
-          color: MyColors.primaryOrange,
-          child: IndexedStack(
-            index: _currentIndex,
-            children: [
-              HomeScreen(),
-              LiveSreen(isActive: _currentIndex == 1),
-              ViewMoreScreen(),
-              ParametresScreen(),
-            ],
-          ),
+      backgroundColor: palette.border,
+      // appBar: AppBar(backgroundColor: palette.canvas, elevation: 0),
+      body: RefreshIndicator(
+        onRefresh: () async {},
+        color: MyColors.primaryOrange,
+        child: IndexedStack(
+          index: _currentIndex,
+          children: [
+            HomeScreen(),
+            LiveSreen(isActive: _currentIndex == 1),
+            ParametresScreen(),
+          ],
         ),
       ),
       bottomNavigationBar:
@@ -78,11 +73,6 @@ class _OverviewScreenState extends State<OverviewScreen> {
                     label: 'En direct',
                   ),
 
-                  BottomNavigationBarItem(
-                    backgroundColor: palette.canvas,
-                    icon: Icon(Icons.more_vert_outlined),
-                    label: 'Plus',
-                  ),
                   BottomNavigationBarItem(
                     backgroundColor: palette.canvas,
                     icon: Icon(Icons.person_outline),

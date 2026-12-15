@@ -16,6 +16,7 @@ Future<ApiResult<T>> postRequest<T>({
   required T Function(dynamic item) fromJson,
   Map<String, String>? headers,
   Duration timeout = defaultRequestTimeout,
+  bool ignoreResponseBody = false,
 }) async {
   try {
     final response = await client
@@ -25,6 +26,64 @@ Future<ApiResult<T>> postRequest<T>({
           headers: headers ?? {'Content-Type': 'application/json'},
         )
         .timeout(timeout);
+
+    return _handleResponse(
+      response,
+      fromJson,
+      ignoreResponseBody: ignoreResponseBody,
+    );
+  } on TimeoutException {
+    throw NetWorkException();
+  }
+}
+
+/// Effectue une requête PATCH et retourne le résultat parsé
+Future<ApiResult<T>> patchRequest<T>({
+  required http.Client client,
+  required String baseUrl,
+  required String endpoint,
+  required Object body,
+  required T Function(dynamic item) fromJson,
+  Map<String, String>? headers,
+  Duration timeout = defaultRequestTimeout,
+}) async {
+  try {
+    final response = await client
+        .patch(
+          Uri.parse('$baseUrl/$endpoint'),
+          body: json.encode(body),
+          headers: headers ?? {'Content-Type': 'application/json'},
+        )
+        .timeout(timeout);
+
+    return _handleResponse(response, fromJson);
+  } on TimeoutException {
+    throw NetWorkException();
+  }
+}
+
+/// Effectue une requête DELETE et retourne le résultat parsé
+Future<ApiResult<T>> deleteRequest<T>({
+  required http.Client client,
+  required String baseUrl,
+  required String endpoint,
+  required T Function(dynamic item) fromJson,
+  Object? body,
+  Map<String, String>? headers,
+  Duration timeout = defaultRequestTimeout,
+}) async {
+  try {
+    final uri = Uri.parse('$baseUrl/$endpoint');
+    final requestHeaders = headers ?? {'Content-Type': 'application/json'};
+    final response =
+        await (body == null
+                ? client.delete(uri, headers: requestHeaders)
+                : client.delete(
+                    uri,
+                    body: json.encode(body),
+                    headers: requestHeaders,
+                  ))
+            .timeout(timeout);
 
     return _handleResponse(response, fromJson);
   } on TimeoutException {
@@ -65,10 +124,13 @@ Future<ApiResult<T>> getRequest<T>({
 /// Traite la réponse HTTP et retourne le résultat approprié
 ApiResult<T> _handleResponse<T>(
   http.Response response,
-  T Function(dynamic item) fromJson,
-) {
-  if (response.statusCode == 200 ||
-      response.statusCode == 201 && response.body.isNotEmpty) {
+  T Function(dynamic item) fromJson, {
+  bool ignoreResponseBody = false,
+}) {
+  if (response.statusCode >= 200 && response.statusCode < 300) {
+    if (ignoreResponseBody || response.body.isEmpty) {
+      return Success(fromJson(null));
+    }
     return ApiResult.fromResponse(response, fromJson);
   } else if (response.statusCode == 400 ||
       response.statusCode == 402 ||

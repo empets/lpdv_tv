@@ -5,6 +5,7 @@ import 'package:lpdv_tv/config/env.dart';
 import 'package:lpdv_tv/core/model/api/api_result.dart';
 import 'package:lpdv_tv/core/model/api/request_handler/api_request.dart';
 import 'package:lpdv_tv/feature/home/data/models/content_model.dart';
+import 'package:lpdv_tv/feature/home/data/models/event_model.dart';
 import 'package:lpdv_tv/feature/home/data/remote_service/home_remote_service.dart';
 
 /// Appels HTTP bruts du catalogue home.
@@ -29,12 +30,36 @@ class HomeRemoteServiceImpl implements HomeRemoteService {
   }
 
   @override
+  Future<ApiResult<PageContentModel>> getPopularContents() async {
+    return getRequest<PageContentModel>(
+      client: httpClient,
+      baseUrl: AppConfig.baseUrl,
+      endpoint: 'contents?sort=popular&perPage=3',
+      fromJson: (items) => PageContentModel.fromJson(items),
+      isPosRequest: false,
+    );
+  }
+
+  @override
   Future<ApiResult<ContentModel>> getContent(String idOrSlug) async {
     return getRequest<ContentModel>(
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'contents/$idOrSlug',
       fromJson: (items) => ContentModel.fromJson(items),
+      isPosRequest: false,
+    );
+  }
+
+  @override
+  Future<ApiResult<List<EventModel>>> getUpcomingEvents() async {
+    return getRequest<List<EventModel>>(
+      client: httpClient,
+      baseUrl: AppConfig.baseUrl,
+      endpoint: 'events?scope=upcoming',
+      fromJson: (items) => (items as List)
+          .map((item) => EventModel.fromJson(item as Map<String, dynamic>))
+          .toList(),
       isPosRequest: false,
     );
   }

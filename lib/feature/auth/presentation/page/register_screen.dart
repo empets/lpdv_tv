@@ -774,11 +774,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
         TextButton(
-          onPressed: isLoading
-              ? null
-              : () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const LoginScreen())),
+          onPressed: isLoading ? null : () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(
             foregroundColor: MyColors.primaryOrange,
             padding: EdgeInsets.zero,

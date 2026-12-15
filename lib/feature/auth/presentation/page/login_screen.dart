@@ -14,6 +14,7 @@ import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/event/register_event.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/state/register_state.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/register_screen.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
 import '../bloc/login_bloc.dart';
@@ -67,14 +68,6 @@ class _LoginScreenState extends State<LoginScreen> {
     return _emailError == null && _passwordError == null;
   }
 
-  void _submit() {
-    if (!_validateFields()) {
-      return;
-    }
-
-    // _bloc.add(SubmittedLogin());
-  }
-
   Widget _fieldIcon(IconData icon) {
     return Icon(icon, color: MyColors.primaryOrange, size: 20.sp);
   }
@@ -122,28 +115,10 @@ class _LoginScreenState extends State<LoginScreen> {
               backgroundColor: palette.canvas,
               body: SafeArea(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
+                  padding: EdgeInsets.fromLTRB(16.w, 19.h, 16.w, 32.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: GestureDetector(
-                          onTap: () => Navigator.of(context).pop(),
-                          child: Container(
-                            margin: EdgeInsets.only(bottom: 20.h, top: 20.h),
-                            child: SizedBox(
-                              height: 19.h,
-                              width: 19.w,
-                              child: SvgPicture.asset(
-                                assets.images.navigator.arrowBack.path,
-                                width: 12.w,
-                                height: 12.h,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                       _enter(_buildBrand(), 0),
 
                       _enter(_buildHeader(), 1),
@@ -327,7 +302,10 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const RegisterScreen()),
+          ),
           style: TextButton.styleFrom(
             foregroundColor: MyColors.primaryOrange,
             padding: EdgeInsets.zero,

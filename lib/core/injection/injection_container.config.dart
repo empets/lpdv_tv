@@ -36,7 +36,93 @@ import '../../feature/home/domaine/usecase/authen_register_usecase.dart'
     as _i707;
 import '../../feature/home/domaine/usecase/get_categorie_content_by_idorslug_usecase.dart'
     as _i130;
+import '../../feature/home/domaine/usecase/get_popular_contents_usecase.dart'
+    as _i766;
+import '../../feature/home/domaine/usecase/get_upcoming_events_usecase.dart'
+    as _i100;
+import '../../feature/home/presentation/bloc/get_categorie_by_idorslug_bloc.dart'
+    as _i76;
 import '../../feature/home/presentation/bloc/home_bloc.dart' as _i292;
+import '../../feature/home/presentation/bloc/popular_content_bloc.dart'
+    as _i417;
+import '../../feature/home/presentation/bloc/upcoming_event_bloc.dart' as _i116;
+import '../../feature/library/data/remote_service/library_remote_service.dart'
+    as _i136;
+import '../../feature/library/data/remote_service/library_remote_service_impl.dart'
+    as _i181;
+import '../../feature/library/data/repository/library_repository_impl.dart'
+    as _i926;
+import '../../feature/library/domaine/repository/library_repository.dart'
+    as _i891;
+import '../../feature/library/domaine/usecase/get_authors_usecase.dart'
+    as _i165;
+import '../../feature/library/domaine/usecase/get_book_download_usecase.dart'
+    as _i997;
+import '../../feature/library/domaine/usecase/get_book_usecase.dart' as _i1028;
+import '../../feature/library/domaine/usecase/get_books_usecase.dart' as _i333;
+import '../../feature/library/domaine/usecase/get_shelf_usecase.dart' as _i745;
+import '../../feature/library/presentation/bloc/book_detail_bloc.dart' as _i421;
+import '../../feature/library/presentation/bloc/book_download_bloc.dart'
+    as _i1041;
+import '../../feature/library/presentation/bloc/library_catalog_bloc.dart'
+    as _i93;
+import '../../feature/live/data/remote_service/live_remote_service.dart'
+    as _i140;
+import '../../feature/live/data/remote_service/live_remote_service_impl.dart'
+    as _i470;
+import '../../feature/live/data/repository/live_repository_impl.dart' as _i408;
+import '../../feature/live/domaine/repository/live_repository.dart' as _i797;
+import '../../feature/live/domaine/usecase/get_live_chat_messages_usecase.dart'
+    as _i1055;
+import '../../feature/live/domaine/usecase/get_live_stream_usecase.dart'
+    as _i540;
+import '../../feature/live/domaine/usecase/get_live_streams_usecase.dart'
+    as _i791;
+import '../../feature/live/domaine/usecase/get_live_viewer_count_usecase.dart'
+    as _i260;
+import '../../feature/live/domaine/usecase/get_live_viewer_counts_usecase.dart'
+    as _i367;
+import '../../feature/live/domaine/usecase/get_reminded_live_stream_ids_usecase.dart'
+    as _i773;
+import '../../feature/live/domaine/usecase/send_live_chat_message_usecase.dart'
+    as _i595;
+import '../../feature/live/domaine/usecase/set_live_reminder_usecase.dart'
+    as _i762;
+import '../../feature/live/presentation/bloc/live_chat_bloc.dart' as _i814;
+import '../../feature/live/presentation/bloc/live_reminders_bloc.dart' as _i594;
+import '../../feature/live/presentation/bloc/live_streams_bloc.dart' as _i483;
+import '../../feature/profile/data/remote_service/profile_remote_service.dart'
+    as _i1002;
+import '../../feature/profile/data/remote_service/profile_remote_service_impl.dart'
+    as _i496;
+import '../../feature/profile/data/repository/profile_repository_impl.dart'
+    as _i681;
+import '../../feature/profile/domaine/repository/profile_repository.dart'
+    as _i423;
+import '../../feature/profile/domaine/usecase/change_password_usecase.dart'
+    as _i847;
+import '../../feature/profile/domaine/usecase/follow_user_usecase.dart' as _i42;
+import '../../feature/profile/domaine/usecase/get_followers_usecase.dart'
+    as _i870;
+import '../../feature/profile/domaine/usecase/get_following_usecase.dart'
+    as _i399;
+import '../../feature/profile/domaine/usecase/get_my_profile_usecase.dart'
+    as _i284;
+import '../../feature/profile/domaine/usecase/get_public_profile_usecase.dart'
+    as _i150;
+import '../../feature/profile/domaine/usecase/get_subscriptions_usecase.dart'
+    as _i988;
+import '../../feature/profile/domaine/usecase/search_members_usecase.dart'
+    as _i543;
+import '../../feature/profile/domaine/usecase/subscribe_usecase.dart' as _i344;
+import '../../feature/profile/domaine/usecase/unfollow_user_usecase.dart'
+    as _i794;
+import '../../feature/profile/domaine/usecase/unsubscribe_usecase.dart'
+    as _i471;
+import '../../feature/profile/domaine/usecase/update_profile_usecase.dart'
+    as _i457;
+import '../../feature/profile/presentation/bloc/profile_settings_bloc.dart'
+    as _i877;
 import '../interceptor/auth_interceptor.dart' as _i681;
 import '../storage/auth_token_storage.dart' as _i32;
 import 'injection_container.dart' as _i809;
@@ -51,14 +137,26 @@ extension GetItInjectableX on _i174.GetIt {
     final injectableModule = _$InjectableModule();
     gh.lazySingleton<_i519.Client>(() => injectableModule.httpClient);
     gh.lazySingleton<_i558.FlutterSecureStorage>(() => injectableModule.prefs);
+    gh.lazySingleton<_i1002.ProfileRemoteService>(
+      () => _i496.ProfileRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i362.HomeRemoteService>(
       () => _i767.HomeRemoteServiceImpl(gh<_i519.Client>()),
+    );
+    gh.lazySingleton<_i136.LibraryRemoteService>(
+      () => _i181.LibraryRemoteServiceImpl(gh<_i519.Client>()),
     );
     gh.lazySingleton<_i681.AuthInterceptor>(
       () => _i681.AuthInterceptor(storage: gh<_i32.AuthTokenStorage>()),
     );
     gh.lazySingleton<_i455.AuthRemoteServiceRepository>(
       () => _i993.RemoteServiceRepositoryImpl(gh<_i519.Client>()),
+    );
+    gh.lazySingleton<_i891.LibraryRepository>(
+      () => _i926.LibraryRepositoryImpl(gh<_i136.LibraryRemoteService>()),
+    );
+    gh.lazySingleton<_i140.LiveRemoteService>(
+      () => _i470.LiveRemoteServiceImpl(gh<_i519.Client>()),
     );
     gh.lazySingleton<_i32.AuthTokenStorage>(
       () => _i32.AuthTokenStorage(storage: gh<_i558.FlutterSecureStorage>()),
@@ -72,6 +170,32 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i533.HomeRepository>(
       () => _i435.HomeRepositoryImpl(gh<_i362.HomeRemoteService>()),
     );
+    gh.lazySingleton<_i423.ProfileRepository>(
+      () => _i681.ProfileRepositoryImpl(gh<_i1002.ProfileRemoteService>()),
+    );
+    gh.lazySingleton<_i165.GetAuthorsUsecase>(
+      () => _i165.GetAuthorsUsecase(gh<_i891.LibraryRepository>()),
+    );
+    gh.lazySingleton<_i997.GetBookDownloadUsecase>(
+      () => _i997.GetBookDownloadUsecase(gh<_i891.LibraryRepository>()),
+    );
+    gh.lazySingleton<_i1028.GetBookUsecase>(
+      () => _i1028.GetBookUsecase(gh<_i891.LibraryRepository>()),
+    );
+    gh.lazySingleton<_i333.GetBooksUsecase>(
+      () => _i333.GetBooksUsecase(gh<_i891.LibraryRepository>()),
+    );
+    gh.lazySingleton<_i745.GetShelfUsecase>(
+      () => _i745.GetShelfUsecase(gh<_i891.LibraryRepository>()),
+    );
+    gh.lazySingleton<_i797.LiveRepository>(
+      () => _i408.LiveRepositoryImpl(gh<_i140.LiveRemoteService>()),
+    );
+    gh.factory<_i1041.BookDownloadBloc>(
+      () => _i1041.BookDownloadBloc(
+        getBookDownloadUsecase: gh<_i997.GetBookDownloadUsecase>(),
+      ),
+    );
     gh.lazySingleton<_i557.AuthenLoginUsecase>(
       () => _i557.AuthenLoginUsecase(gh<_i503.AuthRepository>()),
     );
@@ -81,8 +205,84 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i633.RegisterBloc>(
       () => _i633.RegisterBloc(repository: gh<_i923.AuthenRegisterUsecase>()),
     );
+    gh.lazySingleton<_i847.ChangePasswordUsecase>(
+      () => _i847.ChangePasswordUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i42.FollowUserUsecase>(
+      () => _i42.FollowUserUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i870.GetFollowersUsecase>(
+      () => _i870.GetFollowersUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i399.GetFollowingUsecase>(
+      () => _i399.GetFollowingUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i284.GetMyProfileUsecase>(
+      () => _i284.GetMyProfileUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i150.GetPublicProfileUsecase>(
+      () => _i150.GetPublicProfileUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i988.GetSubscriptionsUsecase>(
+      () => _i988.GetSubscriptionsUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i543.SearchMembersUsecase>(
+      () => _i543.SearchMembersUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i344.SubscribeUsecase>(
+      () => _i344.SubscribeUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i794.UnfollowUserUsecase>(
+      () => _i794.UnfollowUserUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i471.UnsubscribeUsecase>(
+      () => _i471.UnsubscribeUsecase(gh<_i423.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i457.UpdateProfileUsecase>(
+      () => _i457.UpdateProfileUsecase(gh<_i423.ProfileRepository>()),
+    );
     gh.factory<_i5.AuthenLoginBloc>(
       () => _i5.AuthenLoginBloc(repository: gh<_i557.AuthenLoginUsecase>()),
+    );
+    gh.factory<_i877.ProfileSettingsBloc>(
+      () => _i877.ProfileSettingsBloc(
+        getMyProfileUsecase: gh<_i284.GetMyProfileUsecase>(),
+        updateProfileUsecase: gh<_i457.UpdateProfileUsecase>(),
+        changePasswordUsecase: gh<_i847.ChangePasswordUsecase>(),
+      ),
+    );
+    gh.lazySingleton<_i1055.GetLiveChatMessagesUsecase>(
+      () => _i1055.GetLiveChatMessagesUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i540.GetLiveStreamUsecase>(
+      () => _i540.GetLiveStreamUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i791.GetLiveStreamsUsecase>(
+      () => _i791.GetLiveStreamsUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i260.GetLiveViewerCountUsecase>(
+      () => _i260.GetLiveViewerCountUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i367.GetLiveViewerCountsUsecase>(
+      () => _i367.GetLiveViewerCountsUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i773.GetRemindedLiveStreamIdsUsecase>(
+      () => _i773.GetRemindedLiveStreamIdsUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i595.SendLiveChatMessageUsecase>(
+      () => _i595.SendLiveChatMessageUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.lazySingleton<_i762.SetLiveReminderUsecase>(
+      () => _i762.SetLiveReminderUsecase(gh<_i797.LiveRepository>()),
+    );
+    gh.factory<_i421.BookDetailBloc>(
+      () => _i421.BookDetailBloc(getBookUsecase: gh<_i1028.GetBookUsecase>()),
+    );
+    gh.factory<_i93.LibraryCatalogBloc>(
+      () => _i93.LibraryCatalogBloc(
+        getBooksUsecase: gh<_i333.GetBooksUsecase>(),
+        getShelfUsecase: gh<_i745.GetShelfUsecase>(),
+      ),
     );
     gh.lazySingleton<_i707.GetCategoriesContentsUsecase>(
       () => _i707.GetCategoriesContentsUsecase(gh<_i533.HomeRepository>()),
@@ -92,9 +292,50 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i533.HomeRepository>(),
       ),
     );
+    gh.lazySingleton<_i766.GetPopularContentsUsecase>(
+      () => _i766.GetPopularContentsUsecase(gh<_i533.HomeRepository>()),
+    );
+    gh.lazySingleton<_i100.GetUpcomingEventsUsecase>(
+      () => _i100.GetUpcomingEventsUsecase(gh<_i533.HomeRepository>()),
+    );
     gh.factory<_i292.CategoriContentBloc>(
       () => _i292.CategoriContentBloc(
         getCategoriesContentsUsecase: gh<_i707.GetCategoriesContentsUsecase>(),
+      ),
+    );
+    gh.factory<_i594.LiveRemindersBloc>(
+      () => _i594.LiveRemindersBloc(
+        getRemindedLiveStreamIdsUsecase:
+            gh<_i773.GetRemindedLiveStreamIdsUsecase>(),
+        setLiveReminderUsecase: gh<_i762.SetLiveReminderUsecase>(),
+      ),
+    );
+    gh.factory<_i814.LiveChatBloc>(
+      () => _i814.LiveChatBloc(
+        getLiveChatMessagesUsecase: gh<_i1055.GetLiveChatMessagesUsecase>(),
+        sendLiveChatMessageUsecase: gh<_i595.SendLiveChatMessageUsecase>(),
+      ),
+    );
+    gh.factory<_i76.GetCategoriContentByIdOrSlugBloc>(
+      () => _i76.GetCategoriContentByIdOrSlugBloc(
+        getCategoriesContentsByIdSlugUsecase:
+            gh<_i130.GetCategoriesContentsByIdSlugUsecase>(),
+      ),
+    );
+    gh.factory<_i483.LiveStreamsBloc>(
+      () => _i483.LiveStreamsBloc(
+        getLiveStreamsUsecase: gh<_i791.GetLiveStreamsUsecase>(),
+        getLiveViewerCountsUsecase: gh<_i367.GetLiveViewerCountsUsecase>(),
+      ),
+    );
+    gh.factory<_i417.PopularContentBloc>(
+      () => _i417.PopularContentBloc(
+        getPopularContentsUsecase: gh<_i766.GetPopularContentsUsecase>(),
+      ),
+    );
+    gh.factory<_i116.UpcomingEventBloc>(
+      () => _i116.UpcomingEventBloc(
+        getUpcomingEventsUsecase: gh<_i100.GetUpcomingEventsUsecase>(),
       ),
     );
     return this;

@@ -210,6 +210,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          SizedBox(height: 14.h),
                           _buildChips(),
                           SizedBox(height: 14.h),
                           Text(
@@ -346,7 +347,8 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                 ),
               ),
               Positioned(
-                top: paddingTop + 8.h,
+                // top: paddingTop - 0.h,
+                top: 9.h,
                 left: 16.w,
                 child: _RoundIconButton(
                   icon: Icons.arrow_back_rounded,

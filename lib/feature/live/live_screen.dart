@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
-import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
+import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/model/api/api_state.dart';
+import 'package:lpdv_tv/core/storage/auth_token_storage.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/video_player_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/widget/custome_moove_player.dart';
-import 'package:lpdv_tv/gen/assets.gen.dart';
+import 'package:lpdv_tv/feature/live/domaine/entities/live_catalog.dart';
+import 'package:lpdv_tv/feature/live/domaine/entities/live_stream.dart';
+import 'package:lpdv_tv/feature/live/presentation/bloc/live_reminders_bloc.dart';
+import 'package:lpdv_tv/feature/live/presentation/bloc/live_streams_bloc.dart';
+import 'package:lpdv_tv/feature/live/presentation/live_api_state.dart';
+import 'package:lpdv_tv/feature/live/presentation/live_stream_platform.dart';
+import 'package:lpdv_tv/feature/live/presentation/widget/live_chat_panel.dart';
+import 'package:lpdv_tv/feature/live/presentation/widget/live_stream_widgets.dart';
 
 class LiveSreen extends StatefulWidget {
   const LiveSreen({super.key, required this.isActive});
@@ -18,7 +29,32 @@ class LiveSreen extends StatefulWidget {
 }
 
 class _LiveSreenState extends State<LiveSreen> {
+  late final LiveStreamsBloc _streamsBloc;
+  late final LiveRemindersBloc _remindersBloc;
+  final AuthTokenStorage _storage = AuthTokenStorage();
   bool _isPlaying = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _streamsBloc = getIt<LiveStreamsBloc>()..add(const FetchLiveStreamsEvent());
+    _remindersBloc = getIt<LiveRemindersBloc>();
+    _loadReminders();
+  }
+
+  @override
+  void dispose() {
+    _streamsBloc.close();
+    _remindersBloc.close();
+    super.dispose();
+  }
+
+  /// Rappels réservés aux utilisateurs connectés : pas d'appel sans session.
+  Future<void> _loadReminders() async {
+    final hasToken = (await _storage.getAccessToken()) != null;
+    if (!mounted || !hasToken) return;
+    _remindersBloc.add(const FetchLiveRemindersEvent());
+  }
 
   @override
   void didUpdateWidget(covariant LiveSreen oldWidget) {
@@ -29,7 +65,8 @@ class _LiveSreenState extends State<LiveSreen> {
         _isPlaying = true;
       });
       print('✅ J\'entre dans LiveScreen $_isPlaying');
-      // Init, fetch data, etc.
+      _streamsBloc.add(const FetchLiveStreamsEvent());
+      _loadReminders();
     } else if (!widget.isActive && oldWidget.isActive) {
       setState(() {
         _isPlaying = false;
@@ -41,284 +78,274 @@ class _LiveSreenState extends State<LiveSreen> {
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
-    return Scaffold(
-      backgroundColor: palette.canvas,
-      body: SafeArea(
-        top: true,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "En direct ",
-                            style: GoogleFonts.roboto(
-                              color: palette.text,
-                              fontSize: 24.sp,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Row(
-                      children: [
-                        SizedBox(width: 7.w),
-                        Container(
-                              padding: EdgeInsets.all(5.w),
-                              decoration: BoxDecoration(
-                                color: MyColors.primaryOrange,
-                                shape: BoxShape.circle,
-                              ),
-                              child: SvgPicture.asset(
-                                assets.images.iconHome.iconHeart.path,
-                              ),
-                            )
-                            .animate(delay: 350.ms)
-                            .fadeIn(duration: 600.ms)
-                            .slideY(begin: 0.2, end: 0),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              Stack(
-                children: [
-                  CustomVideoPlayer(
-                    isLive: true,
-                    url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-                  ),
-                  // Container(
-                  //   decoration: BoxDecoration(
-                  //     border: Border.all(color: Colors.transparent),
-                  //     borderRadius: BorderRadius.circular(12.r),
-                  //   ),
-                  //   child: ClipRRect(
-                  //     // borderRadius: BorderRadius.circular(12.r),
-                  //     child: Stack(
-                  //       children: [
-                  //       CustomVideoPlayer(
-                  //   isLive: true,
-                  //   url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-                  // ),
-                  //         Container(
-                  //           height: 0.3.sh,
-                  //           width: double.infinity,
-                  //           decoration: BoxDecoration(
-                  //             gradient: LinearGradient(
-                  //               begin: Alignment.topCenter,
-                  //               end: Alignment.bottomCenter,
-                  //               colors: [
-                  //                 Colors.transparent,
-                  //                 Color(0xFF050814).withValues(alpha: 0.9),
-                  //               ],
-                  //             ),
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ),
-                  // ),
-                  Positioned(
-                    top: 10.r,
-                    left: 10.r,
-                    width: 0.95.sw,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _streamsBloc),
+        BlocProvider.value(value: _remindersBloc),
+      ],
+      child: BlocListener<LiveRemindersBloc, ApiState<Set<String>>>(
+        listenWhen: (_, state) => asSuccess(state)?.error != null,
+        listener: (context, state) {
+          AppAlert.showError(context, asSuccess(state)!.error!);
+        },
+        child: Scaffold(
+          backgroundColor: palette.canvas,
+          body: SafeArea(
+            top: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(context, palette),
+                Expanded(
+                  child: BlocBuilder<LiveStreamsBloc, ApiState<LiveCatalog>>(
+                    builder: (context, state) {
+                      if (state is FailedState<LiveCatalog>) {
+                        return _fillBody(
+                          centered: true,
                           children: [
-                            CustomeCardWithTextAndIcon(
-                              text: 'EN DIRECT',
-                              style: GoogleFonts.roboto(
-                                color: MyColors.primaryWhite,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 8.sp,
+                            LiveStateCard(
+                              icon: Icons.wifi_off_rounded,
+                              title: 'Impossible de charger les directs',
+                              subtitle: state.message,
+                              actionLabel: 'Réessayer',
+                              onAction: () => _streamsBloc.add(
+                                const FetchLiveStreamsEvent(),
                               ),
-                              backgroundColor: MyColors.primaryRed,
-                              icon: Icons.circle,
-                              iconColor: MyColors.primaryWhite,
-                            ),
-                            SizedBox(width: 10.r),
-                            CustomeCardWithTextAndIcon(
-                              text: '3 241',
-                              textColor: MyColors.primaryWhite,
-                              style: GoogleFonts.roboto(
-                                color: MyColors.primaryWhite,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 8.sp,
-                              ),
-                              backgroundColor: MyColors.primaryBlue.withValues(
-                                alpha: 0.2,
-                              ),
-                              icon: Icons.groups_outlined,
-                              iconColor: MyColors.primaryWhite,
                             ),
                           ],
-                        ),
-                      ],
-                    ),
+                        );
+                      }
+                      final catalog = asSuccess(state)?.data;
+                      if (catalog == null) {
+                        return _fillBody(
+                          centered: true,
+                          children: [_buildLoading()],
+                        );
+                      }
+                      return _fillBody(
+                        centered: catalog.activeStream == null,
+                        children: [_buildCatalog(catalog)],
+                      );
+                    },
                   ),
-                ],
-              ),
-              Container(
-                padding: EdgeInsets.all(10.r),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Culte du Dimanche Matin',
-                      style: GoogleFonts.roboto(
-                        color: palette.text,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      'Pasteur Jean Luc Moukala · LPDV',
-                      style: GoogleFonts.roboto(
-                        color: palette.muted,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Text(
-                      'Rejoignez-nous pour ce culte dominical en direct depuis nos studios. Un temps de louange, de prière et de la Parole de Dieu.',
-                      style: GoogleFonts.roboto(
-                        color: palette.muted,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-
-                    SizedBox(height: 10.h),
-
-                    Row(
-                      children: [
-                        CustomeCardWithTextAndIcon(
-                          text: 'Lire',
-                          style: GoogleFonts.roboto(
-                            color: MyColors.primaryBlack,
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          borderColor: Border.all(
-                            color: MyColors.primaryOrange,
-                          ),
-                          backgroundColor: MyColors.primaryOrange,
-                          withIcon: true,
-                          icon: Icons.play_arrow_rounded,
-                          iconColor: MyColors.primaryBlack,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: .2.sw,
-                            vertical: 6.h,
-                          ),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        SizedBox(width: 20.w),
-
-                        CustomeContainerWitheIcon(
-                              icon: Icons.favorite_border_rounded,
-                              iconColor: MyColors.primaryOrange,
-                            )
-                            .animate(delay: 350.ms)
-                            .fadeIn(duration: 600.ms)
-                            .slideY(begin: 0.2, end: 0),
-                        SizedBox(width: 15.w),
-
-                        CustomeContainerWitheIcon(
-                              icon: Icons.share_rounded,
-                              iconColor: MyColors.primaryOrange,
-                            )
-                            .animate(delay: 350.ms)
-                            .fadeIn(duration: 600.ms)
-                            .slideY(begin: 0.2, end: 0),
-                      ],
-                    ),
-                    SizedBox(height: 10.h),
-                    Text(
-                      'Culte du Dimanche Matin',
-                      style: GoogleFonts.roboto(
-                        color: palette.text,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 10.h),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Culte du Dimanche Matin',
-                          style: GoogleFonts.roboto(
-                            color: palette.text,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-
-                        CustomeCardWithTextAndIcon(
-                          text: 'En cours',
-                          style: GoogleFonts.roboto(
-                            color: MyColors.primaryWhite,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 10.sp,
-                          ),
-                          withIcon: false,
-                          backgroundColor: MyColors.primaryRed,
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: 10.h),
-
-                    ...List.generate(
-                      4,
-                      (index) => Container(
-                        width: double.infinity,
-                        margin: EdgeInsets.only(top: 10.h),
-                        padding: EdgeInsets.symmetric(vertical: 10.h),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            top: index == 0
-                                ? BorderSide(
-                                    color: palette.muted.withValues(alpha: 0.7),
-                                  )
-                                : BorderSide.none,
-                            bottom: BorderSide(
-                              color: palette.muted.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          "13h30 Heure de Gloire",
-                          style: GoogleFonts.roboto(
-                            color: palette.muted,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildHeader(BuildContext context, MyPalette palette) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              if (Navigator.of(context).canPop()) ...[
+                const CustomeBackNavigator(),
+                SizedBox(width: 10.w),
+              ],
+              Text(
+                'En direct',
+                style: GoogleFonts.roboto(
+                  color: palette.text,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          // Container(
+          //       padding: EdgeInsets.all(5.w),
+          //       decoration: const BoxDecoration(
+          //         color: MyColors.primaryOrange,
+          //         shape: BoxShape.circle,
+          //       ),
+          //       child: SvgPicture.asset(assets.images.iconHome.iconHeart.path),
+          //     )
+          //     .animate(delay: 350.ms)
+          //     .fadeIn(duration: 600.ms)
+          //     .slideY(begin: 0.2, end: 0),
+        ],
+      ),
+    );
+  }
+
+  /// Contenu défilant qui occupe tout l'espace sous l'en-tête. Si [centered],
+  /// le groupe est centré verticalement (ex. carte « aucun direct »).
+  Widget _fillBody({required bool centered, required List<Widget> children}) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: 24.h),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight - 24.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: centered
+                ? MainAxisAlignment.center
+                : MainAxisAlignment.start,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoading() {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 60.h),
+      child: const Center(
+        child: CircularProgressIndicator(color: MyColors.primaryOrange),
+      ),
+    );
+  }
+
+  Widget _buildCatalog(LiveCatalog catalog) {
+    final active = catalog.activeStream;
+    final upcoming = catalog.upcomingStreams;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (active != null) ...[
+          LiveActiveStreamCard(
+            player: _buildPlayer(active),
+            title: active.title,
+            startLabel: _formatStart(active.startAt, DateTime.now()),
+            description: active.description,
+            viewers: catalog.viewerCounts[active.id],
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+            child: LiveChatPanel(key: ValueKey(active.id), liveId: active.id),
+          ),
+        ] else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const LiveStateCard(
+                icon: Icons.sensors_off_rounded,
+                title: 'Aucun direct en cours',
+                subtitle: 'Le prochain direct apparaîtra ici.',
+              ),
+            ],
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (upcoming.isNotEmpty) ...[
+                LiveSectionTitle(
+                  title: 'Prochains directs',
+                  count: upcoming.isEmpty ? null : upcoming.length,
+                ),
+                SizedBox(height: 12.h),
+              ],
+
+              ...upcoming.map(_buildUpcomingTile),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUpcomingTile(LiveStream live) {
+    return BlocBuilder<LiveRemindersBloc, ApiState<Set<String>>>(
+      builder: (context, state) {
+        final reminded = asSuccess(state)?.data.contains(live.id) ?? false;
+        return LiveUpcomingTile(
+          title: live.title,
+          date: DateTime.tryParse(live.startAt)?.toLocal(),
+          startLabel: _formatStart(live.startAt, DateTime.now()),
+          reminded: reminded,
+          onToggleReminder: () => context.read<LiveRemindersBloc>().add(
+            ToggleLiveReminderEvent(live.id),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPlayer(LiveStream live) {
+    if (isExternalLiveStreamUrl(live.streamUrl)) {
+      return _ExternalLivePlayer(key: ValueKey(live.id), url: live.streamUrl);
+    }
+    return CustomVideoPlayer(
+      key: ValueKey(live.id),
+      isLive: true,
+      url: live.streamUrl,
+    );
+  }
+}
+
+/// Date lisible relative à [now] : « Aujourd'hui · 09h00 », « Demain · 09h00 »
+/// ou « 20/12 · 09h00 ». Chaîne brute si la date n'est pas parsable.
+String _formatStart(String startAt, DateTime now) {
+  final date = DateTime.tryParse(startAt)?.toLocal();
+  if (date == null) return startAt;
+  String two(int value) => value.toString().padLeft(2, '0');
+  final time = '${two(date.hour)}h${two(date.minute)}';
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(date.year, date.month, date.day);
+  final diff = day.difference(today).inDays;
+  if (diff == 0) return "Aujourd'hui · $time";
+  if (diff == 1) return 'Demain · $time';
+  return '${two(date.day)}/${two(date.month)} · $time';
+}
+
+/// Direct hébergé sur une plateforme externe : ouvert hors de l'application.
+class _ExternalLivePlayer extends StatelessWidget {
+  const _ExternalLivePlayer({super.key, required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Material(
+        color: palette.surface,
+        child: InkWell(
+          onTap: () => _open(context),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.play_circle_fill_rounded,
+                  size: 56.r,
+                  color: MyColors.primaryOrange,
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  'Regarder le direct sur la plateforme',
+                  style: GoogleFonts.roboto(
+                    color: palette.text,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      AppAlert.showError(context, "Impossible d'ouvrir le direct.");
+    }
   }
 }
