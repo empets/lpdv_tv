@@ -30,12 +30,18 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/icon_plus
   $AssetsImagesIconPlusGen get iconPlus => const $AssetsImagesIconPlusGen();
 
+  /// File path: assets/images/image.png
+  AssetGenImage get image => const AssetGenImage('assets/images/image.png');
+
   /// Directory path: assets/images/luncher_icon
   $AssetsImagesLuncherIconGen get luncherIcon =>
       const $AssetsImagesLuncherIconGen();
 
   /// Directory path: assets/images/navigator
   $AssetsImagesNavigatorGen get navigator => const $AssetsImagesNavigatorGen();
+
+  /// List of all assets
+  List<AssetGenImage> get values => [image];
 }
 
 class $AssetsImagesIconBibleGen {
@@ -223,12 +229,64 @@ class $AssetsImagesLuncherIconGen {
 class $AssetsImagesNavigatorGen {
   const $AssetsImagesNavigatorGen();
 
+  /// File path: assets/images/navigator/Icon_access_unlock_02.svg
+  SvgGenImage get iconAccessUnlock02 =>
+      const SvgGenImage('assets/images/navigator/Icon_access_unlock_02.svg');
+
+  /// File path: assets/images/navigator/Icon_notification_01.svg
+  SvgGenImage get iconNotification01 =>
+      const SvgGenImage('assets/images/navigator/Icon_notification_01.svg');
+
+  /// File path: assets/images/navigator/Icons_internet-search.svg
+  SvgGenImage get iconsInternetSearch =>
+      const SvgGenImage('assets/images/navigator/Icons_internet-search.svg');
+
   /// File path: assets/images/navigator/arrow_back.svg
   SvgGenImage get arrowBack =>
       const SvgGenImage('assets/images/navigator/arrow_back.svg');
 
+  /// File path: assets/images/navigator/icon_arrow_left_.svg
+  SvgGenImage get iconArrowLeft =>
+      const SvgGenImage('assets/images/navigator/icon_arrow_left_.svg');
+
+  /// File path: assets/images/navigator/icon_contact_support.svg
+  SvgGenImage get iconContactSupport =>
+      const SvgGenImage('assets/images/navigator/icon_contact_support.svg');
+
+  /// File path: assets/images/navigator/icon_home-13.svg
+  SvgGenImage get iconHome13 =>
+      const SvgGenImage('assets/images/navigator/icon_home-13.svg');
+
+  /// File path: assets/images/navigator/icon_home_03.svg
+  SvgGenImage get iconHome03 =>
+      const SvgGenImage('assets/images/navigator/icon_home_03.svg');
+
+  /// File path: assets/images/navigator/icon_live_streaming.svg
+  SvgGenImage get iconLiveStreaming =>
+      const SvgGenImage('assets/images/navigator/icon_live_streaming.svg');
+
+  /// File path: assets/images/navigator/icon_logout_04.svg
+  SvgGenImage get iconLogout04 =>
+      const SvgGenImage('assets/images/navigator/icon_logout_04.svg');
+
+  /// File path: assets/images/navigator/icon_user.svg
+  SvgGenImage get iconUser =>
+      const SvgGenImage('assets/images/navigator/icon_user.svg');
+
   /// List of all assets
-  List<SvgGenImage> get values => [arrowBack];
+  List<SvgGenImage> get values => [
+    iconAccessUnlock02,
+    iconNotification01,
+    iconsInternetSearch,
+    arrowBack,
+    iconArrowLeft,
+    iconContactSupport,
+    iconHome13,
+    iconHome03,
+    iconLiveStreaming,
+    iconLogout04,
+    iconUser,
+  ];
 }
 
 abstract final class assets {

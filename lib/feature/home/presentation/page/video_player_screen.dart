@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/widget/custome_moove_player.dart';
+import 'package:lpdv_tv/gen/assets.gen.dart';
 
 class VideoPlayerScreen extends StatelessWidget {
   const VideoPlayerScreen({super.key, this.url, this.title});
@@ -319,10 +321,12 @@ class CustomeBackNavigator extends StatelessWidget {
           color: MyColors.primaryBlue,
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          Icons.arrow_back_ios_rounded,
-          color: Colors.white,
-          size: 20,
+        child: SvgPicture.asset(
+          assets.images.navigator.iconArrowLeft.path,
+          colorFilter: const ColorFilter.mode(
+            Colors.white,
+            BlendMode.srcIn,
+          ),
         ),
       ),
     );

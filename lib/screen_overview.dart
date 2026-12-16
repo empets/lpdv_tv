@@ -23,7 +23,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: palette.border,
+      backgroundColor: Color(0xFFF4F5F7),
       // appBar: AppBar(backgroundColor: palette.canvas, elevation: 0),
       body: RefreshIndicator(
         onRefresh: () async {},
@@ -56,13 +56,23 @@ class _OverviewScreenState extends State<OverviewScreen> {
                 items: [
                   BottomNavigationBarItem(
                     backgroundColor: palette.canvas,
-                    icon: Icon(Icons.home),
+                    icon: SvgPicture.asset(
+                      assets.images.navigator.iconHome03.path,
+                      height: 17.h,
+                      colorFilter: ColorFilter.mode(
+                        _currentIndex == 0
+                            ? MyColors.primaryOrange
+                            : palette.muted,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     label: 'Home',
                   ),
                   BottomNavigationBarItem(
-                    // backgrouwndColor: MyColors.primaryBlue,
+                    backgroundColor: palette.canvas,
                     icon: SvgPicture.asset(
-                      assets.images.iconLiving.iconLiving.path,
+                      assets.images.navigator.iconLiveStreaming.path,
+                      height: 17.h,
                       colorFilter: ColorFilter.mode(
                         _currentIndex == 1
                             ? MyColors.primaryOrange
@@ -75,7 +85,16 @@ class _OverviewScreenState extends State<OverviewScreen> {
 
                   BottomNavigationBarItem(
                     backgroundColor: palette.canvas,
-                    icon: Icon(Icons.person_outline),
+                    icon: SvgPicture.asset(
+                      assets.images.navigator.iconUser.path,
+                      height: 17.h,
+                      colorFilter: ColorFilter.mode(
+                        _currentIndex == 2
+                            ? MyColors.primaryOrange
+                            : palette.muted,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     label: 'Compte',
                   ),
                 ],

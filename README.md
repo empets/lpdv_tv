@@ -43,3 +43,5 @@ fvm flutter build apk --release --flavor production --target lib/main_production
 # CMD : permet de gener une l'icon de l'application
 dart run flutter_launcher_icons
 
+# FIGMA : ICON
+https://www.figma.com/design/qaGQlsT6NEGqFHJcOVyGzS/4-000--Free-Icons---Open-Source-Figma-Icon-Library--Community-?node-id=25504-1735&t=q9nTstX6eDaiNzlB-0

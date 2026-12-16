@@ -11,5 +11,6 @@ abstract class AuthRepository {
   Future<Either<Failure, AuthLoginRespons>> authenLogin(
     RequestAuthLogin request,
   );
-}
 
+  Future<Either<Failure, Unit>> logout();
+}

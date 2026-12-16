@@ -33,13 +33,6 @@ Future<Either<Failure, R>> handlerRequestMapToDomain<T, R>({
         code: FailureCode.errorTimeOut,
       ),
     );
-  } on SocketException {
-    return const Left(
-      NetworkFailure(
-        message: 'Pas de connexion internet.',
-        code: FailureCode.errorInternetFailed,
-      ),
-    );
   } on http.ClientException {
     return const Left(
       NetworkFailure(

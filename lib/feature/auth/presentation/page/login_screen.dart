@@ -124,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   errorText:
                                       state.email.isPure || state.email.isValid
                                       ? null
-                                      : 'Champs obligatoir',
+                                      : 'Champs obligatoire',
                                   msgError: '',
                                   onChanged: (v) {
                                     context.read<AuthenLoginBloc>().add(
@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       state.password.isPure ||
                                           state.password.isValid
                                       ? null
-                                      : 'Champs obligatoir',
+                                      : 'Champs obligatoire',
                                   msgError: '',
                                   onChanged: (v) {
                                     context.read<AuthenLoginBloc>().add(

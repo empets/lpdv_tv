@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
-import 'package:lpdv_tv/core/connexion/check_connexion.dart';
+import 'package:lpdv_tv/core/connexion/connectivity_controller.dart';
+import 'package:lpdv_tv/core/connexion/offline_screen.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/login_bloc.dart';
@@ -12,8 +13,34 @@ import 'package:lpdv_tv/feature/auth/presentation/page/register_screen.dart';
 import 'package:lpdv_tv/screen_overview.dart';
 import 'core/injection/injection_container.dart';
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  late final ConnectivityController _connectivityController;
+  late final OfflineScreenPresenter _offlineScreenPresenter;
+
+  @override
+  void initState() {
+    super.initState();
+    _connectivityController = ConnectivityController();
+    _offlineScreenPresenter = OfflineScreenPresenter(
+      navigatorKey: _navigatorKey,
+      controller: _connectivityController,
+    );
+  }
+
+  @override
+  void dispose() {
+    _offlineScreenPresenter.dispose();
+    _connectivityController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +50,7 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       builder: (_, child) {
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: ThemeData.light().copyWith(
             primaryColor: Colors.black,
@@ -40,7 +68,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
           themeMode: ThemeMode.system,
-          home: ConnectivityWrapper(child: child!),
+          home: child!,
         );
       },
       child: MultiBlocProvider(

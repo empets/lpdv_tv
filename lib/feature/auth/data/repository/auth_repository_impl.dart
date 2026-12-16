@@ -17,14 +17,14 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteServiceRepository _remoteService;
   final AuthTokenStorage _tokenStorage;
 
-  Future<void> _saveTokens(AuthRegisterRespons domain) => _tokenStorage
-      .saveTokens(
+  Future<void> _saveTokens(AuthRegisterRespons domain) =>
+      _tokenStorage.saveTokens(
         accessToken: domain.accessToken,
         refreshToken: domain.refreshToken,
       );
 
-  Future<void> _saveLoginTokens(AuthLoginRespons domain) => _tokenStorage
-      .saveTokens(
+  Future<void> _saveLoginTokens(AuthLoginRespons domain) =>
+      _tokenStorage.saveTokens(
         accessToken: domain.accessToken,
         refreshToken: domain.refreshToken,
       );
@@ -45,5 +45,12 @@ class AuthRepositoryImpl implements AuthRepository {
     request: () => _remoteService.authenLogin(request),
     mapping: AuthLoginResponsModel.toDomain,
     onSaveSuccess: _saveLoginTokens,
+  );
+
+  @override
+  Future<Either<Failure, Unit>> logout() => handlerRequestMapToDomain(
+    request: () => _remoteService.logout(),
+    mapping: (_) => unit,
+    onSaveSuccess: (_) => _tokenStorage.clear(),
   );
 }

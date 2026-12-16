@@ -22,10 +22,22 @@ import '../../feature/auth/data/remote_service/remote_service_repository_impl.da
 import '../../feature/auth/data/repository/auth_repository_impl.dart' as _i648;
 import '../../feature/auth/domaine/repository/auth_repository.dart' as _i503;
 import '../../feature/auth/domaine/usecase/authen_login_usecase.dart' as _i557;
+import '../../feature/auth/domaine/usecase/authen_logout_usecase.dart' as _i946;
 import '../../feature/auth/domaine/usecase/authen_register_usecase.dart'
     as _i923;
 import '../../feature/auth/presentation/bloc/login_bloc.dart' as _i5;
+import '../../feature/auth/presentation/bloc/logout_bloc.dart' as _i734;
 import '../../feature/auth/presentation/bloc/register_bloc.dart' as _i633;
+import '../../feature/content-view/data/remote_service/content_view_remote_service.dart'
+    as _i770;
+import '../../feature/content-view/data/remote_service/content_view_remote_service_impl.dart'
+    as _i1002;
+import '../../feature/content-view/data/repository/content_view_repository_impl.dart'
+    as _i770;
+import '../../feature/content-view/domaine/repository/content_view_repository.dart'
+    as _i212;
+import '../../feature/content-view/domaine/usecase/record_content_view_usecase.dart'
+    as _i885;
 import '../../feature/home/data/remote_service/home_remote_service.dart'
     as _i362;
 import '../../feature/home/data/remote_service/home_remote_service_impl.dart'
@@ -43,6 +55,7 @@ import '../../feature/home/domaine/usecase/get_upcoming_events_usecase.dart'
 import '../../feature/home/presentation/bloc/get_categorie_by_idorslug_bloc.dart'
     as _i76;
 import '../../feature/home/presentation/bloc/home_bloc.dart' as _i292;
+import '../../feature/home/presentation/bloc/live_stream_bloc.dart' as _i1050;
 import '../../feature/home/presentation/bloc/popular_content_bloc.dart'
     as _i417;
 import '../../feature/home/presentation/bloc/upcoming_event_bloc.dart' as _i116;
@@ -161,6 +174,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i32.AuthTokenStorage>(
       () => _i32.AuthTokenStorage(storage: gh<_i558.FlutterSecureStorage>()),
     );
+    gh.lazySingleton<_i770.ContentViewRemoteService>(
+      () => _i1002.ContentViewRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i503.AuthRepository>(
       () => _i648.AuthRepositoryImpl(
         gh<_i455.AuthRemoteServiceRepository>(),
@@ -191,6 +207,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i797.LiveRepository>(
       () => _i408.LiveRepositoryImpl(gh<_i140.LiveRemoteService>()),
     );
+    gh.lazySingleton<_i212.ContentViewRepository>(
+      () =>
+          _i770.ContentViewRepositoryImpl(gh<_i770.ContentViewRemoteService>()),
+    );
     gh.factory<_i1041.BookDownloadBloc>(
       () => _i1041.BookDownloadBloc(
         getBookDownloadUsecase: gh<_i997.GetBookDownloadUsecase>(),
@@ -198,6 +218,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i557.AuthenLoginUsecase>(
       () => _i557.AuthenLoginUsecase(gh<_i503.AuthRepository>()),
+    );
+    gh.lazySingleton<_i946.AuthenLogoutUsecase>(
+      () => _i946.AuthenLogoutUsecase(gh<_i503.AuthRepository>()),
     );
     gh.lazySingleton<_i923.AuthenRegisterUsecase>(
       () => _i923.AuthenRegisterUsecase(gh<_i503.AuthRepository>()),
@@ -278,6 +301,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i421.BookDetailBloc>(
       () => _i421.BookDetailBloc(getBookUsecase: gh<_i1028.GetBookUsecase>()),
     );
+    gh.factory<_i734.LogoutBloc>(
+      () => _i734.LogoutBloc(logoutUsecase: gh<_i946.AuthenLogoutUsecase>()),
+    );
     gh.factory<_i93.LibraryCatalogBloc>(
       () => _i93.LibraryCatalogBloc(
         getBooksUsecase: gh<_i333.GetBooksUsecase>(),
@@ -322,10 +348,18 @@ extension GetItInjectableX on _i174.GetIt {
             gh<_i130.GetCategoriesContentsByIdSlugUsecase>(),
       ),
     );
+    gh.lazySingleton<_i885.RecordContentViewUsecase>(
+      () => _i885.RecordContentViewUsecase(gh<_i212.ContentViewRepository>()),
+    );
     gh.factory<_i483.LiveStreamsBloc>(
       () => _i483.LiveStreamsBloc(
         getLiveStreamsUsecase: gh<_i791.GetLiveStreamsUsecase>(),
         getLiveViewerCountsUsecase: gh<_i367.GetLiveViewerCountsUsecase>(),
+      ),
+    );
+    gh.factory<_i1050.LiveStreamBloc>(
+      () => _i1050.LiveStreamBloc(
+        getLiveStreamsUsecase: gh<_i791.GetLiveStreamsUsecase>(),
       ),
     );
     gh.factory<_i417.PopularContentBloc>(

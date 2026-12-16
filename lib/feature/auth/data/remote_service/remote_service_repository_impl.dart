@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 
@@ -27,7 +28,7 @@ class RemoteServiceRepositoryImpl implements AuthRemoteServiceRepository {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'auth/register',
       body: params.toJson(),
-      
+
       fromJson: (items) => AuthRegisterResponsModel.fromJson(items),
     );
   }
@@ -42,6 +43,18 @@ class RemoteServiceRepositoryImpl implements AuthRemoteServiceRepository {
       endpoint: 'auth/login',
       body: params.toJson(),
       fromJson: (items) => AuthLoginResponsModel.fromJson(items),
+    );
+  }
+
+  @override
+  Future<ApiResult<Unit>> logout() async {
+    return postRequest<Unit>(
+      client: httpClient,
+      baseUrl: AppConfig.baseUrl,
+      endpoint: 'auth/logout',
+      body: const <String, dynamic>{},
+      fromJson: (_) => unit,
+      ignoreResponseBody: true,
     );
   }
 }

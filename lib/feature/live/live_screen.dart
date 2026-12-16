@@ -89,7 +89,7 @@ class _LiveSreenState extends State<LiveSreen> {
           AppAlert.showError(context, asSuccess(state)!.error!);
         },
         child: Scaffold(
-          backgroundColor: palette.canvas,
+          backgroundColor: Color(0xFFF4F5F7),
           body: SafeArea(
             top: true,
             child: Column(

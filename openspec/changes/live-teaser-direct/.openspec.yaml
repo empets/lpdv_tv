@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-16
+goal: Display live stream info in home teaser when live; grayed placeholder with
+  'aucun direct' otherwise
