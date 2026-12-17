@@ -43,4 +43,12 @@ class HomeRepositoryImpl implements HomeRepository {
         request: () => _remoteService.getUpcomingEvents(),
         mapping: (models) => models.map(EventModel.toDomain).toList(),
       );
+
+  @override
+  Future<Either<Failure, List<HomeHeroSlide>>> getSlides() async {
+    return handlerRequestMapToDomain(
+      request: () => _remoteService.getSlides(),
+      mapping: (models) => models.map(HomeHeroSlideModel.toDomain).toList(),
+    );
+  }
 }

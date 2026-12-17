@@ -57,11 +57,9 @@ abstract class ContentModel with _$ContentModel {
       audioUrl: model.audioUrl,
       durationSeconds: model.durationSeconds,
       thumbnailUrl: model.thumbnailUrl,
-      subtitles: model.subtitles != null
-          ? model.subtitles!
-              .map((e) => SubtitleModel.toDomain(e))
-              .toList()
-          : null,
+      subtitles: model.subtitles
+          ?.map((e) => SubtitleModel.toDomain(e))
+          .toList(),
       transcript: model.transcript,
       sources: model.sources,
       isFeatured: model.isFeatured,
@@ -76,9 +74,7 @@ abstract class ContentModel with _$ContentModel {
       intervenant: model.intervenant != null
           ? IntervenantModel.toDomain(model.intervenant!)
           : null,
-      tags: model.tags != null
-          ? model.tags!.map((e) => TagModel.toDomain(e)).toList()
-          : null,
+      tags: model.tags?.map((e) => TagModel.toDomain(e)).toList(),
       emission: model.emission != null
           ? EmissionModel.toDomain(model.emission!)
           : null,
@@ -89,8 +85,7 @@ abstract class ContentModel with _$ContentModel {
 }
 
 @freezed
-abstract class ContentTranslationsModel
-    with _$ContentTranslationsModel {
+abstract class ContentTranslationsModel with _$ContentTranslationsModel {
   factory ContentTranslationsModel({
     String? title,
     String? description,
@@ -111,11 +106,8 @@ abstract class ContentTranslationsModel
 
 @freezed
 abstract class SubtitleModel with _$SubtitleModel {
-  factory SubtitleModel({
-    String? lang,
-    String? label,
-    String? url,
-  }) = _SubtitleModel;
+  factory SubtitleModel({String? lang, String? label, String? url}) =
+      _SubtitleModel;
 
   factory SubtitleModel.fromJson(Map<String, dynamic> json) =>
       _$SubtitleModelFromJson(json);
@@ -158,12 +150,9 @@ abstract class CategoryModel with _$CategoryModel {
 }
 
 @freezed
-abstract class CategoryTranslationsModel
-    with _$CategoryTranslationsModel {
-  factory CategoryTranslationsModel({
-    String? name,
-    String? description,
-  }) = _CategoryTranslationsModel;
+abstract class CategoryTranslationsModel with _$CategoryTranslationsModel {
+  factory CategoryTranslationsModel({String? name, String? description}) =
+      _CategoryTranslationsModel;
 
   factory CategoryTranslationsModel.fromJson(Map<String, dynamic> json) =>
       _$CategoryTranslationsModelFromJson(json);
@@ -247,11 +236,8 @@ abstract class IntervenantTranslationsModel
 
 @freezed
 abstract class LibraryAuthorModel with _$LibraryAuthorModel {
-  factory LibraryAuthorModel({
-    String? id,
-    String? slug,
-    String? name,
-  }) = _LibraryAuthorModel;
+  factory LibraryAuthorModel({String? id, String? slug, String? name}) =
+      _LibraryAuthorModel;
 
   factory LibraryAuthorModel.fromJson(Map<String, dynamic> json) =>
       _$LibraryAuthorModelFromJson(json);
@@ -267,13 +253,10 @@ abstract class LibraryAuthorModel with _$LibraryAuthorModel {
 
 @freezed
 abstract class TagModel with _$TagModel {
-  factory TagModel({
-    String? id,
-    String? name,
-    String? slug,
-  }) = _TagModel;
+  factory TagModel({String? id, String? name, String? slug}) = _TagModel;
 
-  factory TagModel.fromJson(Map<String, dynamic> json) => _$TagModelFromJson(json);
+  factory TagModel.fromJson(Map<String, dynamic> json) =>
+      _$TagModelFromJson(json);
 
   static Tag toDomain(TagModel model) {
     return Tag(
@@ -335,12 +318,9 @@ abstract class EmissionModel with _$EmissionModel {
 }
 
 @freezed
-abstract class EmissionTranslationsModel
-    with _$EmissionTranslationsModel {
-  factory EmissionTranslationsModel({
-    String? title,
-    String? description,
-  }) = _EmissionTranslationsModel;
+abstract class EmissionTranslationsModel with _$EmissionTranslationsModel {
+  factory EmissionTranslationsModel({String? title, String? description}) =
+      _EmissionTranslationsModel;
 
   factory EmissionTranslationsModel.fromJson(Map<String, dynamic> json) =>
       _$EmissionTranslationsModelFromJson(json);
@@ -373,7 +353,8 @@ abstract class HostModel with _$HostModel {
     LibraryAuthorModel? libraryAuthor,
   }) = _HostModel;
 
-  factory HostModel.fromJson(Map<String, dynamic> json) => _$HostModelFromJson(json);
+  factory HostModel.fromJson(Map<String, dynamic> json) =>
+      _$HostModelFromJson(json);
 
   static Host toDomain(HostModel model) {
     return Host(
@@ -402,11 +383,8 @@ abstract class HostModel with _$HostModel {
 
 @freezed
 abstract class HostTranslationsModel with _$HostTranslationsModel {
-  factory HostTranslationsModel({
-    String? name,
-    String? title,
-    String? bio,
-  }) = _HostTranslationsModel;
+  factory HostTranslationsModel({String? name, String? title, String? bio}) =
+      _HostTranslationsModel;
 
   factory HostTranslationsModel.fromJson(Map<String, dynamic> json) =>
       _$HostTranslationsModelFromJson(json);
@@ -456,6 +434,40 @@ abstract class PageContentModel with _$PageContentModel {
     return PageContent(
       data: model.data.map((e) => ContentModel.toDomain(e)).toList(),
       meta: PageMetaModel.toDomain(model.meta),
+    );
+  }
+}
+
+@freezed
+abstract class HomeHeroSlideModel with _$HomeHeroSlideModel {
+  factory HomeHeroSlideModel({
+    required String? id,
+    required String? title,
+    required String? description,
+    required String? image,
+    required String? video,
+    required String? cta1,
+    required String? cta2,
+    required String? ctaLink1,
+    required String? ctaLink2,
+    required int? durationSeconds,
+  }) = _HomeHeroSlideModel;
+
+  factory HomeHeroSlideModel.fromJson(Map<String, dynamic> json) =>
+      _$HomeHeroSlideModelFromJson(json);
+
+  static HomeHeroSlide toDomain(HomeHeroSlideModel model) {
+    return HomeHeroSlide(
+      id: model.id.getOrEmpty(),
+      title: model.title.getOrEmpty(),
+      description: model.description.getOrEmpty(),
+      image: model.image.getOrEmpty(),
+      video: model.video.getOrEmpty(),
+      cta1: model.cta1.getOrEmpty(),
+      cta2: model.cta2.getOrEmpty(),
+      ctaLink1: model.ctaLink1.getOrEmpty(),
+      ctaLink2: model.ctaLink2.getOrEmpty(),
+      durationSeconds: model.durationSeconds.getOrEmpty(),
     );
   }
 }

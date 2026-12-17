@@ -80,10 +80,8 @@ abstract class Category with _$Category {
 
 @freezed
 abstract class CategoryTranslations with _$CategoryTranslations {
-  factory CategoryTranslations({
-    String? name,
-    String? description,
-  }) = _CategoryTranslations;
+  factory CategoryTranslations({String? name, String? description}) =
+      _CategoryTranslations;
 
   factory CategoryTranslations.fromJson(Map<String, dynamic> json) =>
       _$CategoryTranslationsFromJson(json);
@@ -115,11 +113,8 @@ abstract class Intervenant with _$Intervenant {
 
 @freezed
 abstract class IntervenantTranslations with _$IntervenantTranslations {
-  factory IntervenantTranslations({
-    String? name,
-    String? title,
-    String? bio,
-  }) = _IntervenantTranslations;
+  factory IntervenantTranslations({String? name, String? title, String? bio}) =
+      _IntervenantTranslations;
 
   factory IntervenantTranslations.fromJson(Map<String, dynamic> json) =>
       _$IntervenantTranslationsFromJson(json);
@@ -168,15 +163,14 @@ abstract class Emission with _$Emission {
     Category? category,
   }) = _Emission;
 
-  factory Emission.fromJson(Map<String, dynamic> json) => _$EmissionFromJson(json);
+  factory Emission.fromJson(Map<String, dynamic> json) =>
+      _$EmissionFromJson(json);
 }
 
 @freezed
 abstract class EmissionTranslations with _$EmissionTranslations {
-  factory EmissionTranslations({
-    String? title,
-    String? description,
-  }) = _EmissionTranslations;
+  factory EmissionTranslations({String? title, String? description}) =
+      _EmissionTranslations;
 
   factory EmissionTranslations.fromJson(Map<String, dynamic> json) =>
       _$EmissionTranslationsFromJson(json);
@@ -207,11 +201,8 @@ abstract class Host with _$Host {
 
 @freezed
 abstract class HostTranslations with _$HostTranslations {
-  factory HostTranslations({
-    String? name,
-    String? title,
-    String? bio,
-  }) = _HostTranslations;
+  factory HostTranslations({String? name, String? title, String? bio}) =
+      _HostTranslations;
 
   factory HostTranslations.fromJson(Map<String, dynamic> json) =>
       _$HostTranslationsFromJson(json);
@@ -234,11 +225,28 @@ abstract class PageMeta with _$PageMeta {
 /// Résultat paginé de contenus.
 @freezed
 abstract class PageContent with _$PageContent {
-  factory PageContent({
-    required List<Content> data,
-    required PageMeta meta,
-  }) = _PageContent;
+  factory PageContent({required List<Content> data, required PageMeta meta}) =
+      _PageContent;
 
   factory PageContent.fromJson(Map<String, dynamic> json) =>
       _$PageContentFromJson(json);
+}
+
+@freezed
+abstract class HomeHeroSlide with _$HomeHeroSlide {
+  factory HomeHeroSlide({
+    required String id,
+    required String title,
+    required String description,
+    required String image,
+    required String video,
+    required String cta1,
+    required String cta2,
+    required String ctaLink1,
+    required String ctaLink2,
+    required int durationSeconds,
+  }) = _HomeHeroSlide;
+
+  factory HomeHeroSlide.fromJson(Map<String, dynamic> json) =>
+      _$HomeHeroSlideFromJson(json);
 }

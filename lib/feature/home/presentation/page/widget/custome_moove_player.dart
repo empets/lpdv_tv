@@ -651,8 +651,8 @@ class CustomVideoPlayer extends StatefulWidget {
 }
 
 class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
-  late final Player _player;
-  late final VideoController _controller;
+  Player? _player;
+  VideoController? _controller;
 
   bool _isPlaying = false;
   bool _isBuffering = false;
@@ -677,66 +677,86 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
   }
 
   Future<void> _initializePlayer() async {
+    Player? player;
     try {
-      _player = Player();
-      _controller = VideoController(_player);
+      player = Player();
+      // Le widget peut être démonté entre la création et le premier rendu.
+      if (!mounted) {
+        await player.dispose();
+        return;
+      }
+
+      _player = player;
+      _controller = VideoController(player);
 
       // Écouter les changements
-      _playingSubscription = _player.stream.playing.listen((playing) {
+      _playingSubscription = player.stream.playing.listen((playing) {
         if (!mounted) return;
         setState(() => _isPlaying = playing);
       });
 
-      _positionSubscription = _player.stream.position.listen((position) {
+      _positionSubscription = player.stream.position.listen((position) {
         if (!mounted) return;
         setState(() => _position = position);
       });
 
-      _durationSubscription = _player.stream.duration.listen((duration) {
+      _durationSubscription = player.stream.duration.listen((duration) {
         if (!mounted) return;
         setState(() => _duration = duration);
       });
 
-      _bufferingSubscription = _player.stream.buffering.listen((buffering) {
+      _bufferingSubscription = player.stream.buffering.listen((buffering) {
         if (!mounted) return;
         setState(() => _isBuffering = buffering);
       });
 
       // Charger la vidéo
-      await _player.open(Media(widget.url));
+      await player.open(Media(widget.url));
+      if (!mounted) return;
 
       if (widget.autoPlay) {
         await Future.delayed(const Duration(milliseconds: 500));
-        await _player.play();
-      } else if (!widget.autoPlay) {
-        await _player.pause();
+        if (!mounted) return;
+        await player.play();
+      } else {
+        await player.pause();
       }
 
+      if (!mounted) return;
       debugPrint('✅ Vidéo chargée: ${widget.url}');
     } catch (e) {
       debugPrint('❌ Erreur: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+      if (!mounted) {
+        // Libération immédiate si l'initialisation a échoué après démontage.
+        if (_player == null) {
+          await player?.dispose();
+        }
+        return;
       }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Erreur: $e')));
     }
   }
 
   void _togglePlay() {
-    _player.playOrPause();
+    _player?.playOrPause();
     _showControlsTemporarily();
   }
 
   void _forward10Seconds() {
+    final player = _player;
+    if (player == null) return;
     final newPosition = _position + const Duration(seconds: 10);
-    _player.seek(newPosition > _duration ? _duration : newPosition);
+    player.seek(newPosition > _duration ? _duration : newPosition);
     _showControlsTemporarily();
   }
 
   void _rewind10Seconds() {
+    final player = _player;
+    if (player == null) return;
     final newPosition = _position - const Duration(seconds: 10);
-    _player.seek(newPosition < Duration.zero ? Duration.zero : newPosition);
+    player.seek(newPosition < Duration.zero ? Duration.zero : newPosition);
     _showControlsTemporarily();
   }
 
@@ -762,8 +782,6 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
       _showControlsTemporarily();
     }
   }
-
-
 
   void _showSpeedDialog() {
     final palette = MyPalette.of(context);
@@ -801,7 +819,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                         ? const Icon(Icons.check, color: MyColors.primaryOrange)
                         : null,
                     onTap: () {
-                      _player.setRate(speed);
+                      _player?.setRate(speed);
                       setState(() => _currentSpeed = speed);
                       Navigator.pop(context);
                     },
@@ -845,7 +863,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                       inactiveColor: palette.muted.withValues(alpha: 0.4),
                       onChanged: (value) {
                         setModalState(() => _currentVolume = value);
-                        _player.setVolume(value);
+                        _player?.setVolume(value);
                       },
                     ),
                     Text(
@@ -865,8 +883,6 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     );
   }
 
-
-
   @override
   void dispose() {
     _controlsTimer?.cancel();
@@ -874,17 +890,32 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     _positionSubscription?.cancel();
     _durationSubscription?.cancel();
     _bufferingSubscription?.cancel();
-    _player.dispose();
+    _player?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final player = _player;
+    final controller = _controller;
+    if (player == null || controller == null) {
+      // Initialisation en cours ou widget démonté pendant celle-ci.
+      return AspectRatio(
+        aspectRatio: 16 / 9,
+        child: ColoredBox(
+          color: MyColors.primaryBlue,
+          child: Center(
+            child: CircularProgressIndicator(color: MyColors.primaryOrange),
+          ),
+        ),
+      );
+    }
+
     // Mode PIP
     if (_isPipMode && widget.enablePip) {
       return PipWidget(
-        player: _player,
-        controller: _controller,
+        player: player,
+        controller: controller,
         onClosePip: _togglePip,
         title: widget.title,
       );
@@ -900,7 +931,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
             // VIDEO
             Container(
               margin: EdgeInsets.only(bottom: 5.h),
-              child: Video(controller: _controller),
+              child: Video(controller: controller),
             ),
 
             // BUFFERING

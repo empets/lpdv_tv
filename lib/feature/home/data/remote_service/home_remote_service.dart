@@ -15,4 +15,7 @@ abstract class HomeRemoteService {
 
   /// Événements à venir (`GET /events?scope=upcoming`).
   Future<ApiResult<List<EventModel>>> getUpcomingEvents();
+
+  /// Slides hero (`GET /slides`).
+  Future<ApiResult<List<HomeHeroSlideModel>>> getSlides();
 }

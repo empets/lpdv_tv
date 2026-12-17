@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lpdv_tv/core/model/formz_model/password_text_formz.dart';
+import 'package:lpdv_tv/core/model/formz_model/text_formz.dart';
 
 import 'package:lpdv_tv/feature/profile/domaine/entities/profile.dart';
 import 'package:lpdv_tv/feature/profile/domaine/entities/request/profile_request.dart';
@@ -23,10 +25,26 @@ class ProfileSettingsSaveRequested extends ProfileSettingsEvent {
   final UpdateProfileRequest request;
 }
 
-class ProfileSettingsPasswordChangeRequested extends ProfileSettingsEvent {
-  const ProfileSettingsPasswordChangeRequested(this.request);
+class ProfileSettingsPasswordSubmitted extends ProfileSettingsEvent {
+  const ProfileSettingsPasswordSubmitted();
+}
 
-  final ChangePasswordRequest request;
+class ProfileSettingsCurrentPasswordChanged extends ProfileSettingsEvent {
+  const ProfileSettingsCurrentPasswordChanged(this.value);
+
+  final String value;
+}
+
+class ProfileSettingsNewPasswordChanged extends ProfileSettingsEvent {
+  const ProfileSettingsNewPasswordChanged(this.value);
+
+  final String value;
+}
+
+class ProfileSettingsConfirmPasswordChanged extends ProfileSettingsEvent {
+  const ProfileSettingsConfirmPasswordChanged(this.value);
+
+  final String value;
 }
 
 class ProfileSettingsSaveFeedbackConsumed extends ProfileSettingsEvent {
@@ -48,6 +66,10 @@ class ProfileSettingsState extends Equatable {
     this.isChangingPassword = false,
     this.passwordError,
     this.passwordChanged = false,
+    this.currentPassword = const TextFormz.pure(),
+    this.newPassword = const PasswordTextFormz.pure(),
+    this.confirmPassword = const TextFormz.pure(),
+    this.isPasswordFormValid = false,
   });
 
   final MyProfile? profile;
@@ -59,6 +81,10 @@ class ProfileSettingsState extends Equatable {
   final bool isChangingPassword;
   final String? passwordError;
   final bool passwordChanged;
+  final TextFormz currentPassword;
+  final PasswordTextFormz newPassword;
+  final TextFormz confirmPassword;
+  final bool isPasswordFormValid;
 
   ProfileSettingsState copyWith({
     MyProfile? profile,
@@ -73,6 +99,10 @@ class ProfileSettingsState extends Equatable {
     String? passwordError,
     bool clearPasswordError = false,
     bool? passwordChanged,
+    TextFormz? currentPassword,
+    PasswordTextFormz? newPassword,
+    TextFormz? confirmPassword,
+    bool? isPasswordFormValid,
   }) {
     return ProfileSettingsState(
       profile: profile ?? this.profile,
@@ -86,6 +116,10 @@ class ProfileSettingsState extends Equatable {
           ? null
           : (passwordError ?? this.passwordError),
       passwordChanged: passwordChanged ?? this.passwordChanged,
+      currentPassword: currentPassword ?? this.currentPassword,
+      newPassword: newPassword ?? this.newPassword,
+      confirmPassword: confirmPassword ?? this.confirmPassword,
+      isPasswordFormValid: isPasswordFormValid ?? this.isPasswordFormValid,
     );
   }
 
@@ -100,6 +134,10 @@ class ProfileSettingsState extends Equatable {
     isChangingPassword,
     passwordError,
     passwordChanged,
+    currentPassword,
+    newPassword,
+    confirmPassword,
+    isPasswordFormValid,
   ];
 }
 
@@ -113,7 +151,10 @@ class ProfileSettingsBloc
   }) : super(const ProfileSettingsState()) {
     on<ProfileSettingsLoadRequested>(_onLoadRequested);
     on<ProfileSettingsSaveRequested>(_onSaveRequested);
-    on<ProfileSettingsPasswordChangeRequested>(_onPasswordChangeRequested);
+    on<ProfileSettingsPasswordSubmitted>(_onPasswordSubmitted);
+    on<ProfileSettingsCurrentPasswordChanged>(_onCurrentPasswordChanged);
+    on<ProfileSettingsNewPasswordChanged>(_onNewPasswordChanged);
+    on<ProfileSettingsConfirmPasswordChanged>(_onConfirmPasswordChanged);
     on<ProfileSettingsSaveFeedbackConsumed>(_onSaveFeedbackConsumed);
     on<ProfileSettingsPasswordFeedbackConsumed>(_onPasswordFeedbackConsumed);
   }
@@ -126,9 +167,7 @@ class ProfileSettingsBloc
     ProfileSettingsLoadRequested event,
     Emitter<ProfileSettingsState> emit,
   ) async {
-    emit(
-      state.copyWith(isLoading: true, clearLoadError: true),
-    );
+    emit(state.copyWith(isLoading: true, clearLoadError: true));
     final result = await getMyProfileUsecase.call(null);
     result.fold(
       (failure) => emit(
@@ -152,11 +191,7 @@ class ProfileSettingsBloc
     Emitter<ProfileSettingsState> emit,
   ) async {
     emit(
-      state.copyWith(
-        isSaving: true,
-        clearSaveError: true,
-        saveSuccess: false,
-      ),
+      state.copyWith(isSaving: true, clearSaveError: true, saveSuccess: false),
     );
     final result = await updateProfileUsecase.call(event.request);
     await result.fold(
@@ -195,18 +230,86 @@ class ProfileSettingsBloc
     );
   }
 
-  Future<void> _onPasswordChangeRequested(
-    ProfileSettingsPasswordChangeRequested event,
+  ProfileSettingsState _validatedPassword(ProfileSettingsState form) {
+    return form.copyWith(
+      isPasswordFormValid:
+          form.currentPassword.isValid &&
+          form.newPassword.isValid &&
+          form.confirmPassword.isValid &&
+          form.confirmPassword.value == form.newPassword.value,
+    );
+  }
+
+  void _onCurrentPasswordChanged(
+    ProfileSettingsCurrentPasswordChanged event,
+    Emitter<ProfileSettingsState> emit,
+  ) {
+    emit(
+      _validatedPassword(
+        state.copyWith(
+          currentPassword: TextFormz.dirty(event.value),
+          clearPasswordError: true,
+          passwordChanged: false,
+        ),
+      ),
+    );
+  }
+
+  void _onNewPasswordChanged(
+    ProfileSettingsNewPasswordChanged event,
+    Emitter<ProfileSettingsState> emit,
+  ) {
+    emit(
+      _validatedPassword(
+        state.copyWith(
+          newPassword: PasswordTextFormz.dirty(event.value),
+          clearPasswordError: true,
+          passwordChanged: false,
+        ),
+      ),
+    );
+  }
+
+  void _onConfirmPasswordChanged(
+    ProfileSettingsConfirmPasswordChanged event,
+    Emitter<ProfileSettingsState> emit,
+  ) {
+    emit(
+      _validatedPassword(
+        state.copyWith(
+          confirmPassword: TextFormz.dirty(event.value),
+          clearPasswordError: true,
+          passwordChanged: false,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onPasswordSubmitted(
+    ProfileSettingsPasswordSubmitted event,
     Emitter<ProfileSettingsState> emit,
   ) async {
-    emit(
+    final current = _validatedPassword(
       state.copyWith(
-        isChangingPassword: true,
+        currentPassword: TextFormz.dirty(state.currentPassword.value),
+        newPassword: PasswordTextFormz.dirty(state.newPassword.value),
+        confirmPassword: TextFormz.dirty(state.confirmPassword.value),
         clearPasswordError: true,
         passwordChanged: false,
       ),
     );
-    final result = await changePasswordUsecase.call(event.request);
+    emit(current);
+    if (!current.isPasswordFormValid) {
+      return;
+    }
+
+    emit(current.copyWith(isChangingPassword: true));
+    final result = await changePasswordUsecase.call(
+      ChangePasswordRequest(
+        currentPassword: current.currentPassword.value,
+        newPassword: current.newPassword.value,
+      ),
+    );
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -216,10 +319,7 @@ class ProfileSettingsBloc
         ),
       ),
       (_) => emit(
-        state.copyWith(
-          isChangingPassword: false,
-          passwordChanged: true,
-        ),
+        state.copyWith(isChangingPassword: false, passwordChanged: true),
       ),
     );
   }
@@ -228,23 +328,13 @@ class ProfileSettingsBloc
     ProfileSettingsSaveFeedbackConsumed event,
     Emitter<ProfileSettingsState> emit,
   ) {
-    emit(
-      state.copyWith(
-        saveSuccess: false,
-        clearSaveError: true,
-      ),
-    );
+    emit(state.copyWith(saveSuccess: false, clearSaveError: true));
   }
 
   void _onPasswordFeedbackConsumed(
     ProfileSettingsPasswordFeedbackConsumed event,
     Emitter<ProfileSettingsState> emit,
   ) {
-    emit(
-      state.copyWith(
-        passwordChanged: false,
-        clearPasswordError: true,
-      ),
-    );
+    emit(state.copyWith(passwordChanged: false, clearPasswordError: true));
   }
 }

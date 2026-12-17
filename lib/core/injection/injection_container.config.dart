@@ -38,6 +38,8 @@ import '../../feature/content-view/domaine/repository/content_view_repository.da
     as _i212;
 import '../../feature/content-view/domaine/usecase/record_content_view_usecase.dart'
     as _i885;
+import '../../feature/content-view/presentation/bloc/content_view_bloc.dart'
+    as _i23;
 import '../../feature/home/data/remote_service/home_remote_service.dart'
     as _i362;
 import '../../feature/home/data/remote_service/home_remote_service_impl.dart'
@@ -48,6 +50,8 @@ import '../../feature/home/domaine/usecase/authen_register_usecase.dart'
     as _i707;
 import '../../feature/home/domaine/usecase/get_categorie_content_by_idorslug_usecase.dart'
     as _i130;
+import '../../feature/home/domaine/usecase/get_home_hero_slides_usecase.dart'
+    as _i462;
 import '../../feature/home/domaine/usecase/get_popular_contents_usecase.dart'
     as _i766;
 import '../../feature/home/domaine/usecase/get_upcoming_events_usecase.dart'
@@ -318,6 +322,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i533.HomeRepository>(),
       ),
     );
+    gh.lazySingleton<_i462.GetHomeHeroSlidesUsecase>(
+      () => _i462.GetHomeHeroSlidesUsecase(gh<_i533.HomeRepository>()),
+    );
     gh.lazySingleton<_i766.GetPopularContentsUsecase>(
       () => _i766.GetPopularContentsUsecase(gh<_i533.HomeRepository>()),
     );
@@ -370,6 +377,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i116.UpcomingEventBloc>(
       () => _i116.UpcomingEventBloc(
         getUpcomingEventsUsecase: gh<_i100.GetUpcomingEventsUsecase>(),
+      ),
+    );
+    gh.factory<_i23.ContentViewBloc>(
+      () => _i23.ContentViewBloc(
+        recordContentViewUsecase: gh<_i885.RecordContentViewUsecase>(),
       ),
     );
     return this;

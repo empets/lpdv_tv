@@ -365,3 +365,31 @@ _PageContent _$PageContentFromJson(Map<String, dynamic> json) => _PageContent(
 
 Map<String, dynamic> _$PageContentToJson(_PageContent instance) =>
     <String, dynamic>{'data': instance.data, 'meta': instance.meta};
+
+_HomeHeroSlide _$HomeHeroSlideFromJson(Map<String, dynamic> json) =>
+    _HomeHeroSlide(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      description: json['description'] as String,
+      image: json['image'] as String,
+      video: json['video'] as String,
+      cta1: json['cta1'] as String,
+      cta2: json['cta2'] as String,
+      ctaLink1: json['ctaLink1'] as String,
+      ctaLink2: json['ctaLink2'] as String,
+      durationSeconds: (json['durationSeconds'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$HomeHeroSlideToJson(_HomeHeroSlide instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'title': instance.title,
+      'description': instance.description,
+      'image': instance.image,
+      'video': instance.video,
+      'cta1': instance.cta1,
+      'cta2': instance.cta2,
+      'ctaLink1': instance.ctaLink1,
+      'ctaLink2': instance.ctaLink2,
+      'durationSeconds': instance.durationSeconds,
+    };

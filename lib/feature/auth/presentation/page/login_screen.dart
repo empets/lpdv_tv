@@ -10,11 +10,11 @@ import 'package:lpdv_tv/core/constat/app_colors.dart';
 import 'package:lpdv_tv/core/cutome_widgets/production_form_customer.dart';
 import 'package:lpdv_tv/core/cutome_widgets/widget_view.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/session/session_scope.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_login_usecase.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/event/register_event.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/state/register_state.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/register_screen.dart';
-import 'package:lpdv_tv/screen_overview.dart';
 import '../bloc/login_bloc.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -60,21 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void _onStatusChanged(BuildContext context, LoginState state) {
     switch (state.status) {
       case FormzSubmissionStatus.success:
-        if (!context.mounted) {
-          return;
-        }
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const OverviewScreen()),
-          (route) => false,
-        );
-        if (!context.mounted) {
-          return;
-        }
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) {
-            AppAlert.showSuccess(context, 'Connexion réussie', showOnTop: true);
-          }
-        });
+        // La racine bascule sur OverviewScreen via l'état de session.
+        SessionScope.maybeOf(context)?.onLoginSuccess();
         return;
       case FormzSubmissionStatus.failure:
         if (!context.mounted) {

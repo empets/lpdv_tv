@@ -69,6 +69,10 @@ class AuthInterceptor extends InterceptorContract {
 
   _RequestSnapshot? _pendingRequest;
 
+  /// Token utilisé pour la requête en vol : permet d'ignorer les réponses
+  /// d'une session déjà remplacée (déconnexion puis reconnexion).
+  String? _pendingAccessToken;
+
   AuthInterceptor({AuthTokenStorage? storage})
     : _storage = storage ?? AuthTokenStorage();
 
@@ -87,6 +91,7 @@ class AuthInterceptor extends InterceptorContract {
     request.headers['Accept'] = 'application/json';
 
     final accessToken = await _storage.getAccessToken();
+    _pendingAccessToken = accessToken;
     if (accessToken != null && accessToken.isNotEmpty) {
       request.headers['authorization'] = 'Bearer $accessToken';
     }
@@ -119,7 +124,9 @@ class AuthInterceptor extends InterceptorContract {
     required BaseResponse response,
   }) async {
     final pendingRequest = _pendingRequest;
+    final pendingAccessToken = _pendingAccessToken;
     _pendingRequest = null;
+    _pendingAccessToken = null;
 
     final body = response is http.Response ? response.body : '';
 
@@ -137,10 +144,22 @@ class AuthInterceptor extends InterceptorContract {
       return response;
     }
 
-    final newAccessToken = await _refresh();
+    // La session a changé pendant la requête : ne jamais rafraîchir ni
+    // effacer les tokens d'une session plus récente.
+    final currentAccessToken = await _storage.getAccessToken();
+    if (currentAccessToken != pendingAccessToken) {
+      return response;
+    }
+
+    final newAccessToken = await _refresh(
+      expectedAccessToken: pendingAccessToken,
+    );
 
     if (newAccessToken == null) {
-      await _storage.clear();
+      final tokenAfterRefresh = await _storage.getAccessToken();
+      if (tokenAfterRefresh == pendingAccessToken) {
+        await _storage.clear();
+      }
       return response;
     }
 
@@ -152,7 +171,7 @@ class AuthInterceptor extends InterceptorContract {
   }
 
   /// Appelle `/auth/refresh` directement, sans passer par l'intercepteur.
-  Future<String?> _refresh() async {
+  Future<String?> _refresh({required String? expectedAccessToken}) async {
     final refreshToken = await _storage.getRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
       return null;
@@ -169,6 +188,13 @@ class AuthInterceptor extends InterceptorContract {
       );
 
       if (response.statusCode != 201) {
+        return null;
+      }
+
+      // La session a changé pendant l'appel refresh : jeter les tokens
+      // rafraîchis au lieu d'écraser ceux de la nouvelle session.
+      final currentAccessToken = await _storage.getAccessToken();
+      if (currentAccessToken != expectedAccessToken) {
         return null;
       }
 

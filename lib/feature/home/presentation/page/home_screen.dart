@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/feature/home/domaine/usecase/get_home_hero_slides_usecase.dart';
+import 'package:lpdv_tv/feature/home/presentation/bloc/home_hero_event.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
@@ -11,8 +13,6 @@ import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
-import 'package:lpdv_tv/core/storage/auth_token_storage.dart';
-import 'package:lpdv_tv/feature/auth/presentation/page/login_screen.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/event.dart';
 import 'package:lpdv_tv/feature/home/domaine/usecase/authen_register_usecase.dart';
@@ -20,10 +20,14 @@ import 'package:lpdv_tv/feature/home/domaine/usecase/get_popular_contents_usecas
 import 'package:lpdv_tv/feature/home/domaine/usecase/get_upcoming_events_usecase.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/event/categorie_event.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/home_bloc.dart';
+import 'package:lpdv_tv/feature/home/presentation/bloc/home_hero_bloc.dart';
+import 'package:lpdv_tv/feature/home/presentation/bloc/live_stream_bloc.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/popular_content_bloc.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/upcoming_event_bloc.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/content_detail_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/video_player_screen.dart';
+import 'package:lpdv_tv/feature/home/presentation/widget/live_teaser.dart';
+import 'package:lpdv_tv/feature/live/domaine/entities/live_stream.dart';
 import 'package:lpdv_tv/feature/library/domaine/entities/book.dart';
 import 'package:lpdv_tv/feature/library/domaine/usecase/get_books_usecase.dart';
 import 'package:lpdv_tv/feature/library/domaine/usecase/get_shelf_usecase.dart';
@@ -39,42 +43,16 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final CategoriContentBloc _bloc;
-  final AuthTokenStorage _storage = AuthTokenStorage();
-
-  @override
-  void initState() {
-    super.initState();
-    _checkSession();
-  }
-
-  Future<void> _checkSession() async {
-    final hasToken = (await _storage.getAccessToken()) != null;
-    if (!mounted) return;
-    if (!hasToken) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-      return;
-    }
-    _bloc = CategoriContentBloc(
-      getCategoriesContentsUsecase: getIt<GetCategoriesContentsUsecase>(),
-    );
-    _bloc.add(FetchContentCategorieContentEvent(null));
-  }
-
-  @override
-  void dispose() {
-    _bloc.close();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
     return MultiBlocProvider(
       providers: [
+        BlocProvider(
+          create: (_) => HomeHeroBloc(
+            getHomeHeroSlidesUsecase: getIt<GetHomeHeroSlidesUsecase>(),
+          )..add(const FetchHomeHeroSlides()),
+        ),
         BlocProvider(
           create: (_) => CategoriContentBloc(
             getCategoriesContentsUsecase: getIt<GetCategoriesContentsUsecase>(),
@@ -96,6 +74,10 @@ class _HomeScreenState extends State<HomeScreen> {
             getUpcomingEventsUsecase: getIt<GetUpcomingEventsUsecase>(),
           )..add(const FetchUpcomingEventsEvent()),
         ),
+        BlocProvider(
+          create: (_) =>
+              getIt<LiveStreamBloc>()..add(const FetchLiveStreamsEvent()),
+        ),
       ],
       child: BlocListener<CategoriContentBloc, ApiState<PageContent>>(
         listener: (context, state) {
@@ -116,6 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       SizedBox(height: 2.h),
                       _buildHero(context),
                       _buildLiveTeaser(context),
+                      SizedBox(height: 3.h),
                       _buildPopularSection(),
                       _buildFeaturedSection(state),
                       _buildShowsSection(),
@@ -132,265 +115,395 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Bandeau « À la une » : image plein cadre, dégradé, titre et actions.
+  /// Bandeau « À la une » : rendu à partir de la première slide de l'API
+  /// (image, titre, description, 2 CTAs). Fallback sur le design statique
+  /// en cas d'erreur ou de liste vide.
   Widget _buildHero(BuildContext context) {
-    return Container(
-          // padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(1.r),
-            child: SizedBox(
-              height: 0.3.sh,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    assets.images.iconHome.image1.path,
-                    fit: BoxFit.cover,
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.15),
-                          Colors.black.withValues(alpha: 0.9),
-                        ],
-                        stops: const [0.25, 1.0],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 16.h,
-                    left: 16.w,
-                    child: const _GlassChip(
-                      label: 'À LA UNE',
-                      icon: Icons.auto_awesome_rounded,
-                    ),
-                  ),
-                  Positioned(
-                    left: 20.w,
-                    right: 20.w,
-                    bottom: 22.h,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "L'Évangile au cœur de chaque foyer",
-                          style: GoogleFonts.roboto(
-                            color: MyColors.primaryWhite,
-                            fontSize: 24.sp,
-                            fontWeight: FontWeight.w800,
-                            height: 1.1,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        Text(
-                          'Prédications · Enseignements · Louange',
-                          style: GoogleFonts.roboto(
-                            color: MyColors.primaryWhite.withValues(
-                              alpha: 0.75,
-                            ),
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        SizedBox(height: 18.h),
-                        Row(
-                          children: [
-                            _PillButton(
-                              label: 'Regarder',
-                              icon: Icons.play_arrow_rounded,
-                              background: MyColors.primaryOrange,
-                              foreground: MyColors.primaryBlack,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const VideoPlayerScreen(),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10.w),
-                            _PillButton(
-                              label: 'Découvrir',
-                              background: Colors.white.withValues(alpha: 0.16),
-                              foreground: MyColors.primaryWhite,
-                              border: Colors.white.withValues(alpha: 0.25),
-                              onTap: null,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return BlocBuilder<HomeHeroBloc, ApiState<List<HomeHeroSlide>>>(
+          builder: (context, state) {
+            if (state is LoadState<List<HomeHeroSlide>> ||
+                state is InitialState<List<HomeHeroSlide>>) {
+              return _buildStaticHero(context);
+            }
+            if (state is FailedState<List<HomeHeroSlide>>) {
+              return _buildStaticHero(context);
+            }
+            final slides = state is SuccessState<List<HomeHeroSlide>>
+                ? state.data
+                : <HomeHeroSlide>[];
+            if (slides.isEmpty) {
+              return _buildStaticHero(context);
+            }
+            return _buildSlideHero(context, slides.first);
+          },
         )
         .animate(delay: 150.ms)
         .fadeIn(duration: 500.ms)
         .slideY(begin: 0.04, end: 0);
   }
 
-  /// Teaser du direct en cours (contenu placeholder, voir tâche live).
-  Widget _buildLiveTeaser(BuildContext context) {
-    final palette = MyPalette.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 20.h, 12.w, 0),
-      child: Container(
-        padding: EdgeInsets.all(14.w),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Row(
-          children: [
-            Container(
-                  width: 40.r,
-                  height: 40.r,
-                  decoration: const BoxDecoration(
-                    color: MyColors.primaryRed,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    color: MyColors.primaryWhite,
-                    size: 28.r,
-                  ),
-                )
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scaleXY(begin: 1, end: 1.08, duration: 900.ms),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+  /// Design statique d'origine (placeholder image + texte en dur).
+  Widget _buildStaticHero(BuildContext context) {
+    return Container(
+      // padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child:
+          ClipRRect(
+                borderRadius: BorderRadius.circular(1.r),
+                child: SizedBox(
+                  height: 0.3.sh,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Container(
-                        width: 6.r,
-                        height: 6.r,
-                        decoration: const BoxDecoration(
-                          color: MyColors.primaryRed,
-                          shape: BoxShape.circle,
+                      Image.asset(
+                        assets.images.iconHome.image1.path,
+                        fit: BoxFit.cover,
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.15),
+                              Colors.black.withValues(alpha: 0.9),
+                            ],
+                            stops: const [0.25, 1.0],
+                          ),
                         ),
                       ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        'EN DIRECT',
-                        style: GoogleFonts.roboto(
-                          color: MyColors.primaryRed,
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
+                      Positioned(
+                        top: 16.h,
+                        left: 16.w,
+                        child: const _GlassChip(
+                          label: 'À LA UNE',
+                          icon: Icons.auto_awesome_rounded,
+                        ),
+                      ),
+                      Positioned(
+                        left: 20.w,
+                        right: 20.w,
+                        bottom: 22.h,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "L'Évangile au cœur de chaque foyer",
+                              style: GoogleFonts.roboto(
+                                color: MyColors.primaryWhite,
+                                fontSize: 24.sp,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                            Text(
+                              'Prédications · Enseignements · Louange',
+                              style: GoogleFonts.roboto(
+                                color: MyColors.primaryWhite.withValues(
+                                  alpha: 0.75,
+                                ),
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            SizedBox(height: 18.h),
+                            Row(
+                              children: [
+                                _PillButton(
+                                  label: 'Regarder',
+                                  icon: Icons.play_arrow_rounded,
+                                  background: MyColors.primaryOrange,
+                                  foreground: MyColors.primaryBlack,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const VideoPlayerScreen(),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 10.w),
+                                _PillButton(
+                                  label: 'Découvrir',
+                                  background: Colors.white.withValues(
+                                    alpha: 0.16,
+                                  ),
+                                  foreground: MyColors.primaryWhite,
+                                  border: Colors.white.withValues(alpha: 0.25),
+                                  onTap: null,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    'Culte du Dimanche Matin',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.roboto(
-                      color: palette.text,
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Row(
+                ),
+              )
+              .animate(delay: 150.ms)
+              .fadeIn(duration: 500.ms)
+              .slideY(begin: 0.04, end: 0),
+    );
+  }
+
+  /// Bandeau dynamique issu de la première slide de l'API.
+  Widget _buildSlideHero(BuildContext context, HomeHeroSlide slide) {
+    return Container(
+      child:
+          ClipRRect(
+                borderRadius: BorderRadius.circular(1.r),
+                child: SizedBox(
+                  height: 0.3.sh,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Icon(
-                        Icons.groups_rounded,
-                        size: 13.r,
-                        color: palette.muted,
+                      _heroBackground(slide),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.15),
+                              Colors.black.withValues(alpha: 0.9),
+                            ],
+                            stops: const [0.25, 1.0],
+                          ),
+                        ),
                       ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        '3 241 spectateurs',
-                        style: GoogleFonts.roboto(
-                          color: palette.muted,
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w500,
+                      Positioned(
+                        top: 16.h,
+                        left: 16.w,
+                        child: const _GlassChip(
+                          label: 'À LA UNE',
+                          icon: Icons.auto_awesome_rounded,
+                        ),
+                      ),
+                      Positioned(
+                        left: 20.w,
+                        right: 20.w,
+                        bottom: 22.h,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              slide.title,
+                              style: GoogleFonts.roboto(
+                                color: MyColors.primaryWhite,
+                                fontSize: 24.sp,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                            Text(
+                              slide.description,
+                              style: GoogleFonts.roboto(
+                                color: MyColors.primaryWhite.withValues(
+                                  alpha: 0.75,
+                                ),
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            SizedBox(height: 18.h),
+                            Row(
+                              children: [
+                                if (slide.cta1.isNotEmpty && slide.ctaLink1.isNotEmpty)
+                                  _PillButton(
+                                    label: slide.cta1,
+                                    icon: Icons.play_arrow_rounded,
+                                    background: MyColors.primaryOrange,
+                                    foreground: MyColors.primaryBlack,
+                                    onTap: () => _navigateToHeroCta(
+                                      context,
+                                      slide,
+                                      slide.ctaLink1,
+                                    ),
+                                  ),
+                                if (slide.cta1.isNotEmpty && slide.ctaLink1.isNotEmpty)
+                                  SizedBox(width: 10.w),
+                                if (slide.cta2.isNotEmpty && slide.ctaLink2.isNotEmpty)
+                                  _PillButton(
+                                    label: slide.cta2,
+                                    background: Colors.white.withValues(
+                                      alpha: 0.16,
+                                    ),
+                                    foreground: MyColors.primaryWhite,
+                                    border: Colors.white.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                    onTap: () => _navigateToHeroCta(
+                                      context,
+                                      slide,
+                                      slide.ctaLink2,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              )
+              .animate(delay: 150.ms)
+              .fadeIn(duration: 500.ms)
+              .slideY(begin: 0.04, end: 0),
+    );
+  }
+
+  /// Affiche le fond d'une slide : vidéo (poster + bouton lecture) ou image.
+  Widget _heroBackground(HomeHeroSlide slide) {
+    if (slide.video.isNotEmpty) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            slide.image.isNotEmpty ? slide.image : assets.images.iconHome.image1.path,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Image.asset(
+              assets.images.iconHome.image1.path,
+              fit: BoxFit.cover,
             ),
-            Icon(Icons.chevron_right_rounded, color: palette.muted),
-          ],
-        ),
+          ),
+          const _HeroVideoPlayOverlay(),
+        ],
+      );
+    }
+    if (slide.image.isEmpty) {
+      return Image.asset(assets.images.iconHome.image1.path, fit: BoxFit.cover);
+    }
+    return Image.network(
+      slide.image,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Image.asset(
+        assets.images.iconHome.image1.path,
+        fit: BoxFit.cover,
       ),
-    ).animate(delay: 250.ms).fadeIn(duration: 500.ms);
+    );
+  }
+
+  /// Navigue vers l'écran cible d'un CTA de slide (« /shows » ou « /library »),
+  /// ou ouvre la vidéo de la slide quand le lien pointe dessus.
+  void _navigateToHeroCta(
+      BuildContext context, HomeHeroSlide slide, String link) {
+    final path = link.startsWith('/') ? link.substring(1) : link;
+    if (path == 'video' || slide.video.isNotEmpty) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => VideoPlayerScreen(
+            url: slide.video,
+            title: slide.title,
+          ),
+        ),
+      );
+      return;
+    }
+    late Widget screen;
+    switch (path) {
+      case 'shows':
+      case 'library':
+        // TODO: remplacer par l'écran Shows/Library du projet une fois identifié.
+        screen = const VideoPlayerScreen();
+        break;
+      default:
+        screen = const VideoPlayerScreen();
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
+    );
+  }
+
+  /// Teaser du direct : actif si un live est en cours, grisé sinon.
+  Widget _buildLiveTeaser(BuildContext context) {
+    return BlocBuilder<LiveStreamBloc, ApiState<List<LiveStream>>>(
+      builder: (context, state) {
+        final isLive =
+            state is SuccessState<List<LiveStream>> &&
+            state.data.any(
+              (stream) =>
+                  stream.status == LiveStreamStatus.live || stream.isActive,
+            );
+        return LiveTeaser(isLive: isLive);
+      },
+    );
   }
 
   Widget _buildPopularSection() {
-    return _Section(
-      title: 'Les plus regardés',
-      child: BlocBuilder<PopularContentBloc, ApiState<PageContent>>(
-        builder: (context, state) {
-          if (state is LoadState<PageContent> ||
-              state is InitialState<PageContent>) {
-            return const _SkeletonRow();
-          }
-          if (state is FailedState<PageContent>) {
-            return _ListMessage(
-              icon: Icons.wifi_off_rounded,
-              message:
-                  state.message ??
-                  'Impossible de charger les contenus populaires.',
-            );
-          }
-          final contents = state is SuccessState<PageContent>
-              ? [...state.data.data]
-              : <Content>[];
-          contents.sort(
-            (a, b) => (b.viewsCount ?? 0).compareTo(a.viewsCount ?? 0),
-          );
-          final popular = contents.take(3).toList();
-          if (popular.isEmpty) {
-            return const _ListMessage(
-              icon: Icons.local_fire_department_outlined,
-              message: 'Aucun contenu populaire.',
-            );
-          }
-          return ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: popular.length,
-            itemBuilder: (context, index) {
-              final itemContent = popular[index];
-              final durationSeconds = itemContent.durationSeconds ?? 0;
-              final metaParts = <String>[
-                if (itemContent.viewsCount != null)
-                  '${itemContent.viewsCount} vues',
-                if (durationSeconds > 0) formatHoursMinutes(durationSeconds),
-              ];
-              return MediaCard(
-                title: itemContent.title,
-                meta: metaParts.join(' · '),
-                imageUrl: itemContent.thumbnailUrl,
-                showPlay: true,
-                rank: index + 1,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ContentDetailScreen(
-                        content: itemContent,
-                        contentsList: popular,
-                      ),
-                    ),
+    return BlocBuilder<PopularContentBloc, ApiState<PageContent>>(
+      builder: (context, state) {
+        if (state is LoadState<PageContent> ||
+            state is InitialState<PageContent>) {
+          return const _SkeletonRow();
+        }
+        if (state is FailedState<PageContent>) {
+          return SizedBox.shrink();
+          //  _ListMessage(
+          //   icon: Icons.wifi_off_rounded,
+          //   message:
+          //       state.message ??
+          //       'Impossible de charger les contenus populaires.',
+          // );
+        }
+        final contents = state is SuccessState<PageContent>
+            ? [...state.data.data]
+            : <Content>[];
+        contents.sort(
+          (a, b) => (b.viewsCount ?? 0).compareTo(a.viewsCount ?? 0),
+        );
+        final popular = contents.take(3).toList();
+        if (popular.isEmpty) {
+          return SizedBox.shrink();
+          // const _ListMessage(
+          //   icon: Icons.local_fire_department_outlined,
+          //   message: 'Aucun contenu populaire.',
+          // );
+        }
+        return _Section(
+          title: 'Les plus regardés',
+          child: BlocBuilder<PopularContentBloc, ApiState<PageContent>>(
+            builder: (context, state) {
+              return ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: popular.length,
+                itemBuilder: (context, index) {
+                  final itemContent = popular[index];
+                  final durationSeconds = itemContent.durationSeconds ?? 0;
+                  final metaParts = <String>[
+                    if (itemContent.viewsCount != null)
+                      '${itemContent.viewsCount} vues',
+                    if (durationSeconds > 0)
+                      formatHoursMinutes(durationSeconds),
+                  ];
+                  return MediaCard(
+                    title: itemContent.title,
+                    meta: metaParts.join(' · '),
+                    imageUrl: itemContent.thumbnailUrl,
+                    showPlay: true,
+                    rank: index + 1,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ContentDetailScreen(
+                            content: itemContent,
+                            contentsList: popular,
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               );
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -436,50 +549,56 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildShowsSection() {
-    return _Section(
-      title: 'Nos Émissions',
-      child: BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
-        builder: (context, state) {
-          if (state is LoadState<List<Book>> ||
-              state is InitialState<List<Book>>) {
-            return const _SkeletonRow();
-          }
-          if (state is FailedState<List<Book>>) {
-            return _ListMessage(
-              icon: Icons.wifi_off_rounded,
-              message: state.message ?? 'Impossible de charger la librairie.',
-            );
-          }
-          final books = state is SuccessState<List<Book>>
-              ? state.data
-              : const <Book>[];
-          if (books.isEmpty) {
-            return const _ListMessage(
-              icon: Icons.menu_book_outlined,
-              message: 'Aucun ouvrage disponible.',
-            );
-          }
-          return ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: books.length,
-            itemBuilder: (context, index) {
-              final book = books[index];
-              return MediaCard(
-                title: book.title,
-                meta: _bookMeta(book),
-                imageUrl: book.coverUrl,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => BookDetailScreen(book: book),
-                    ),
+    return BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
+      builder: (context, state) {
+        if (state is LoadState<List<Book>> ||
+            state is InitialState<List<Book>>) {
+          return const _SkeletonRow();
+        }
+        if (state is FailedState<List<Book>>) {
+          return SizedBox.shrink();
+          // _ListMessage(
+          //   icon: Icons.wifi_off_rounded,
+          //   message: state.message ?? 'Impossible de charger la librairie.',
+          // );
+        }
+        final books = state is SuccessState<List<Book>>
+            ? state.data
+            : const <Book>[];
+        if (books.isEmpty) {
+          return SizedBox.shrink();
+          // _ListMessage(
+          //   icon: Icons.menu_book_outlined,
+          //   message: 'Aucun ouvrage disponible.',
+          // );
+        }
+        return _Section(
+          title: 'Nos Émissions',
+          child: BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
+            builder: (context, state) {
+              return ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: books.length,
+                itemBuilder: (context, index) {
+                  final book = books[index];
+                  return MediaCard(
+                    title: book.title,
+                    meta: _bookMeta(book),
+                    imageUrl: book.coverUrl,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => BookDetailScreen(book: book),
+                        ),
+                      );
+                    },
                   );
                 },
               );
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -491,10 +610,11 @@ class _HomeScreenState extends State<HomeScreen> {
           return const _SkeletonRow();
         }
         if (state is FailedState<List<Event>>) {
-          return _ListMessage(
-            icon: Icons.wifi_off_rounded,
-            message: state.message ?? 'Impossible de charger les événements.',
-          );
+          return SizedBox.shrink();
+          // _ListMessage(
+          //   icon: Icons.wifi_off_rounded,
+          //   message: state.message ?? 'Impossible de charger les événements.',
+          // );
         }
         final events = state is SuccessState<List<Event>>
             ? state.data
@@ -587,6 +707,29 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     ).animate(delay: 300.ms).fadeIn(duration: 500.ms);
+  }
+}
+
+/// Bouton lecture superposé sur le fond vidéo de la slide.
+class _HeroVideoPlayOverlay extends StatelessWidget {
+  const _HeroVideoPlayOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        padding: EdgeInsets.all(14.r),
+        decoration: const BoxDecoration(
+          color: MyColors.primaryOrange,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.play_arrow_rounded,
+          color: MyColors.primaryBlack,
+          size: 36,
+        ),
+      ),
+    );
   }
 }
 
@@ -1316,18 +1459,24 @@ class _SkeletonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
-    return Shimmer.fromColors(
-      baseColor: palette.border,
-      highlightColor: palette.surface,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: 3,
-        itemBuilder: (_, _) => Container(
-          width: 0.62.sw,
-          margin: EdgeInsets.only(right: 12.w),
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(20.r),
+    return Padding(
+      padding: EdgeInsets.only(top: 24.h, left: 16.w),
+      child: SizedBox(
+        height: 0.23.sh,
+        child: Shimmer.fromColors(
+          baseColor: palette.border,
+          highlightColor: palette.surface,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: 3,
+            itemBuilder: (_, _) => Container(
+              width: 0.62.sw,
+              margin: EdgeInsets.only(right: 14.w),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+            ),
           ),
         ),
       ),

@@ -63,4 +63,19 @@ class HomeRemoteServiceImpl implements HomeRemoteService {
       isPosRequest: false,
     );
   }
+
+  @override
+  Future<ApiResult<List<HomeHeroSlideModel>>> getSlides() async {
+    return getRequest<List<HomeHeroSlideModel>>(
+      client: httpClient,
+      baseUrl: AppConfig.baseUrl,
+      endpoint: 'slides',
+      fromJson: (items) => (items as List)
+          .map(
+            (item) => HomeHeroSlideModel.fromJson(item as Map<String, dynamic>),
+          )
+          .toList(),
+      isPosRequest: false,
+    );
+  }
 }

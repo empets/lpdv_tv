@@ -4602,4 +4602,294 @@ $PageMetaCopyWith<$Res> get meta {
 }
 }
 
+
+/// @nodoc
+mixin _$HomeHeroSlide {
+
+ String get id; String get title; String get description; String get image; String get video; String get cta1; String get cta2; String get ctaLink1; String get ctaLink2; int get durationSeconds;
+/// Create a copy of HomeHeroSlide
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeHeroSlideCopyWith<HomeHeroSlide> get copyWith => _$HomeHeroSlideCopyWithImpl<HomeHeroSlide>(this as HomeHeroSlide, _$identity);
+
+  /// Serializes this HomeHeroSlide to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeHeroSlide&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.image, image) || other.image == image)&&(identical(other.video, video) || other.video == video)&&(identical(other.cta1, cta1) || other.cta1 == cta1)&&(identical(other.cta2, cta2) || other.cta2 == cta2)&&(identical(other.ctaLink1, ctaLink1) || other.ctaLink1 == ctaLink1)&&(identical(other.ctaLink2, ctaLink2) || other.ctaLink2 == ctaLink2)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,title,description,image,video,cta1,cta2,ctaLink1,ctaLink2,durationSeconds);
+
+@override
+String toString() {
+  return 'HomeHeroSlide(id: $id, title: $title, description: $description, image: $image, video: $video, cta1: $cta1, cta2: $cta2, ctaLink1: $ctaLink1, ctaLink2: $ctaLink2, durationSeconds: $durationSeconds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $HomeHeroSlideCopyWith<$Res>  {
+  factory $HomeHeroSlideCopyWith(HomeHeroSlide value, $Res Function(HomeHeroSlide) _then) = _$HomeHeroSlideCopyWithImpl;
+@useResult
+$Res call({
+ String id, String title, String description, String image, String video, String cta1, String cta2, String ctaLink1, String ctaLink2, int durationSeconds
+});
+
+
+
+
+}
+/// @nodoc
+class _$HomeHeroSlideCopyWithImpl<$Res>
+    implements $HomeHeroSlideCopyWith<$Res> {
+  _$HomeHeroSlideCopyWithImpl(this._self, this._then);
+
+  final HomeHeroSlide _self;
+  final $Res Function(HomeHeroSlide) _then;
+
+/// Create a copy of HomeHeroSlide
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? image = null,Object? video = null,Object? cta1 = null,Object? cta2 = null,Object? ctaLink1 = null,Object? ctaLink2 = null,Object? durationSeconds = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
+as String,video: null == video ? _self.video : video // ignore: cast_nullable_to_non_nullable
+as String,cta1: null == cta1 ? _self.cta1 : cta1 // ignore: cast_nullable_to_non_nullable
+as String,cta2: null == cta2 ? _self.cta2 : cta2 // ignore: cast_nullable_to_non_nullable
+as String,ctaLink1: null == ctaLink1 ? _self.ctaLink1 : ctaLink1 // ignore: cast_nullable_to_non_nullable
+as String,ctaLink2: null == ctaLink2 ? _self.ctaLink2 : ctaLink2 // ignore: cast_nullable_to_non_nullable
+as String,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [HomeHeroSlide].
+extension HomeHeroSlidePatterns on HomeHeroSlide {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HomeHeroSlide value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HomeHeroSlide() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HomeHeroSlide value)  $default,){
+final _that = this;
+switch (_that) {
+case _HomeHeroSlide():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HomeHeroSlide value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HomeHeroSlide() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HomeHeroSlide() when $default != null:
+return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds)  $default,) {final _that = this;
+switch (_that) {
+case _HomeHeroSlide():
+return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds)?  $default,) {final _that = this;
+switch (_that) {
+case _HomeHeroSlide() when $default != null:
+return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _HomeHeroSlide implements HomeHeroSlide {
+   _HomeHeroSlide({required this.id, required this.title, required this.description, required this.image, required this.video, required this.cta1, required this.cta2, required this.ctaLink1, required this.ctaLink2, required this.durationSeconds});
+  factory _HomeHeroSlide.fromJson(Map<String, dynamic> json) => _$HomeHeroSlideFromJson(json);
+
+@override final  String id;
+@override final  String title;
+@override final  String description;
+@override final  String image;
+@override final  String video;
+@override final  String cta1;
+@override final  String cta2;
+@override final  String ctaLink1;
+@override final  String ctaLink2;
+@override final  int durationSeconds;
+
+/// Create a copy of HomeHeroSlide
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HomeHeroSlideCopyWith<_HomeHeroSlide> get copyWith => __$HomeHeroSlideCopyWithImpl<_HomeHeroSlide>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$HomeHeroSlideToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeHeroSlide&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.image, image) || other.image == image)&&(identical(other.video, video) || other.video == video)&&(identical(other.cta1, cta1) || other.cta1 == cta1)&&(identical(other.cta2, cta2) || other.cta2 == cta2)&&(identical(other.ctaLink1, ctaLink1) || other.ctaLink1 == ctaLink1)&&(identical(other.ctaLink2, ctaLink2) || other.ctaLink2 == ctaLink2)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,title,description,image,video,cta1,cta2,ctaLink1,ctaLink2,durationSeconds);
+
+@override
+String toString() {
+  return 'HomeHeroSlide(id: $id, title: $title, description: $description, image: $image, video: $video, cta1: $cta1, cta2: $cta2, ctaLink1: $ctaLink1, ctaLink2: $ctaLink2, durationSeconds: $durationSeconds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HomeHeroSlideCopyWith<$Res> implements $HomeHeroSlideCopyWith<$Res> {
+  factory _$HomeHeroSlideCopyWith(_HomeHeroSlide value, $Res Function(_HomeHeroSlide) _then) = __$HomeHeroSlideCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String title, String description, String image, String video, String cta1, String cta2, String ctaLink1, String ctaLink2, int durationSeconds
+});
+
+
+
+
+}
+/// @nodoc
+class __$HomeHeroSlideCopyWithImpl<$Res>
+    implements _$HomeHeroSlideCopyWith<$Res> {
+  __$HomeHeroSlideCopyWithImpl(this._self, this._then);
+
+  final _HomeHeroSlide _self;
+  final $Res Function(_HomeHeroSlide) _then;
+
+/// Create a copy of HomeHeroSlide
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? image = null,Object? video = null,Object? cta1 = null,Object? cta2 = null,Object? ctaLink1 = null,Object? ctaLink2 = null,Object? durationSeconds = null,}) {
+  return _then(_HomeHeroSlide(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
+as String,video: null == video ? _self.video : video // ignore: cast_nullable_to_non_nullable
+as String,cta1: null == cta1 ? _self.cta1 : cta1 // ignore: cast_nullable_to_non_nullable
+as String,cta2: null == cta2 ? _self.cta2 : cta2 // ignore: cast_nullable_to_non_nullable
+as String,ctaLink1: null == ctaLink1 ? _self.ctaLink1 : ctaLink1 // ignore: cast_nullable_to_non_nullable
+as String,ctaLink2: null == ctaLink2 ? _self.ctaLink2 : ctaLink2 // ignore: cast_nullable_to_non_nullable
+as String,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
 // dart format on

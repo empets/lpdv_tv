@@ -17,4 +17,7 @@ abstract class HomeRepository {
 
   /// Événements à venir (`GET /events?scope=upcoming`).
   Future<Either<Failure, List<Event>>> getUpcomingEvents();
+
+  /// Slides de la page d'accueil
+  Future<Either<Failure, List<HomeHeroSlide>>> getSlides();
 }

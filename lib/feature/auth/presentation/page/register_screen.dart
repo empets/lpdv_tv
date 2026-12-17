@@ -12,8 +12,8 @@ import 'package:lpdv_tv/core/model/formz_model/email_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/password_text_formz.dart';
 import 'package:lpdv_tv/core/model/formz_model/text_formz.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/session/session_scope.dart';
 import 'package:lpdv_tv/feature/auth/domaine/usecase/authen_register_usecase.dart';
-import 'package:lpdv_tv/screen_overview.dart';
 import '../bloc/register_bloc.dart';
 import '../bloc/event/register_event.dart';
 import '../bloc/state/register_state.dart';
@@ -192,11 +192,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _onStatusChanged(BuildContext context, RegisterState state) {
     if (state.status.isSuccess) {
-      AppAlert.showSuccess(context, 'Succèss information', showOnTop: true);
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const OverviewScreen()),
-        (route) => false,
-      );
+      // La racine bascule sur OverviewScreen via l'état de session ; la route
+      // d'inscription est retirée de la pile.
+      SessionScope.maybeOf(context)?.onLoginSuccess();
+      Navigator.of(context).popUntil((route) => route.isFirst);
       return;
     }
 
