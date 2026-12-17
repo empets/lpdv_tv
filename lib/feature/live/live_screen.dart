@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
@@ -90,12 +91,24 @@ class _LiveSreenState extends State<LiveSreen> {
         },
         child: Scaffold(
           backgroundColor: Color(0xFFF4F5F7),
+          appBar: AppBar(
+            backgroundColor: Color(0xFFF4F5F7),
+            title: Text(
+              'En direct',
+              style: GoogleFonts.roboto(
+                color: palette.text,
+                fontSize: 24.sp,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            leading: widget.isActive ? null : AppBackNavigator(),
+          ),
           body: SafeArea(
             top: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(context, palette),
+                // _buildHeader(context, palette),
                 Expanded(
                   child: BlocBuilder<LiveStreamsBloc, ApiState<LiveCatalog>>(
                     builder: (context, state) {
@@ -103,13 +116,16 @@ class _LiveSreenState extends State<LiveSreen> {
                         return _fillBody(
                           centered: true,
                           children: [
-                            LiveStateCard(
-                              icon: Icons.wifi_off_rounded,
-                              title: 'Impossible de charger les directs',
-                              subtitle: state.message,
-                              actionLabel: 'Réessayer',
-                              onAction: () => _streamsBloc.add(
-                                const FetchLiveStreamsEvent(),
+                            Align(
+                              alignment: AlignmentGeometry.center,
+                              child: LiveStateCard(
+                                icon: Icons.wifi_off_rounded,
+                                title: 'Impossible de charger les directs',
+                                subtitle: state.message,
+                                actionLabel: 'Réessayer',
+                                onAction: () => _streamsBloc.add(
+                                  const FetchLiveStreamsEvent(),
+                                ),
                               ),
                             ),
                           ],
@@ -145,10 +161,6 @@ class _LiveSreenState extends State<LiveSreen> {
         children: [
           Row(
             children: [
-              if (Navigator.of(context).canPop()) ...[
-                const CustomeBackNavigator(),
-                SizedBox(width: 10.w),
-              ],
               Text(
                 'En direct',
                 style: GoogleFonts.roboto(

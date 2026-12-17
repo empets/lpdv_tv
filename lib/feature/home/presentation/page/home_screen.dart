@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/feature/home/domaine/usecase/get_home_hero_slides_usecase.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/home_hero_event.dart';
+import 'package:lpdv_tv/feature/live/live_screen.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
@@ -146,104 +147,102 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildStaticHero(BuildContext context) {
     return Container(
       // padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child:
-          ClipRRect(
-                borderRadius: BorderRadius.circular(1.r),
-                child: SizedBox(
-                  height: 0.3.sh,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        assets.images.iconHome.image1.path,
-                        fit: BoxFit.cover,
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.15),
-                              Colors.black.withValues(alpha: 0.9),
-                            ],
-                            stops: const [0.25, 1.0],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 16.h,
-                        left: 16.w,
-                        child: const _GlassChip(
-                          label: 'À LA UNE',
-                          icon: Icons.auto_awesome_rounded,
-                        ),
-                      ),
-                      Positioned(
-                        left: 20.w,
-                        right: 20.w,
-                        bottom: 22.h,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "L'Évangile au cœur de chaque foyer",
-                              style: GoogleFonts.roboto(
-                                color: MyColors.primaryWhite,
-                                fontSize: 24.sp,
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            SizedBox(height: 8.h),
-                            Text(
-                              'Prédications · Enseignements · Louange',
-                              style: GoogleFonts.roboto(
-                                color: MyColors.primaryWhite.withValues(
-                                  alpha: 0.75,
-                                ),
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            SizedBox(height: 18.h),
-                            Row(
-                              children: [
-                                _PillButton(
-                                  label: 'Regarder',
-                                  icon: Icons.play_arrow_rounded,
-                                  background: MyColors.primaryOrange,
-                                  foreground: MyColors.primaryBlack,
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const VideoPlayerScreen(),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 10.w),
-                                _PillButton(
-                                  label: 'Découvrir',
-                                  background: Colors.white.withValues(
-                                    alpha: 0.16,
-                                  ),
-                                  foreground: MyColors.primaryWhite,
-                                  border: Colors.white.withValues(alpha: 0.25),
-                                  onTap: null,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(1.r),
+        child: SizedBox(
+          height: 0.3.sh,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                assets.images.iconHome.image1.path,
+                fit: BoxFit.cover,
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.15),
+                      Colors.black.withValues(alpha: 0.9),
                     ],
+                    stops: const [0.25, 1.0],
                   ),
                 ),
-              )
-              .animate(delay: 150.ms)
-              .fadeIn(duration: 500.ms)
-              .slideY(begin: 0.04, end: 0),
+              ),
+              Positioned(
+                top: 16.h,
+                left: 16.w,
+                child: const _GlassChip(
+                  label: 'À LA UNE',
+                  icon: Icons.auto_awesome_rounded,
+                ),
+              ),
+              Positioned(
+                left: 20.w,
+                right: 20.w,
+                bottom: 22.h,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "L'Évangile au cœur de chaque foyer",
+                      style: GoogleFonts.roboto(
+                        color: MyColors.primaryWhite,
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      'Prédications · Enseignements · Louange',
+                      style: GoogleFonts.roboto(
+                        color: MyColors.primaryWhite.withValues(alpha: 0.75),
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: 18.h),
+                    Row(
+                      children: [
+                        _PillButton(
+                          label: 'Regarder',
+                          icon: Icons.play_arrow_rounded,
+                          background: MyColors.primaryOrange,
+                          foreground: MyColors.primaryBlack,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LiveSreen(isActive: false),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        _PillButton(
+                          label: 'Découvrir',
+                          background: Colors.white.withValues(alpha: 0.16),
+                          foreground: MyColors.primaryWhite,
+                          border: Colors.white.withValues(alpha: 0.25),
+                          onTap: () {
+                            AppAlert.showInfo(
+                              context,
+                              'Cette fonctionnalité sera bientôt disponible.',
+                              showOnTop: true,
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ).animate(delay: 150.ms).fadeIn(duration: 500.ms).slideY(begin: 0.04, end: 0),
     );
   }
 
@@ -311,7 +310,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(height: 18.h),
                             Row(
                               children: [
-                                if (slide.cta1.isNotEmpty && slide.ctaLink1.isNotEmpty)
+                                if (slide.cta1.isNotEmpty &&
+                                    slide.ctaLink1.isNotEmpty)
                                   _PillButton(
                                     label: slide.cta1,
                                     icon: Icons.play_arrow_rounded,
@@ -323,9 +323,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       slide.ctaLink1,
                                     ),
                                   ),
-                                if (slide.cta1.isNotEmpty && slide.ctaLink1.isNotEmpty)
+                                if (slide.cta1.isNotEmpty &&
+                                    slide.ctaLink1.isNotEmpty)
                                   SizedBox(width: 10.w),
-                                if (slide.cta2.isNotEmpty && slide.ctaLink2.isNotEmpty)
+                                if (slide.cta2.isNotEmpty &&
+                                    slide.ctaLink2.isNotEmpty)
                                   _PillButton(
                                     label: slide.cta2,
                                     background: Colors.white.withValues(
@@ -363,9 +365,11 @@ class _HomeScreenState extends State<HomeScreen> {
         fit: StackFit.expand,
         children: [
           Image.network(
-            slide.image.isNotEmpty ? slide.image : assets.images.iconHome.image1.path,
+            slide.image.isNotEmpty
+                ? slide.image
+                : assets.images.iconHome.image1.path,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Image.asset(
+            errorBuilder: (_, _, _) => Image.asset(
               assets.images.iconHome.image1.path,
               fit: BoxFit.cover,
             ),
@@ -380,26 +384,25 @@ class _HomeScreenState extends State<HomeScreen> {
     return Image.network(
       slide.image,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Image.asset(
-        assets.images.iconHome.image1.path,
-        fit: BoxFit.cover,
-      ),
+      errorBuilder: (_, _, _) =>
+          Image.asset(assets.images.iconHome.image1.path, fit: BoxFit.cover),
     );
   }
 
   /// Navigue vers l'écran cible d'un CTA de slide (« /shows » ou « /library »),
   /// ou ouvre la vidéo de la slide quand le lien pointe dessus.
   void _navigateToHeroCta(
-      BuildContext context, HomeHeroSlide slide, String link) {
+    BuildContext context,
+    HomeHeroSlide slide,
+    String link,
+  ) {
     final path = link.startsWith('/') ? link.substring(1) : link;
     if (path == 'video' || slide.video.isNotEmpty) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => VideoPlayerScreen(
-            url: slide.video,
-            title: slide.title,
-          ),
+          builder: (_) =>
+              VideoPlayerScreen(url: slide.video, title: slide.title),
         ),
       );
       return;
@@ -414,10 +417,7 @@ class _HomeScreenState extends State<HomeScreen> {
       default:
         screen = const VideoPlayerScreen();
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => screen),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
   /// Teaser du direct : actif si un live est en cours, grisé sinon.
