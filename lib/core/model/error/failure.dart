@@ -40,23 +40,23 @@ class APIErrorFailure extends Failure {
 
 class NotFoundFailure extends Failure {
   const NotFoundFailure({String message = '', String code = ''})
-      : super(message: message, code: code);
+    : super(message: message, code: code);
 }
 
 // General failures
 class ServerFailure extends Failure {
   const ServerFailure({String code = '', String message = ''})
-      : super(message: message, code: code);
+    : super(message: message, code: code);
 }
 
 class InvalidFormatFailure extends Failure {
   const InvalidFormatFailure({String code = '', String message = ''})
-      : super(message: message, code: code);
+    : super(message: message, code: code);
 }
 
 class NetworkFailure extends Failure {
   const NetworkFailure({String message = '', String code = ''})
-      : super(message: message, code: code);
+    : super(message: message, code: code);
 }
 
 class InternalFailure extends Failure {
@@ -74,7 +74,7 @@ class PlatformFailure extends Failure {
 
 class CacheFailure extends Failure {
   const CacheFailure([String message = 'Cache non disponible'])
-      : super(message: message);
+    : super(message: message);
 }
 
 class CancelledByUser extends Failure {}
@@ -83,7 +83,7 @@ class LogoutFailure extends Failure {}
 
 class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure({String message = 'Session expirée'})
-      : super(message: message);
+    : super(message: message);
 }
 
 /// Rattachement accepté par le backend sans `accessToken` ni `refreshToken`
@@ -91,17 +91,18 @@ class UnauthorizedFailure extends Failure {
 /// `user-token-refresh`, « Échec du rattachement sans tokens de session »).
 class SessionNotEstablishedFailure extends Failure {
   const SessionNotEstablishedFailure()
-      : super(
-          code: FailureCode.sessionNotEstablished,
-          message: "Impossible d'ouvrir votre session pour le moment. "
-              'Veuillez réessayer dans quelques instants.',
-        );
+    : super(
+        code: FailureCode.sessionNotEstablished,
+        message:
+            "Impossible d'ouvrir votre session pour le moment. "
+            'Veuillez réessayer dans quelques instants.',
+      );
 }
 
 /// Erreur d'API (4xx)
 class ApiFailure extends Failure {
   const ApiFailure([String message = 'Une erreur est survenue'])
-      : super(message: message);
+    : super(message: message);
 }
 
 /// Erreur de parsing JSON
@@ -112,7 +113,7 @@ class ParsingFailure extends Failure {
 /// Erreur inconnue
 class UnknownFailure extends Failure {
   const UnknownFailure([String message = 'Une erreur inconnue est survenue'])
-      : super(message: message);
+    : super(message: message);
 }
 
 /// Exception pour les erreurs réseau
@@ -148,7 +149,7 @@ class ScanCancelledFailure extends Failure {
 
 class CaptureFailure extends Failure {
   const CaptureFailure({String message = 'Capture echouée'})
-      : super(message: message);
+    : super(message: message);
 }
 
 class OcrFailure extends Failure {
@@ -157,10 +158,10 @@ class OcrFailure extends Failure {
 
 class CannotLaunchFailure extends Failure {
   const CannotLaunchFailure({String message = 'Échec du lancement'})
-      : super(message: message);
+    : super(message: message);
 }
 
 class InvalidUriFailure extends Failure {
   const InvalidUriFailure({String message = "Erreur d'URI non valide"})
-      : super(message: message);
+    : super(message: message);
 }

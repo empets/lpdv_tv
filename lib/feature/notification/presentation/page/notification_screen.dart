@@ -13,7 +13,8 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => getIt<NotificationBloc>()..add(const NotificationsLoadRequested()),
+    create: (_) =>
+        getIt<NotificationBloc>()..add(const NotificationsLoadRequested()),
     child: const _NotificationView(),
   );
 }
@@ -154,12 +155,19 @@ class _NotificationList extends StatelessWidget {
                 padding: EdgeInsets.only(top: 100.h),
                 child: Column(
                   children: [
-                    Icon(Icons.notifications_none, size: 52.sp, color: palette.muted),
+                    Icon(
+                      Icons.notifications_none,
+                      size: 52.sp,
+                      color: palette.muted,
+                    ),
                     SizedBox(height: 12.h),
                     Text(
                       'Vous n’avez pas encore de notification.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.roboto(color: palette.muted, fontSize: 15.sp),
+                      style: GoogleFonts.roboto(
+                        color: palette.muted,
+                        fontSize: 15.sp,
+                      ),
                     ),
                   ],
                 ),
@@ -228,7 +236,9 @@ class _NotificationTile extends StatelessWidget {
                 height: 10.w,
                 margin: EdgeInsets.only(top: 5.h, right: 12.w),
                 decoration: BoxDecoration(
-                  color: notification.read ? palette.border : MyColors.primaryOrange,
+                  color: notification.read
+                      ? palette.border
+                      : MyColors.primaryOrange,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -270,9 +280,9 @@ class _NotificationTile extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          DateFormat('dd/MM/yyyy  HH:mm').format(
-                            notification.createdAt.toLocal(),
-                          ),
+                          DateFormat(
+                            'dd/MM/yyyy  HH:mm',
+                          ).format(notification.createdAt.toLocal()),
                           style: GoogleFonts.roboto(
                             color: palette.muted,
                             fontSize: 12.sp,

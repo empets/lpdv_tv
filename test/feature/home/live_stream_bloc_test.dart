@@ -39,9 +39,9 @@ void main() {
     blocTest<LiveStreamBloc, ApiState<List<LiveStream>>>(
       'emits the active live stream when one is live',
       build: () {
-        when(() => usecase.call(any())).thenAnswer(
-          (_) async => Right([_liveStream]),
-        );
+        when(
+          () => usecase.call(any()),
+        ).thenAnswer((_) async => Right([_liveStream]));
         return LiveStreamBloc(getLiveStreamsUsecase: usecase);
       },
       act: (bloc) => bloc.add(const FetchLiveStreamsEvent()),
@@ -54,7 +54,9 @@ void main() {
     blocTest<LiveStreamBloc, ApiState<List<LiveStream>>>(
       'emits an empty list when no stream is live',
       build: () {
-        when(() => usecase.call(any())).thenAnswer((_) async => const Right([]));
+        when(
+          () => usecase.call(any()),
+        ).thenAnswer((_) async => const Right([]));
         return LiveStreamBloc(getLiveStreamsUsecase: usecase);
       },
       act: (bloc) => bloc.add(const FetchLiveStreamsEvent()),
@@ -67,9 +69,9 @@ void main() {
     blocTest<LiveStreamBloc, ApiState<List<LiveStream>>>(
       'emits failed state when the request fails',
       build: () {
-        when(() => usecase.call(any())).thenAnswer(
-          (_) async => const Left(_failure),
-        );
+        when(
+          () => usecase.call(any()),
+        ).thenAnswer((_) async => const Left(_failure));
         return LiveStreamBloc(getLiveStreamsUsecase: usecase);
       },
       act: (bloc) => bloc.add(const FetchLiveStreamsEvent()),

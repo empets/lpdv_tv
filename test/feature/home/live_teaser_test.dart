@@ -33,33 +33,34 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('active teaser shows live label, pulsing red accent and chevron', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_wrap(const LiveTeaser(isLive: true)));
-    // Laisse passer le délai d'entrée de l'animation avant les assertions.
-    await tester.pump(const Duration(milliseconds: 300));
+  testWidgets(
+    'active teaser shows live label, pulsing red accent and chevron',
+    (tester) async {
+      await tester.pumpWidget(_wrap(const LiveTeaser(isLive: true)));
+      // Laisse passer le délai d'entrée de l'animation avant les assertions.
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('EN DIRECT'), findsOneWidget);
-    expect(find.text('Culte du Dimanche Matin'), findsOneWidget);
-    expect(find.text('3 241 spectateurs'), findsOneWidget);
-    expect(find.text('Aucun direct en cours'), findsNothing);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
-    expect(find.byType(Animate), findsWidgets);
+      expect(find.text('EN DIRECT'), findsOneWidget);
+      expect(find.text('Culte du Dimanche Matin'), findsOneWidget);
+      expect(find.text('3 241 spectateurs'), findsOneWidget);
+      expect(find.text('Aucun direct en cours'), findsNothing);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+      expect(find.byType(Animate), findsWidgets);
 
-    final playIcon = tester.widget<Icon>(
-      find.byIcon(Icons.play_arrow_rounded),
-    );
-    expect(playIcon.color, MyColors.primaryWhite);
+      final playIcon = tester.widget<Icon>(
+        find.byIcon(Icons.play_arrow_rounded),
+      );
+      expect(playIcon.color, MyColors.primaryWhite);
 
-    final hasRedCircle = find.byWidgetPredicate(
-      (widget) =>
-          widget is Container &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration! as BoxDecoration).color == MyColors.primaryRed,
-    );
-    expect(hasRedCircle, findsWidgets);
-  });
+      final hasRedCircle = find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration! as BoxDecoration).color == MyColors.primaryRed,
+      );
+      expect(hasRedCircle, findsWidgets);
+    },
+  );
 
   testWidgets(
     'grayed teaser shows muted no-live text, hides live content and is not animated',

@@ -3,12 +3,12 @@
 ## 1. Baseline locale
 
 - [ ] 1.1 Exécuter `flutter pub get`, `flutter analyze` et `flutter test` localement et consigner dans la PR le nombre de violations et de tests en échec avant tout durcissement ; vérification : sorties des trois commandes reportées dans la description de la PR.
-- [ ] 1.2 Exécuter `dart format --output=none --set-exit-if-changed lib test` pour mesurer l’écart de formatage actuel ; vérification : liste des fichiers non formatés obtenue sans modifier le dépôt.
-- [ ] 1.3 Appliquer `dart format lib test` dans un commit dédié si des fichiers non générés sont concernés ; vérification : `dart format --output=none --set-exit-if-changed lib test` ne signale plus aucun fichier non généré.
+- [x] 1.2 Exécuter `dart format --output=none --set-exit-if-changed lib test` pour mesurer l’écart de formatage actuel ; vérification : liste des fichiers non formatés obtenue sans modifier le dépôt.
+- [x] 1.3 Appliquer `dart format lib test` dans un commit dédié si des fichiers non générés sont concernés ; vérification : `dart format --output=none --set-exit-if-changed lib test` ne signale plus aucun fichier non généré.
 
 ## 2. Durcissement des lints
 
-- [ ] 2.1 Mettre à jour `analysis_options.yaml` pour inclure `package:very_good_analysis/analysis_options.yaml` et exclure `lib/gen/**`, `**/*.freezed.dart`, `**/*.g.dart`, `**/*.config.dart` en plus des dossiers de plateforme ; vérification : le fichier est valide et `flutter analyze` s’exécute sans erreur de configuration.
+- [x] 2.1 Mettre à jour `analysis_options.yaml` pour inclure `package:very_good_analysis/analysis_options.yaml` et exclure `lib/gen/**`, `**/*.freezed.dart`, `**/*.g.dart`, `**/*.config.dart` en plus des dossiers de plateforme ; vérification : le fichier est valide et `flutter analyze` s’exécute sans erreur de configuration.
 - [ ] 2.2 Corriger les violations introduites par `very_good_analysis` par lots (ou les consigner si le mode avertissement est encore actif) ; vérification : `flutter analyze --fatal-infos --fatal-warnings` passe avec zéro problème sur les fichiers non générés.
 
 ## 3. Workflow de qualité

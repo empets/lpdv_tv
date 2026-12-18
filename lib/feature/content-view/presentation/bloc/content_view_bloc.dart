@@ -7,10 +7,9 @@ import 'content_view_state.dart';
 
 /// Gère l'enregistrement de la vue d'un contenu via `POST /analytics/view`.
 @injectable
-class ContentViewBloc
-    extends Bloc<ContentViewEvent, ContentViewState> {
+class ContentViewBloc extends Bloc<ContentViewEvent, ContentViewState> {
   ContentViewBloc({required this.recordContentViewUsecase})
-      : super(ContentViewLoading()) {
+    : super(ContentViewLoading()) {
     on<RecordContentViewEvent>(_onRecordView);
   }
 

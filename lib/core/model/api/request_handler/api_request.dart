@@ -140,7 +140,7 @@ ApiResult<T> _handleResponse<T>(
     final body = json.decode(response.body) as Map<String, dynamic>;
 
     throw InternalException(
-      message: body["message"] ?? "Une erreur est survenue",
+      message:  body['message']?.toString() ?? "Une erreur est survenue",
       statusCode: response.statusCode,
     );
   } else if (response.statusCode == 404) {
@@ -157,6 +157,6 @@ ApiResult<T> _handleResponse<T>(
     throw InternalException(message: message);
   } else {
     final body = json.decode(response.body) as Map<String, dynamic>;
-    throw InternalException(message: body['message'] ?? response.body);
+    throw InternalException(message: body['message']?.toString() ?? response.body.toString());
   }
 }

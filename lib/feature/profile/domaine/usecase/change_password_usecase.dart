@@ -7,8 +7,7 @@ import 'package:lpdv_tv/feature/profile/domaine/entities/request/profile_request
 import 'package:lpdv_tv/feature/profile/domaine/repository/profile_repository.dart';
 
 @lazySingleton
-class ChangePasswordUsecase
-    implements UseCase<Unit, ChangePasswordRequest> {
+class ChangePasswordUsecase implements UseCase<Unit, ChangePasswordRequest> {
   ChangePasswordUsecase(this.repository);
 
   final ProfileRepository repository;

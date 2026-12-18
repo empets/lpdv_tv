@@ -11,9 +11,7 @@ class GetCategoriesContentsUsecase implements UseCase<PageContent, void> {
 
   final HomeRepository repository;
   @override
-  Future<Either<Failure, PageContent>> call(
-     params,
-  ) async {
+  Future<Either<Failure, PageContent>> call(params) async {
     return repository.getCategoriesContents();
   }
 }

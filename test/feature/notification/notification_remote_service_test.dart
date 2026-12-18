@@ -37,7 +37,10 @@ void main() {
     final result = await service.getNotifications(page: 2, perPage: 10);
 
     expect(requests.single.method, 'GET');
-    expect(requests.single.url.toString(), '$base/notifications?page=2&perPage=10');
+    expect(
+      requests.single.url.toString(),
+      '$base/notifications?page=2&perPage=10',
+    );
     expect(result, isA<Success>());
     final page = (result as Success).data;
     expect(page.notifications.single.title, 'Nouveau contenu');
@@ -45,23 +48,29 @@ void main() {
     expect(page.page, 2);
   });
 
-  test('POST notification read endpoints return confirmed read state', () async {
-    final requests = <http.Request>[];
-    final client = MockClient((request) async {
-      requests.add(request);
-      return http.Response(jsonEncode({'read': true}), 201);
-    });
-    final service = NotificationRemoteServiceImpl(client);
+  test(
+    'POST notification read endpoints return confirmed read state',
+    () async {
+      final requests = <http.Request>[];
+      final client = MockClient((request) async {
+        requests.add(request);
+        return http.Response(jsonEncode({'read': true}), 201);
+      });
+      final service = NotificationRemoteServiceImpl(client);
 
-    final single = await service.markAsRead('id with space');
-    final all = await service.markAllAsRead();
+      final single = await service.markAsRead('id with space');
+      final all = await service.markAllAsRead();
 
-    expect(requests[0].method, 'POST');
-    expect(requests[0].url.toString(), '$base/notifications/id%20with%20space/read');
-    expect(requests[1].url.toString(), '$base/notifications/read-all');
-    expect(jsonDecode(requests[0].body), isEmpty);
-    expect(jsonDecode(requests[1].body), isEmpty);
-    expect((single as Success).data, isTrue);
-    expect((all as Success).data, isTrue);
-  });
+      expect(requests[0].method, 'POST');
+      expect(
+        requests[0].url.toString(),
+        '$base/notifications/id%20with%20space/read',
+      );
+      expect(requests[1].url.toString(), '$base/notifications/read-all');
+      expect(jsonDecode(requests[0].body), isEmpty);
+      expect(jsonDecode(requests[1].body), isEmpty);
+      expect((single as Success).data, isTrue);
+      expect((all as Success).data, isTrue);
+    },
+  );
 }

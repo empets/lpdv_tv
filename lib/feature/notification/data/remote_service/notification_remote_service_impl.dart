@@ -20,9 +20,8 @@ class NotificationRemoteServiceImpl implements NotificationRemoteService {
     client: httpClient,
     baseUrl: AppConfig.baseUrl,
     endpoint: 'notifications?page=$page&perPage=$perPage',
-    fromJson: (json) => NotificationPageModel.fromJson(
-      json as Map<String, dynamic>,
-    ),
+    fromJson: (json) =>
+        NotificationPageModel.fromJson(json as Map<String, dynamic>),
     isPosRequest: false,
   );
 
@@ -32,9 +31,8 @@ class NotificationRemoteServiceImpl implements NotificationRemoteService {
     baseUrl: AppConfig.baseUrl,
     endpoint: 'notifications/${Uri.encodeComponent(id)}/read',
     body: const <String, dynamic>{},
-    fromJson: (json) => NotificationReadResultModel.fromJson(
-      json as Map<String, dynamic>,
-    ).read,
+    fromJson: (json) =>
+        NotificationReadResultModel.fromJson(json as Map<String, dynamic>).read,
   );
 
   @override
@@ -43,8 +41,7 @@ class NotificationRemoteServiceImpl implements NotificationRemoteService {
     baseUrl: AppConfig.baseUrl,
     endpoint: 'notifications/read-all',
     body: const <String, dynamic>{},
-    fromJson: (json) => NotificationReadResultModel.fromJson(
-      json as Map<String, dynamic>,
-    ).read,
+    fromJson: (json) =>
+        NotificationReadResultModel.fromJson(json as Map<String, dynamic>).read,
   );
 }

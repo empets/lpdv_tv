@@ -14,8 +14,7 @@ class FetchLiveStreamsEvent extends LiveStreamEvent {
 }
 
 @injectable
-class LiveStreamBloc
-    extends Bloc<LiveStreamEvent, ApiState<List<LiveStream>>> {
+class LiveStreamBloc extends Bloc<LiveStreamEvent, ApiState<List<LiveStream>>> {
   LiveStreamBloc({required this.getLiveStreamsUsecase})
     : super(const ApiState.initial()) {
     on<FetchLiveStreamsEvent>(_onLiveStreamsLoaded);

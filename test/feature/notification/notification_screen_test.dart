@@ -73,13 +73,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationScreen), findsOneWidget);
-    expect(find.text('Vous n’avez pas encore de notification.'), findsOneWidget);
+    expect(
+      find.text('Vous n’avez pas encore de notification.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows a loader while notifications are loading', (tester) async {
     const loading = NotificationState(isLoading: true);
     when(() => notificationBloc.state).thenReturn(loading);
-    whenListen(notificationBloc, const Stream<NotificationState>.empty(), initialState: loading);
+    whenListen(
+      notificationBloc,
+      const Stream<NotificationState>.empty(),
+      initialState: loading,
+    );
 
     await tester.pumpWidget(app(const NotificationScreen()));
     await tester.pump();
@@ -90,7 +97,11 @@ void main() {
   testWidgets('shows a retryable error when loading fails', (tester) async {
     const failed = NotificationState(error: 'Erreur réseau');
     when(() => notificationBloc.state).thenReturn(failed);
-    whenListen(notificationBloc, const Stream<NotificationState>.empty(), initialState: failed);
+    whenListen(
+      notificationBloc,
+      const Stream<NotificationState>.empty(),
+      initialState: failed,
+    );
 
     await tester.pumpWidget(app(const NotificationScreen()));
     await tester.pump();
@@ -100,7 +111,9 @@ void main() {
     await tester.tap(find.text('Réessayer'));
     await tester.pump();
 
-    verify(() => notificationBloc.add(const NotificationsLoadRequested())).called(1);
+    verify(
+      () => notificationBloc.add(const NotificationsLoadRequested()),
+    ).called(1);
   });
 
   testWidgets('renders notification content, type, and read state', (
@@ -121,7 +134,11 @@ void main() {
       page: 1,
     );
     when(() => notificationBloc.state).thenReturn(loaded);
-    whenListen(notificationBloc, const Stream<NotificationState>.empty(), initialState: loaded);
+    whenListen(
+      notificationBloc,
+      const Stream<NotificationState>.empty(),
+      initialState: loaded,
+    );
 
     await tester.pumpWidget(app(const NotificationScreen()));
     await tester.pump();
@@ -136,6 +153,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('notification-unread-notice-1')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('notification-unread-notice-1')),
+      findsOneWidget,
+    );
   });
 }

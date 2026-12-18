@@ -47,8 +47,10 @@ void main() {
 
   test('POST /analytics/view maps viewed false', () async {
     final captured = <http.Request>[];
-    final service =
-        serviceWith((_) async => json({'viewed': false}, 201), captured);
+    final service = serviceWith(
+      (_) async => json({'viewed': false}, 201),
+      captured,
+    );
 
     final result = await service.recordView(_contentId, _sessionId);
 

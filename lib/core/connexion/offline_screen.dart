@@ -31,18 +31,18 @@ class OfflineScreen extends StatelessWidget {
                     'Pas de connexion internet',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: palette.text,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      color: palette.text,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 12.h),
                   Text(
                     'Vérifie ta connexion internet et réessaie. '
                     'Cet écran disparaîtra automatiquement dès que tu seras reconnecté.',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: palette.muted,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: palette.muted),
                   ),
                   SizedBox(height: 32.h),
                   CircularProgressIndicator(
@@ -54,9 +54,9 @@ class OfflineScreen extends StatelessWidget {
                   Text(
                     'En attente de la connexion...',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: palette.muted,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: palette.muted),
                   ),
                 ],
               ),
@@ -108,8 +108,8 @@ class OfflineScreenPresenter {
   OfflineScreenPresenter({
     required GlobalKey<NavigatorState> navigatorKey,
     required ConnectivityController controller,
-  })  : _navigatorKey = navigatorKey,
-        _controller = controller {
+  }) : _navigatorKey = navigatorKey,
+       _controller = controller {
     _controller.addListener(_sync);
     WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
   }

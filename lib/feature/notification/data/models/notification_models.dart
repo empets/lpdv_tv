@@ -65,9 +65,8 @@ class NotificationPageModel {
     return NotificationPageModel(
       notifications: items
           .map(
-            (item) => AppNotificationModel.fromJson(
-              item as Map<String, dynamic>,
-            ),
+            (item) =>
+                AppNotificationModel.fromJson(item as Map<String, dynamic>),
           )
           .toList(growable: false),
       total: (meta['total'] as num).toInt(),

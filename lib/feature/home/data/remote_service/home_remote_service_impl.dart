@@ -24,7 +24,7 @@ class HomeRemoteServiceImpl implements HomeRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'contents',
-      fromJson: (items) => PageContentModel.fromJson(items),
+      fromJson: (items) => PageContentModel.fromJson(items as Map<String, dynamic>),
       isPosRequest: false,
     );
   }
@@ -35,7 +35,7 @@ class HomeRemoteServiceImpl implements HomeRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'contents?sort=popular&perPage=3',
-      fromJson: (items) => PageContentModel.fromJson(items),
+      fromJson: (items) => PageContentModel.fromJson(items as Map<String, dynamic>),
       isPosRequest: false,
     );
   }
@@ -46,7 +46,7 @@ class HomeRemoteServiceImpl implements HomeRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'contents/$idOrSlug',
-      fromJson: (items) => ContentModel.fromJson(items),
+      fromJson: (items) => ContentModel.fromJson(items as Map<String, dynamic>),
       isPosRequest: false,
     );
   }

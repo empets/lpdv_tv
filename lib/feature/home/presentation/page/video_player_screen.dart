@@ -323,10 +323,7 @@ class CustomeBackNavigator extends StatelessWidget {
         ),
         child: SvgPicture.asset(
           assets.images.navigator.iconArrowLeft.path,
-          colorFilter: const ColorFilter.mode(
-            Colors.white,
-            BlendMode.srcIn,
-          ),
+          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
         ),
       ),
     );

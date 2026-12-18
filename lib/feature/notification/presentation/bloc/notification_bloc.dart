@@ -185,7 +185,9 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     final targetIndex = state.notifications.indexWhere(
       (notification) => notification.id == event.id,
     );
-    if (targetIndex < 0 || state.notifications[targetIndex].read || state.isUpdating) {
+    if (targetIndex < 0 ||
+        state.notifications[targetIndex].read ||
+        state.isUpdating) {
       return;
     }
     emit(state.copyWith(isUpdating: true, clearActionError: true));
@@ -235,7 +237,8 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       (failure) => emit(
         state.copyWith(
           isUpdating: false,
-          actionError: failure.message ?? 'Impossible de tout marquer comme lu.',
+          actionError:
+              failure.message ?? 'Impossible de tout marquer comme lu.',
         ),
       ),
       (read) {
@@ -243,7 +246,8 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
           emit(
             state.copyWith(
               isUpdating: false,
-              actionError: 'Les notifications n’ont pas pu être marquées comme lues.',
+              actionError:
+                  'Les notifications n’ont pas pu être marquées comme lues.',
             ),
           );
           return;

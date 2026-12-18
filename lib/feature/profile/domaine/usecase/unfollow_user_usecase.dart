@@ -13,8 +13,7 @@ class UnfollowUserParams {
 }
 
 @lazySingleton
-class UnfollowUserUsecase
-    implements UseCase<FollowStatus, UnfollowUserParams> {
+class UnfollowUserUsecase implements UseCase<FollowStatus, UnfollowUserParams> {
   UnfollowUserUsecase(this.repository);
 
   final ProfileRepository repository;

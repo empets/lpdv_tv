@@ -11,17 +11,20 @@ class FakeChecker {
 }
 
 void main() {
-  testWidgets('pushes offline route and keeps underlying route mounted',
-      (tester) async {
+  testWidgets('pushes offline route and keeps underlying route mounted', (
+    tester,
+  ) async {
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(ScreenUtilInit(
-      designSize: const Size(360, 690),
-      minTextAdapt: true,
-      builder: (_, child) => MaterialApp(
-        navigatorKey: navigatorKey,
-        home: const OfflineScreen(),
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(360, 690),
+        minTextAdapt: true,
+        builder: (_, child) => MaterialApp(
+          navigatorKey: navigatorKey,
+          home: const OfflineScreen(),
+        ),
       ),
-    ));
+    );
     await tester.pump();
 
     navigatorKey.currentState!.push(OfflineScreenRoute());
@@ -31,24 +34,27 @@ void main() {
     expect(find.byType(Scaffold), findsAtLeastNWidgets(1));
   });
 
-  testWidgets('offline route is removed via removeRoute',
-      (tester) async {
+  testWidgets('offline route is removed via removeRoute', (tester) async {
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(ScreenUtilInit(
-      designSize: const Size(360, 690),
-      minTextAdapt: true,
-      builder: (_, child) => MaterialApp(
-        navigatorKey: navigatorKey,
-        home: const OfflineScreen(),
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(360, 690),
+        minTextAdapt: true,
+        builder: (_, child) => MaterialApp(
+          navigatorKey: navigatorKey,
+          home: const OfflineScreen(),
+        ),
       ),
-    ));
+    );
     await tester.pump();
 
     navigatorKey.currentState!.push(OfflineScreenRoute());
     await tester.pump();
     expect(find.byType(OfflineScreen), findsOneWidget);
 
-    final offlineRoute = ModalRoute.of(tester.element(find.byType(OfflineScreen)));
+    final offlineRoute = ModalRoute.of(
+      tester.element(find.byType(OfflineScreen)),
+    );
     navigatorKey.currentState!.removeRoute(offlineRoute!);
     await tester.pump();
 

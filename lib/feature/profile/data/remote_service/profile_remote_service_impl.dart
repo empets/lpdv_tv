@@ -24,8 +24,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
   static List<ProfileSummaryModel> _profileSummariesFromJson(dynamic items) {
     return (items as List)
         .map(
-          (item) =>
-              ProfileSummaryModel.fromJson(item as Map<String, dynamic>),
+          (item) => ProfileSummaryModel.fromJson(item as Map<String, dynamic>),
         )
         .toList();
   }
@@ -36,7 +35,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'profile',
-      fromJson: (items) => MyProfileModel.fromJson(items),
+      fromJson: (items) => MyProfileModel.fromJson(items as Map<String, dynamic>),
       isPosRequest: false,
     );
   }
@@ -50,7 +49,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'profile',
       body: request.toJson(),
-      fromJson: (items) => ProfileSummaryModel.fromJson(items),
+      fromJson: (items) => ProfileSummaryModel.fromJson(items as Map<String, dynamic>),
     );
   }
 
@@ -88,7 +87,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'users/${Uri.encodeComponent(usernameOrId)}',
-      fromJson: (items) => PublicProfileModel.fromJson(items),
+      fromJson: (items) => PublicProfileModel.fromJson(items as Map<String, dynamic>),
       isPosRequest: false,
     );
   }
@@ -122,7 +121,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'users/${Uri.encodeComponent(id)}/follow',
       body: const <String, dynamic>{},
-      fromJson: (items) => FollowStatusModel.fromJson(items),
+      fromJson: (items) => FollowStatusModel.fromJson(items as Map<String, dynamic>),
     );
   }
 
@@ -132,7 +131,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'users/${Uri.encodeComponent(id)}/follow',
-      fromJson: (items) => FollowStatusModel.fromJson(items),
+      fromJson: (items) => FollowStatusModel.fromJson(items as Map<String, dynamic>),
     );
   }
 
@@ -144,8 +143,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       endpoint: 'subscriptions',
       fromJson: (items) => (items as List)
           .map(
-            (item) =>
-                SubscriptionModel.fromJson(item as Map<String, dynamic>),
+            (item) => SubscriptionModel.fromJson(item as Map<String, dynamic>),
           )
           .toList(),
       isPosRequest: false,
@@ -161,7 +159,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'subscriptions',
       body: request.toJson(),
-      fromJson: (items) => SubscriptionStatusModel.fromJson(items),
+      fromJson: (items) => SubscriptionStatusModel.fromJson(items as Map<String, dynamic>),
     );
   }
 
@@ -174,7 +172,7 @@ class ProfileRemoteServiceImpl implements ProfileRemoteService {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'subscriptions',
       body: request.toJson(),
-      fromJson: (items) => SubscriptionStatusModel.fromJson(items),
+      fromJson: (items) => SubscriptionStatusModel.fromJson(items as Map<String, dynamic>),
     );
   }
 }

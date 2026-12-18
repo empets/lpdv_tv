@@ -14,6 +14,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:http/http.dart' as _i519;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../../feature/auth/data/remote_service/remote_service_repository.dart'
     as _i455;
@@ -40,6 +41,22 @@ import '../../feature/content-view/domaine/usecase/record_content_view_usecase.d
     as _i885;
 import '../../feature/content-view/presentation/bloc/content_view_bloc.dart'
     as _i23;
+import '../../feature/feature_update/data/local_service/feature_update_seen_storage.dart'
+    as _i790;
+import '../../feature/feature_update/data/remote_service/feature_update_remote_service.dart'
+    as _i927;
+import '../../feature/feature_update/data/remote_service/feature_update_remote_service_impl.dart'
+    as _i1064;
+import '../../feature/feature_update/data/repository/feature_update_repository_impl.dart'
+    as _i544;
+import '../../feature/feature_update/domaine/repository/feature_update_repository.dart'
+    as _i1;
+import '../../feature/feature_update/domaine/usecase/check_feature_update_usecase.dart'
+    as _i617;
+import '../../feature/feature_update/domaine/usecase/mark_feature_update_seen_usecase.dart'
+    as _i222;
+import '../../feature/feature_update/presentation/bloc/feature_update_bloc.dart'
+    as _i1060;
 import '../../feature/home/data/remote_service/home_remote_service.dart'
     as _i362;
 import '../../feature/home/data/remote_service/home_remote_service_impl.dart'
@@ -188,6 +205,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i455.AuthRemoteServiceRepository>(
       () => _i993.RemoteServiceRepositoryImpl(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i790.FeatureUpdateSeenStorage>(
+      () => _i790.FeatureUpdateSeenStorage(
+        preferences: gh<_i460.SharedPreferences>(),
+      ),
+    );
+    gh.lazySingleton<_i927.FeatureUpdateRemoteService>(
+      () => _i1064.FeatureUpdateRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i891.LibraryRepository>(
       () => _i926.LibraryRepositoryImpl(gh<_i136.LibraryRemoteService>()),
     );
@@ -211,6 +236,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1037.NotificationRemoteService>(),
       ),
     );
+    gh.lazySingleton<_i1.FeatureUpdateRepository>(
+      () => _i544.FeatureUpdateRepositoryImpl(
+        gh<_i927.FeatureUpdateRemoteService>(),
+        gh<_i790.FeatureUpdateSeenStorage>(),
+      ),
+    );
     gh.lazySingleton<_i533.HomeRepository>(
       () => _i435.HomeRepositoryImpl(gh<_i362.HomeRemoteService>()),
     );
@@ -232,6 +263,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i745.GetShelfUsecase>(
       () => _i745.GetShelfUsecase(gh<_i891.LibraryRepository>()),
     );
+    gh.lazySingleton<_i617.CheckFeatureUpdateUseCase>(
+      () => _i617.CheckFeatureUpdateUseCase(gh<_i1.FeatureUpdateRepository>()),
+    );
+    gh.lazySingleton<_i222.MarkFeatureUpdateSeenUsecase>(
+      () =>
+          _i222.MarkFeatureUpdateSeenUsecase(gh<_i1.FeatureUpdateRepository>()),
+    );
     gh.lazySingleton<_i797.LiveRepository>(
       () => _i408.LiveRepositoryImpl(gh<_i140.LiveRemoteService>()),
     );
@@ -250,6 +288,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i212.ContentViewRepository>(
       () =>
           _i770.ContentViewRepositoryImpl(gh<_i770.ContentViewRemoteService>()),
+    );
+    gh.factory<_i1060.FeatureUpdateBloc>(
+      () => _i1060.FeatureUpdateBloc(
+        checkFeatureUpdateUseCase: gh<_i617.CheckFeatureUpdateUseCase>(),
+        markFeatureUpdateSeenUsecase: gh<_i222.MarkFeatureUpdateSeenUsecase>(),
+      ),
     );
     gh.factory<_i1041.BookDownloadBloc>(
       () => _i1041.BookDownloadBloc(

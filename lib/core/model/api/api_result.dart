@@ -110,7 +110,8 @@ abstract class ApiResult<T> {
 
         final isSuccessStatus =
             response.statusCode >= 200 && response.statusCode < 300;
-        final hasErrorMarker = responseData.containsKey('codeErreur') ||
+        final hasErrorMarker =
+            responseData.containsKey('codeErreur') ||
             responseData.containsKey('error') ||
             responseData.containsKey('message') ||
             responseData.containsKey(_jsonNodeStatus);

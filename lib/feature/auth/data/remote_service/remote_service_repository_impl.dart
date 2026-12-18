@@ -28,8 +28,7 @@ class RemoteServiceRepositoryImpl implements AuthRemoteServiceRepository {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'auth/register',
       body: params.toJson(),
-
-      fromJson: (items) => AuthRegisterResponsModel.fromJson(items),
+      fromJson: (items) => AuthRegisterResponsModel.fromJson(items as Map<String, dynamic>),
     );
   }
 
@@ -42,7 +41,7 @@ class RemoteServiceRepositoryImpl implements AuthRemoteServiceRepository {
       baseUrl: AppConfig.baseUrl,
       endpoint: 'auth/login',
       body: params.toJson(),
-      fromJson: (items) => AuthLoginResponsModel.fromJson(items),
+      fromJson: (items) => AuthLoginResponsModel.fromJson(items as Map<String, dynamic>),
     );
   }
 

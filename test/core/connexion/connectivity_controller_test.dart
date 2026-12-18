@@ -4,8 +4,11 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lpdv_tv/core/connexion/connectivity_controller.dart';
 
-Future<void> _settle(WidgetTester tester, ConnectivityController controller,
-    [Duration max = const Duration(seconds: 6)]) async {
+Future<void> _settle(
+  WidgetTester tester,
+  ConnectivityController controller, [
+  Duration max = const Duration(seconds: 6),
+]) async {
   final stopwatch = Stopwatch()..start();
   while (controller.status == ConnectivityStatus.checking &&
       stopwatch.elapsed < max) {
@@ -74,8 +77,9 @@ void main() {
     expect(calls, greaterThanOrEqualTo(3));
   });
 
-  testWidgets('network change shows offline and restore hides it',
-      (tester) async {
+  testWidgets('network change shows offline and restore hides it', (
+    tester,
+  ) async {
     var online = true;
     final events = StreamController<List<ConnectivityResult>>();
     final controller = ConnectivityController(
@@ -100,8 +104,9 @@ void main() {
     expect(controller.status, ConnectivityStatus.online);
   });
 
-  testWidgets('periodic check restores online without network event',
-      (tester) async {
+  testWidgets('periodic check restores online without network event', (
+    tester,
+  ) async {
     var online = false;
     final events = StreamController<List<ConnectivityResult>>();
     final controller = ConnectivityController(
@@ -183,8 +188,9 @@ void main() {
     expect(controller.status, ConnectivityStatus.online);
   });
 
-  testWidgets('dispose stops timer, stream, lifecycle and in-flight results',
-      (tester) async {
+  testWidgets('dispose stops timer, stream, lifecycle and in-flight results', (
+    tester,
+  ) async {
     var calls = 0;
     final pending = Completer<bool>();
     final events = StreamController<List<ConnectivityResult>>();

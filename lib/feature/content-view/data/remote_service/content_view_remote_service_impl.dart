@@ -24,11 +24,9 @@ class ContentViewRemoteServiceImpl implements ContentViewRemoteService {
       client: httpClient,
       baseUrl: AppConfig.baseUrl,
       endpoint: 'analytics/view',
-      body: {
-        'contentId': contentId,
-        'sessionId': sessionId,
-      },
-      fromJson: (data) => data is bool ? data : (data['viewed'] as bool? ?? false),
+      body: {'contentId': contentId, 'sessionId': sessionId},
+      fromJson: (data) =>
+          data is bool ? data : (data['viewed'] as bool? ?? false),
     );
   }
 }

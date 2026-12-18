@@ -17,7 +17,8 @@ class NotificationRepositoryImpl implements NotificationRepository {
     required int page,
     required int perPage,
   }) => handlerRequestMapToDomain(
-    request: () => _remoteService.getNotifications(page: page, perPage: perPage),
+    request: () =>
+        _remoteService.getNotifications(page: page, perPage: perPage),
     mapping: (model) => model.toDomain(),
   );
 

@@ -111,15 +111,15 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                                 borderRadius: BorderRadius.circular(10.r),
                               ),
                               child: (item['icon'] as String).endsWith('.svg')
-                                  ? SvgPicture.asset(item['icon'])
-                                  : Image.asset(item['icon']),
+                                  ? SvgPicture.asset(item['icon'] as String)
+                                  : Image.asset(item['icon'] as String),
                             ),
                             SizedBox(width: 15.w),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  item['title'],
+                                  item['title'] as String,
                                   style: GoogleFonts.roboto(
                                     color: palette.text,
                                     fontSize: 15.sp,
@@ -127,7 +127,7 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
                                   ),
                                 ),
                                 Text(
-                                  item['subTitle'],
+                                  item['subTitle'] as String,
                                   style: GoogleFonts.roboto(
                                     color: palette.muted,
                                     fontSize: 12.sp,

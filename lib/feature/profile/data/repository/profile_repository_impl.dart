@@ -34,19 +34,17 @@ class ProfileRepositoryImpl implements ProfileRepository {
   );
 
   @override
-  Future<Either<Failure, Unit>> changePassword(
-    ChangePasswordRequest request,
-  ) => handlerRequestMapToDomain(
-    request: () => _remoteService.changePassword(request),
-    mapping: (_) => unit,
-  );
+  Future<Either<Failure, Unit>> changePassword(ChangePasswordRequest request) =>
+      handlerRequestMapToDomain(
+        request: () => _remoteService.changePassword(request),
+        mapping: (_) => unit,
+      );
 
   @override
   Future<Either<Failure, List<ProfileSummary>>> searchMembers(String query) =>
       handlerRequestMapToDomain(
         request: () => _remoteService.searchMembers(query),
-        mapping: (models) =>
-            models.map(ProfileSummaryModel.toDomain).toList(),
+        mapping: (models) => models.map(ProfileSummaryModel.toDomain).toList(),
       );
 
   @override
@@ -61,16 +59,14 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<Failure, List<ProfileSummary>>> getFollowers(String id) =>
       handlerRequestMapToDomain(
         request: () => _remoteService.getFollowers(id),
-        mapping: (models) =>
-            models.map(ProfileSummaryModel.toDomain).toList(),
+        mapping: (models) => models.map(ProfileSummaryModel.toDomain).toList(),
       );
 
   @override
   Future<Either<Failure, List<ProfileSummary>>> getFollowing(String id) =>
       handlerRequestMapToDomain(
         request: () => _remoteService.getFollowing(id),
-        mapping: (models) =>
-            models.map(ProfileSummaryModel.toDomain).toList(),
+        mapping: (models) => models.map(ProfileSummaryModel.toDomain).toList(),
       );
 
   @override
@@ -91,8 +87,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<Either<Failure, List<Subscription>>> getSubscriptions() =>
       handlerRequestMapToDomain(
         request: () => _remoteService.getSubscriptions(),
-        mapping: (models) =>
-            models.map(SubscriptionModel.toDomain).toList(),
+        mapping: (models) => models.map(SubscriptionModel.toDomain).toList(),
       );
 
   @override

@@ -12,7 +12,8 @@ typedef ReachabilityChecker = Future<bool> Function();
 ///
 /// Vérifie l'accès internet réel au démarrage, à chaque changement de réseau,
 /// périodiquement hors ligne et au retour au premier plan.
-class ConnectivityController extends ChangeNotifier with WidgetsBindingObserver {
+class ConnectivityController extends ChangeNotifier
+    with WidgetsBindingObserver {
   ConnectivityController({
     ReachabilityChecker? reachabilityChecker,
     Stream<List<ConnectivityResult>>? connectivityChanges,
@@ -21,8 +22,8 @@ class ConnectivityController extends ChangeNotifier with WidgetsBindingObserver 
     WidgetsBinding.instance.addObserver(this);
     _subscription =
         (connectivityChanges ?? Connectivity().onConnectivityChanged).listen(
-      (_) => checkConnectivity(),
-    );
+          (_) => checkConnectivity(),
+        );
     checkConnectivity();
   }
 
@@ -76,8 +77,9 @@ class ConnectivityController extends ChangeNotifier with WidgetsBindingObserver 
   }
 
   void _applyStatus(bool hasInternet) {
-    final next =
-        hasInternet ? ConnectivityStatus.online : ConnectivityStatus.offline;
+    final next = hasInternet
+        ? ConnectivityStatus.online
+        : ConnectivityStatus.offline;
     if (next == _status) {
       if (next == ConnectivityStatus.offline) _startRetryTimer();
       return;

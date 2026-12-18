@@ -75,8 +75,11 @@ class _ContentViewScreenState extends State<ContentViewScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.check_circle,
-                        color: MyColors.primaryOrange, size: 48.r),
+                    Icon(
+                      Icons.check_circle,
+                      color: MyColors.primaryOrange,
+                      size: 48.r,
+                    ),
                     SizedBox(height: 12.h),
                     Text(
                       'Vue enregistrée',

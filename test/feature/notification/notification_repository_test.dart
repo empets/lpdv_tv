@@ -16,7 +16,10 @@ void main() {
     ).getNotifications(page: 1, perPage: 20);
 
     expect(result.isRight(), isTrue);
-    expect(result.getOrElse(() => throw StateError('Expected success')).unread, 1);
+    expect(
+      result.getOrElse(() => throw StateError('Expected success')).unread,
+      1,
+    );
     expect(failedResult.isLeft(), isTrue);
   });
 }

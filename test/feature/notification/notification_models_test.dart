@@ -23,7 +23,10 @@ void main() {
   test('parses optional notification data and pagination metadata', () {
     final page = NotificationPageModel.fromJson({
       'data': [
-        {...notificationJson, 'data': {'contentId': 'content-1'}},
+        {
+          ...notificationJson,
+          'data': {'contentId': 'content-1'},
+        },
       ],
       'meta': {'total': 4, 'unread': 2, 'page': 1, 'perPage': 20},
     });

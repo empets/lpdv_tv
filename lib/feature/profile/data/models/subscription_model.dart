@@ -17,10 +17,7 @@ abstract class SubscriptionModel with _$SubscriptionModel {
       _$SubscriptionModelFromJson(json);
 
   static Subscription toDomain(SubscriptionModel model) {
-    return Subscription(
-      targetType: model.targetType,
-      targetId: model.targetId,
-    );
+    return Subscription(targetType: model.targetType, targetId: model.targetId);
   }
 }
 

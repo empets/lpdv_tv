@@ -6,11 +6,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/connexion/connectivity_controller.dart';
 import 'package:lpdv_tv/core/connexion/offline_screen.dart';
+import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/session/session_controller.dart';
 import 'package:lpdv_tv/core/session/session_loading_screen.dart';
 import 'package:lpdv_tv/core/session/session_scope.dart';
 import 'package:lpdv_tv/core/session/session_switcher.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/login_screen.dart';
+import 'package:lpdv_tv/feature/feature_update/domaine/usecase/check_feature_update_usecase.dart';
+import 'package:lpdv_tv/feature/feature_update/domaine/usecase/mark_feature_update_seen_usecase.dart';
+import 'package:lpdv_tv/feature/feature_update/presentation/bloc/feature_update_bloc.dart';
+import 'package:lpdv_tv/feature/feature_update/presentation/bloc/feature_update_event.dart';
+import 'package:lpdv_tv/feature/feature_update/presentation/page/feature_update_gate.dart';
 import 'package:lpdv_tv/screen_overview.dart';
 
 class MyApp extends StatefulWidget {
@@ -25,6 +31,7 @@ class _MyAppState extends State<MyApp> {
   late final ConnectivityController _connectivityController;
   late final OfflineScreenPresenter _offlineScreenPresenter;
   late final SessionController _sessionController;
+  late final FeatureUpdateBloc _featureUpdateBloc;
 
   @override
   void initState() {
@@ -36,6 +43,13 @@ class _MyAppState extends State<MyApp> {
     );
     _sessionController = SessionController();
     unawaited(_sessionController.initialize());
+    _featureUpdateBloc = FeatureUpdateBloc(
+      checkFeatureUpdateUseCase: getIt<CheckFeatureUpdateUseCase>(),
+      markFeatureUpdateSeenUsecase: getIt<MarkFeatureUpdateSeenUsecase>(),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _featureUpdateBloc.add(const FeatureUpdateCheckRequested());
+    });
   }
 
   @override
@@ -43,6 +57,7 @@ class _MyAppState extends State<MyApp> {
     _offlineScreenPresenter.dispose();
     _connectivityController.dispose();
     _sessionController.dispose();
+    _featureUpdateBloc.close();
     super.dispose();
   }
 
@@ -78,7 +93,11 @@ class _MyAppState extends State<MyApp> {
               ),
             ),
             themeMode: ThemeMode.system,
-            home: child!,
+            home: FeatureUpdateGate(
+              bloc: _featureUpdateBloc,
+              navigatorKey: _navigatorKey,
+              child: child!,
+            ),
           ),
         );
       },
