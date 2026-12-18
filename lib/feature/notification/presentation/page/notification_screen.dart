@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/notification/domaine/entities/app_notification.dart';
 import 'package:lpdv_tv/feature/notification/presentation/bloc/notification_bloc.dart';
 
@@ -41,10 +42,7 @@ class _NotificationView extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: palette.canvas,
           elevation: 0,
-          leading: IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back, color: palette.text),
-          ),
+          leading: AppBackNavigator(),
           title: Text(
             'Notifications',
             style: GoogleFonts.roboto(
@@ -112,18 +110,18 @@ class _NotificationList extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    state.unread == 0
-                        ? 'Aucune notification non lue'
-                        : '${state.unread} non lue${state.unread > 1 ? 's' : ''}',
-                    style: GoogleFonts.roboto(
-                      color: palette.muted,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                // Expanded(
+                //   child: Text(
+                //     state.unread == 0
+                //         ? 'Aucune notification non lue'
+                //         : '${state.unread} non lue${state.unread > 1 ? 's' : ''}',
+                //     style: GoogleFonts.roboto(
+                //       color: palette.muted,
+                //       fontSize: 14.sp,
+                //       fontWeight: FontWeight.w600,
+                //     ),
+                //   ),
+                // ),
                 if (state.unread > 0)
                   TextButton(
                     onPressed: state.isUpdating

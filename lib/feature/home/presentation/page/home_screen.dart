@@ -573,7 +573,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // );
         }
         return _Section(
-          title: 'Nos Émissions',
+          title: 'Nos Livres',
           child: BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
             builder: (context, state) {
               return ListView.builder(
