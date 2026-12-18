@@ -108,6 +108,22 @@ import '../../feature/live/domaine/usecase/set_live_reminder_usecase.dart'
 import '../../feature/live/presentation/bloc/live_chat_bloc.dart' as _i814;
 import '../../feature/live/presentation/bloc/live_reminders_bloc.dart' as _i594;
 import '../../feature/live/presentation/bloc/live_streams_bloc.dart' as _i483;
+import '../../feature/notification/data/remote_service/notification_remote_service.dart'
+    as _i1037;
+import '../../feature/notification/data/remote_service/notification_remote_service_impl.dart'
+    as _i430;
+import '../../feature/notification/data/repository/notification_repository_impl.dart'
+    as _i253;
+import '../../feature/notification/domaine/repository/notification_repository.dart'
+    as _i975;
+import '../../feature/notification/domaine/usecase/get_notifications_usecase.dart'
+    as _i78;
+import '../../feature/notification/domaine/usecase/mark_all_notifications_read_usecase.dart'
+    as _i655;
+import '../../feature/notification/domaine/usecase/mark_notification_read_usecase.dart'
+    as _i966;
+import '../../feature/notification/presentation/bloc/notification_bloc.dart'
+    as _i179;
 import '../../feature/profile/data/remote_service/profile_remote_service.dart'
     as _i1002;
 import '../../feature/profile/data/remote_service/profile_remote_service_impl.dart'
@@ -163,6 +179,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i136.LibraryRemoteService>(
       () => _i181.LibraryRemoteServiceImpl(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i1037.NotificationRemoteService>(
+      () => _i430.NotificationRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i681.AuthInterceptor>(
       () => _i681.AuthInterceptor(storage: gh<_i32.AuthTokenStorage>()),
     );
@@ -185,6 +204,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i648.AuthRepositoryImpl(
         gh<_i455.AuthRemoteServiceRepository>(),
         gh<_i32.AuthTokenStorage>(),
+      ),
+    );
+    gh.lazySingleton<_i975.NotificationRepository>(
+      () => _i253.NotificationRepositoryImpl(
+        gh<_i1037.NotificationRemoteService>(),
       ),
     );
     gh.lazySingleton<_i533.HomeRepository>(
@@ -210,6 +234,18 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i797.LiveRepository>(
       () => _i408.LiveRepositoryImpl(gh<_i140.LiveRemoteService>()),
+    );
+    gh.lazySingleton<_i78.GetNotificationsUsecase>(
+      () => _i78.GetNotificationsUsecase(gh<_i975.NotificationRepository>()),
+    );
+    gh.lazySingleton<_i655.MarkAllNotificationsReadUsecase>(
+      () => _i655.MarkAllNotificationsReadUsecase(
+        gh<_i975.NotificationRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i966.MarkNotificationReadUsecase>(
+      () =>
+          _i966.MarkNotificationReadUsecase(gh<_i975.NotificationRepository>()),
     );
     gh.lazySingleton<_i212.ContentViewRepository>(
       () =>
@@ -353,6 +389,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i76.GetCategoriContentByIdOrSlugBloc(
         getCategoriesContentsByIdSlugUsecase:
             gh<_i130.GetCategoriesContentsByIdSlugUsecase>(),
+      ),
+    );
+    gh.factory<_i179.NotificationBloc>(
+      () => _i179.NotificationBloc(
+        getNotifications: gh<_i78.GetNotificationsUsecase>(),
+        markNotificationRead: gh<_i966.MarkNotificationReadUsecase>(),
+        markAllNotificationsRead: gh<_i655.MarkAllNotificationsReadUsecase>(),
       ),
     );
     gh.lazySingleton<_i885.RecordContentViewUsecase>(

@@ -12,6 +12,7 @@ import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/session/session_scope.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/logout_bloc.dart';
+import 'package:lpdv_tv/feature/notification/presentation/page/notification_screen.dart';
 import 'package:lpdv_tv/feature/profile/presentation/bloc/profile_settings_bloc.dart';
 import 'package:lpdv_tv/feature/profile/presentation/page/change_password_screen.dart';
 import 'package:lpdv_tv/feature/profile/presentation/page/edit_profile_screen.dart';
@@ -185,13 +186,11 @@ class _ParametresView extends StatelessWidget {
                         _SettingsTile(
                           icon: assets.images.navigator.iconNotification01.path,
                           title: 'Notifications',
-                          onTap: () {
-                            AppAlert.showInfo(
-                              context,
-                              'Cette fonctionnalité sera bientôt disponible.',
-                              showOnTop: true,
-                            );
-                          },
+                          onTap: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const NotificationScreen(),
+                            ),
+                          ),
                         ),
                       ],
                     ),
