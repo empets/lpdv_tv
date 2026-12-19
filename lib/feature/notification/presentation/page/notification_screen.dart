@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/notification/domaine/entities/app_notification.dart';
 import 'package:lpdv_tv/feature/notification/presentation/bloc/notification_bloc.dart';
 
@@ -13,8 +14,7 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        getIt<NotificationBloc>()..add(const NotificationsLoadRequested()),
+    create: (_) => getIt<NotificationBloc>()..add(const NotificationsLoadRequested()),
     child: const _NotificationView(),
   );
 }
@@ -42,10 +42,7 @@ class _NotificationView extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: palette.canvas,
           elevation: 0,
-          leading: IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back, color: palette.text),
-          ),
+          leading: AppBackNavigator(),
           title: Text(
             'Notifications',
             style: GoogleFonts.roboto(
@@ -91,6 +88,7 @@ class _NotificationList extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
     final bloc = context.read<NotificationBloc>();
+    
     return RefreshIndicator(
       color: MyColors.primaryOrange,
       onRefresh: () async {
@@ -113,18 +111,18 @@ class _NotificationList extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    state.unread == 0
-                        ? 'Aucune notification non lue'
-                        : '${state.unread} non lue${state.unread > 1 ? 's' : ''}',
-                    style: GoogleFonts.roboto(
-                      color: palette.muted,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                // Expanded(
+                //   child: Text(
+                //     state.unread == 0
+                //         ? 'Aucune notification non lue'
+                //         : '${state.unread} non lue${state.unread > 1 ? 's' : ''}',
+                //     style: GoogleFonts.roboto(
+                //       color: palette.muted,
+                //       fontSize: 14.sp,
+                //       fontWeight: FontWeight.w600,
+                //     ),
+                //   ),
+                // ),
                 if (state.unread > 0)
                   TextButton(
                     onPressed: state.isUpdating
@@ -155,19 +153,12 @@ class _NotificationList extends StatelessWidget {
                 padding: EdgeInsets.only(top: 100.h),
                 child: Column(
                   children: [
-                    Icon(
-                      Icons.notifications_none,
-                      size: 52.sp,
-                      color: palette.muted,
-                    ),
+                    Icon(Icons.notifications_none, size: 52.sp, color: palette.muted),
                     SizedBox(height: 12.h),
                     Text(
                       'Vous n’avez pas encore de notification.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.roboto(
-                        color: palette.muted,
-                        fontSize: 15.sp,
-                      ),
+                      style: GoogleFonts.roboto(color: palette.muted, fontSize: 15.sp),
                     ),
                   ],
                 ),
@@ -236,9 +227,7 @@ class _NotificationTile extends StatelessWidget {
                 height: 10.w,
                 margin: EdgeInsets.only(top: 5.h, right: 12.w),
                 decoration: BoxDecoration(
-                  color: notification.read
-                      ? palette.border
-                      : MyColors.primaryOrange,
+                  color: notification.read ? palette.border : MyColors.primaryOrange,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -280,9 +269,9 @@ class _NotificationTile extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          DateFormat(
-                            'dd/MM/yyyy  HH:mm',
-                          ).format(notification.createdAt.toLocal()),
+                          DateFormat('dd/MM/yyyy  HH:mm').format(
+                            notification.createdAt.toLocal(),
+                          ),
                           style: GoogleFonts.roboto(
                             color: palette.muted,
                             fontSize: 12.sp,

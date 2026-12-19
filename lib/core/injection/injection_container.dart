@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lpdv_tv/core/interceptor/auth_interceptor.dart';
 
 import 'injection_container.config.dart';
@@ -21,6 +22,11 @@ abstract class InjectableModule {
   /// Stockage sécurisé (Keychain / Keystore).
   @lazySingleton
   FlutterSecureStorage get prefs => const FlutterSecureStorage();
+
+  /// Stockage local simple (annonces déjà vues).
+  @preResolve
+  Future<SharedPreferences> get sharedPreferences =>
+      SharedPreferences.getInstance();
 }
 
 /// Point d'entrée : le fichier `injection_container.config.dart` est généré

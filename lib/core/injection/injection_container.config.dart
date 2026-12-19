@@ -16,6 +16,23 @@ import 'package:http/http.dart' as _i519;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
+import '../../feature/app_version/data/app_version_info.dart' as _i695;
+import '../../feature/app_version/data/remote_service/app_version_node_reader.dart'
+    as _i287;
+import '../../feature/app_version/data/remote_service/app_version_remote_service.dart'
+    as _i466;
+import '../../feature/app_version/data/remote_service/app_version_remote_service_impl.dart'
+    as _i644;
+import '../../feature/app_version/data/repository/app_version_repository_impl.dart'
+    as _i555;
+import '../../feature/app_version/domaine/repository/app_version_repository.dart'
+    as _i999;
+import '../../feature/app_version/domaine/usecase/check_app_version_usecase.dart'
+    as _i500;
+import '../../feature/app_version/domaine/usecase/open_store_usecase.dart'
+    as _i811;
+import '../../feature/app_version/presentation/bloc/app_version_bloc.dart'
+    as _i617;
 import '../../feature/auth/data/remote_service/remote_service_repository.dart'
     as _i455;
 import '../../feature/auth/data/remote_service/remote_service_repository_impl.dart'
@@ -179,16 +196,30 @@ import 'injection_container.dart' as _i809;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
-  _i174.GetIt init({
+  Future<_i174.GetIt> init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
-  }) {
+  }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final injectableModule = _$InjectableModule();
+    await gh.factoryAsync<_i460.SharedPreferences>(
+      () => injectableModule.sharedPreferences,
+      preResolve: true,
+    );
     gh.lazySingleton<_i519.Client>(() => injectableModule.httpClient);
     gh.lazySingleton<_i558.FlutterSecureStorage>(() => injectableModule.prefs);
+    gh.lazySingleton<_i695.PackageInfoClient>(
+      () => const _i695.PackageInfoClient(),
+    );
+    gh.lazySingleton<_i287.AppVersionNodeReader>(
+      () => _i287.AppVersionNodeReader(),
+    );
+    gh.lazySingleton<_i811.StoreLauncher>(() => const _i811.StoreLauncher());
     gh.lazySingleton<_i1002.ProfileRemoteService>(
       () => _i496.ProfileRemoteServiceImpl(gh<_i519.Client>()),
+    );
+    gh.lazySingleton<_i811.OpenStoreUsecase>(
+      () => _i811.OpenStoreUsecase(gh<_i811.StoreLauncher>()),
     );
     gh.lazySingleton<_i362.HomeRemoteService>(
       () => _i767.HomeRemoteServiceImpl(gh<_i519.Client>()),
@@ -242,11 +273,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i790.FeatureUpdateSeenStorage>(),
       ),
     );
+    gh.lazySingleton<_i466.AppVersionRemoteService>(
+      () => _i644.AppVersionRemoteServiceImpl(gh<_i287.AppVersionNodeReader>()),
+    );
     gh.lazySingleton<_i533.HomeRepository>(
       () => _i435.HomeRepositoryImpl(gh<_i362.HomeRemoteService>()),
     );
     gh.lazySingleton<_i423.ProfileRepository>(
       () => _i681.ProfileRepositoryImpl(gh<_i1002.ProfileRemoteService>()),
+    );
+    gh.lazySingleton<_i695.AppVersionInfo>(
+      () => _i695.AppVersionInfo(client: gh<_i695.PackageInfoClient>()),
     );
     gh.lazySingleton<_i165.GetAuthorsUsecase>(
       () => _i165.GetAuthorsUsecase(gh<_i891.LibraryRepository>()),
@@ -269,6 +306,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i222.MarkFeatureUpdateSeenUsecase>(
       () =>
           _i222.MarkFeatureUpdateSeenUsecase(gh<_i1.FeatureUpdateRepository>()),
+    );
+    gh.lazySingleton<_i999.AppVersionRepository>(
+      () => _i555.AppVersionRepositoryImpl(gh<_i466.AppVersionRemoteService>()),
     );
     gh.lazySingleton<_i797.LiveRepository>(
       () => _i408.LiveRepositoryImpl(gh<_i140.LiveRemoteService>()),
@@ -423,6 +463,12 @@ extension GetItInjectableX on _i174.GetIt {
         setLiveReminderUsecase: gh<_i762.SetLiveReminderUsecase>(),
       ),
     );
+    gh.lazySingleton<_i500.CheckAppVersionUseCase>(
+      () => _i500.CheckAppVersionUseCase(
+        gh<_i999.AppVersionRepository>(),
+        gh<_i695.AppVersionInfo>(),
+      ),
+    );
     gh.factory<_i814.LiveChatBloc>(
       () => _i814.LiveChatBloc(
         getLiveChatMessagesUsecase: gh<_i1055.GetLiveChatMessagesUsecase>(),
@@ -464,6 +510,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i116.UpcomingEventBloc>(
       () => _i116.UpcomingEventBloc(
         getUpcomingEventsUsecase: gh<_i100.GetUpcomingEventsUsecase>(),
+      ),
+    );
+    gh.factory<_i617.AppVersionBloc>(
+      () => _i617.AppVersionBloc(
+        checkAppVersionUseCase: gh<_i500.CheckAppVersionUseCase>(),
+        openStoreUsecase: gh<_i811.OpenStoreUsecase>(),
       ),
     );
     gh.factory<_i23.ContentViewBloc>(

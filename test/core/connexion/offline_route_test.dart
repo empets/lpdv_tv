@@ -42,7 +42,7 @@ void main() {
         minTextAdapt: true,
         builder: (_, child) => MaterialApp(
           navigatorKey: navigatorKey,
-          home: const OfflineScreen(),
+          home: const Scaffold(body: Text('contenu')),
         ),
       ),
     );

@@ -34,13 +34,15 @@ void main() {
     isRequired: true,
   );
 
-  setUp(() {
+  /// À créer dans le corps du test : hors de la zone fake-async, le bloc ne
+  /// traiterait jamais ses événements.
+  FeatureUpdateBloc createBloc() {
     repository = _MockFeatureUpdateRepository();
-    bloc = FeatureUpdateBloc(
+    return FeatureUpdateBloc(
       checkFeatureUpdateUseCase: CheckFeatureUpdateUseCase(repository),
       markFeatureUpdateSeenUsecase: MarkFeatureUpdateSeenUsecase(repository),
     );
-  });
+  }
 
   tearDown(() => bloc.close());
 
@@ -66,6 +68,7 @@ void main() {
   testWidgets('nothing is displayed when there is no announcement', (
     tester,
   ) async {
+    bloc = createBloc();
     when(
       () => repository.checkFeatureUpdate(),
     ).thenAnswer((_) async => Right(null));
@@ -80,6 +83,7 @@ void main() {
   testWidgets('an optional announcement shows a dismissable dialog once', (
     tester,
   ) async {
+    bloc = createBloc();
     when(
       () => repository.checkFeatureUpdate(),
     ).thenAnswer((_) async => Right(optionalUpdate));
@@ -105,6 +109,7 @@ void main() {
   testWidgets('closing the optional dialog outside marks it as seen', (
     tester,
   ) async {
+    bloc = createBloc();
     when(
       () => repository.checkFeatureUpdate(),
     ).thenAnswer((_) async => Right(optionalUpdate));
@@ -126,6 +131,7 @@ void main() {
   testWidgets('a required announcement blocks the app until the action', (
     tester,
   ) async {
+    bloc = createBloc();
     when(
       () => repository.checkFeatureUpdate(),
     ).thenAnswer((_) async => Right(requiredUpdate));
@@ -153,6 +159,7 @@ void main() {
   });
 
   testWidgets('an API error does not block the app', (tester) async {
+    bloc = createBloc();
     when(() => repository.checkFeatureUpdate()).thenAnswer(
       (_) async => Left(NetworkFailure(message: 'Pas de connexion internet.')),
     );
