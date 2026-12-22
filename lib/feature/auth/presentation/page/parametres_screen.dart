@@ -129,63 +129,51 @@ class _ParametresView extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              // Barre supérieure : titre "Profil" + menu
+              // En-tête de la page
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
-                child: Row(
+                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 6.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Profil',
+                      'Mon compte',
                       style: GoogleFonts.roboto(
                         color: palette.text,
                         fontSize: 24.sp,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const Spacer(),
-                    // Container(
-                    //   width: 44.w,
-                    //   height: 44.w,
-                    //   decoration: BoxDecoration(
-                    //     color: palette.surface,
-                    //     shape: BoxShape.circle,
-                    //     border: Border.all(color: palette.border),
-                    //   ),
-                    //   child: Material(
-                    //     color: Colors.transparent,
-                    //     shape: const CircleBorder(),
-                    //     clipBehavior: Clip.antiAlias,
-                    //     child: InkWell(
-                    //       onTap: () {},
-                    //       child: Icon(
-                    //         Icons.more_horiz,
-                    //         color: palette.text,
-                    //         size: 24.sp,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
+                    SizedBox(height: 3.h),
+                    Text(
+                      'Gérez votre profil et vos préférences',
+                      style: GoogleFonts.roboto(
+                        color: palette.muted,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              SizedBox(height: 16.h),
 
               // Carte d'entête : avatar, nom, email, bouton modifier
               _ProfileHeader(onEdit: () => _openEditProfile(context)),
 
-              SizedBox(height: 20.h),
+              SizedBox(height: 14.h),
 
               // Liste des options
               Expanded(
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
                   children: [
-                    _SettingsGroup(
+                    _SettingsSection(
+                      title: 'Préférences',
                       children: [
                         _SettingsTile(
                           icon: assets.images.navigator.iconNotification01.path,
                           title: 'Notifications',
+                          subtitle: 'Alertes et nouveautés',
                           onTap: () => Navigator.of(context).push<void>(
                             MaterialPageRoute<void>(
                               builder: (_) => const NotificationScreen(),
@@ -194,11 +182,13 @@ class _ParametresView extends StatelessWidget {
                         ),
                       ],
                     ),
-                    _SettingsGroup(
+                    _SettingsSection(
+                      title: 'Sécurité & support',
                       children: [
                         _SettingsTile(
                           icon: assets.images.navigator.iconAccessUnlock02.path,
                           title: 'Changer le mot de passe',
+                          subtitle: 'Sécurité du compte',
                           onTap: () async {
                             final changed = await Navigator.of(context)
                                 .push<bool>(
@@ -219,6 +209,7 @@ class _ParametresView extends StatelessWidget {
                         _SettingsTile(
                           icon: assets.images.navigator.iconContactSupport.path,
                           title: 'Nous contacter',
+                          subtitle: '+225 07 09 18 46 09',
                           onTap: () async =>
                               await FlutterPhoneDirectCaller.callNumber(
                                 '+2250709184609',
@@ -228,17 +219,24 @@ class _ParametresView extends StatelessWidget {
                           icon:
                               assets.images.navigator.iconsInternetSearch.path,
                           title: 'Site web',
+                          subtitle: 'www.laparoledevie.tv',
                           onTap: () => _openWebsite(context),
                         ),
                       ],
                     ),
-                    _SettingsGroup(
+                    _SettingsSection(
+                      title: 'Session',
                       children: [
                         _SettingsTile(
                           icon: assets.images.navigator.iconLogout04.path,
                           title: 'Se déconnecter',
+                          subtitle: 'Fermer votre session',
                           iconColor: Colors.red,
                           titleColor: Colors.red,
+                          chevronColor: Colors.red,
+                          tileBackgroundColor: Colors.red.withValues(
+                            alpha: 0.06,
+                          ),
                           onTap: () => _logout(context),
                         ),
                       ],
@@ -351,22 +349,40 @@ class _ProfileHeader extends StatelessWidget {
         final avatarUrl = profile?.avatarUrl?.trim();
         final name = profile?.name ?? (state.isLoading ? 'Chargement…' : '');
         final email = profile?.email ?? '';
+        final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
+        final initial = profile != null && name.trim().isNotEmpty
+            ? name.trim()[0].toUpperCase()
+            : 'LP';
         return Container(
           margin: EdgeInsets.symmetric(horizontal: 16.w),
-          padding: EdgeInsets.all(18.w),
+          padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
             color: palette.surface,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(24.r),
             border: Border.all(color: palette.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12.r),
-                child: SizedBox(
-                  width: 68.w,
-                  height: 68.w,
-                  child: avatarUrl != null && avatarUrl.isNotEmpty
+              Container(
+                width: 76.r,
+                height: 76.r,
+                padding: EdgeInsets.all(3.r),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: MyColors.primaryOrange.withValues(alpha: 0.35),
+                    width: 2,
+                  ),
+                ),
+                child: ClipOval(
+                  child: hasAvatar
                       ? Image.network(
                           avatarUrl,
                           fit: BoxFit.cover,
@@ -376,19 +392,19 @@ class _ProfileHeader extends StatelessWidget {
                           ),
                         )
                       : Container(
-                          padding: EdgeInsets.all(8.h),
                           decoration: BoxDecoration(
-                            color: palette.border,
+                            color: MyColors.primaryOrange.withValues(
+                              alpha: 0.12,
+                            ),
                             shape: BoxShape.circle,
                           ),
-                          child: Center(
-                            child: Text(
-                              name.isNotEmpty ? name[0].toUpperCase() : '?',
-                              style: GoogleFonts.roboto(
-                                color: palette.text,
-                                fontSize: 24.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            initial,
+                            style: GoogleFonts.roboto(
+                              color: MyColors.primaryOrange,
+                              fontSize: 26.sp,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -406,38 +422,100 @@ class _ProfileHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.roboto(
                         color: palette.text,
-                        fontSize: 20.sp,
+                        fontSize: 19.sp,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 3.h),
                     Text(
                       email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.roboto(
                         color: palette.muted,
-                        fontSize: 14.sp,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: onEdit,
-                icon: Icon(
-                  Icons.edit_rounded,
-                  color: palette.text,
-                  size: 24.sp,
+              SizedBox(width: 8.w),
+              Tooltip(
+                message: 'Modifier le profil',
+                child: Semantics(
+                  button: true,
+                  label: 'Modifier le profil',
+                  child: TextButton.icon(
+                    onPressed: onEdit,
+                    icon: Icon(
+                      Icons.edit_rounded,
+                      size: 14.r,
+                      color: MyColors.primaryOrange,
+                    ),
+                    label: Text(
+                      'Modifier',
+                      style: GoogleFonts.roboto(
+                        color: MyColors.primaryOrange,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      backgroundColor: MyColors.primaryOrange.withValues(
+                        alpha: 0.12,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 6.h,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      minimumSize: Size(0, 32.h),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
                 ),
-                constraints: BoxConstraints.tight(Size(40.w, 40.w)),
-                padding: EdgeInsets.zero,
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Section de réglages : titre + carte groupée.
+class _SettingsSection extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+
+  const _SettingsSection({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: 14.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(left: 6.w, bottom: 6.h),
+            child: Text(
+              title.toUpperCase(),
+              style: GoogleFonts.roboto(
+                color: palette.muted,
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+          _SettingsGroup(children: children),
+        ],
+      ),
     );
   }
 }
@@ -452,61 +530,133 @@ class _SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
     return Container(
-      margin: EdgeInsets.only(bottom: 20.h),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: palette.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
         type: MaterialType.transparency,
-        child: Column(children: children),
+        child: Column(
+          children: [
+            for (var index = 0; index < children.length; index++) ...[
+              children[index],
+              if (index < children.length - 1)
+                Divider(
+                  height: 1,
+                  indent: 72.w,
+                  color: palette.border,
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Tuile de réglage : icône, titre, flèche à droite.
+/// Tuile de réglage : pastille icône, titre/sous-titre, chevron.
 class _SettingsTile extends StatelessWidget {
   final String icon;
   final String title;
+  final String? subtitle;
   final Color? iconColor;
   final Color? titleColor;
+  final Color? chevronColor;
+  final Color? tileBackgroundColor;
   final VoidCallback onTap;
 
   const _SettingsTile({
     required this.icon,
     required this.title,
+    this.subtitle,
     this.iconColor,
     this.titleColor,
+    this.chevronColor,
+    this.tileBackgroundColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
-    return ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-      leading: SvgPicture.asset(
-        icon,
-        width: 24.w,
-        height: 24.w,
-        colorFilter: ColorFilter.mode(
-          iconColor ?? palette.text,
-          BlendMode.srcIn,
+    final effectiveIconColor = iconColor ?? MyColors.primaryOrange;
+    final effectiveTitleColor = titleColor ?? palette.text;
+    final effectiveChevronColor = chevronColor ?? palette.muted;
+    return Material(
+      color: tileBackgroundColor ?? Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+          child: Row(
+            children: [
+              Container(
+                width: 40.r,
+                height: 40.r,
+                padding: EdgeInsets.all(9.r),
+                decoration: BoxDecoration(
+                  color: effectiveIconColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: SvgPicture.asset(
+                  icon,
+                  colorFilter: ColorFilter.mode(
+                    effectiveIconColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+              SizedBox(width: 14.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.roboto(
+                        color: effectiveTitleColor,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle!.trim(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.roboto(
+                          color: palette.muted,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: effectiveChevronColor,
+                size: 22.r,
+              ),
+            ],
+          ),
         ),
       ),
-      title: Text(
-        title,
-        style: GoogleFonts.roboto(
-          color: titleColor ?? palette.text,
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      trailing: Icon(Icons.chevron_right, color: palette.muted, size: 24.sp),
-      onTap: onTap,
     );
   }
 }
