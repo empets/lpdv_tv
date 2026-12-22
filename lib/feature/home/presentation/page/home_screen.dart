@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/feature/contents/presentation/page/contents_screen.dart';
 import 'package:lpdv_tv/feature/home/domaine/usecase/get_home_hero_slides_usecase.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/home_hero_event.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
@@ -26,7 +27,9 @@ import 'package:lpdv_tv/feature/home/presentation/bloc/live_stream_bloc.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/popular_content_bloc.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/upcoming_event_bloc.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/content_detail_screen.dart';
+import 'package:lpdv_tv/feature/home/presentation/page/emissions_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/video_player_screen.dart';
+import 'package:lpdv_tv/feature/home/presentation/widget/hero_carousel.dart';
 import 'package:lpdv_tv/feature/home/presentation/widget/live_teaser.dart';
 import 'package:lpdv_tv/feature/live/domaine/entities/live_stream.dart';
 import 'package:lpdv_tv/feature/library/domaine/entities/book.dart';
@@ -34,6 +37,10 @@ import 'package:lpdv_tv/feature/library/domaine/usecase/get_books_usecase.dart';
 import 'package:lpdv_tv/feature/library/domaine/usecase/get_shelf_usecase.dart';
 import 'package:lpdv_tv/feature/library/presentation/bloc/library_catalog_bloc.dart';
 import 'package:lpdv_tv/feature/library/presentation/page/book_detail_screen.dart';
+import 'package:lpdv_tv/feature/intervenants/domaine/usecase/get_intervenants_usecase.dart';
+import 'package:lpdv_tv/feature/intervenants/presentation/bloc/home_intervenants_bloc.dart';
+import 'package:lpdv_tv/feature/intervenants/presentation/widget/intervenants_section.dart';
+import 'package:lpdv_tv/feature/library/presentation/page/library_screen.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -79,6 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
           create: (_) =>
               getIt<LiveStreamBloc>()..add(const FetchLiveStreamsEvent()),
         ),
+        BlocProvider(
+          create: (_) => HomeIntervenantsBloc(
+            getIntervenantsUsecase: getIt<GetIntervenantsUsecase>(),
+          )..add(const FetchIntervenantsEvent()),
+        ),
       ],
       child: BlocListener<CategoriContentBloc, ApiState<PageContent>>(
         listener: (context, state) {
@@ -97,14 +109,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 2.h),
+                      // const ContentsEntryBar(),
                       _buildHero(context),
                       _buildLiveTeaser(context),
                       SizedBox(height: 3.h),
                       _buildPopularSection(),
                       _buildFeaturedSection(state),
+                      _buildIntervenantsSection(),
                       _buildShowsSection(),
                       _buildEventsSection(),
-                      _buildPrayerCard(context),
+                      // _buildPrayerCard(context),
                     ],
                   ),
                 ),
@@ -116,9 +130,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Bandeau « À la une » : rendu à partir de la première slide de l'API
-  /// (image, titre, description, 2 CTAs). Fallback sur le design statique
-  /// en cas d'erreur ou de liste vide.
+  /// Bandeau « À la une » : carrousel des slides actives de l'API.
+  /// Fallback sur le design statique en cas d'erreur ou de liste vide.
   Widget _buildHero(BuildContext context) {
     return BlocBuilder<HomeHeroBloc, ApiState<List<HomeHeroSlide>>>(
           builder: (context, state) {
@@ -135,7 +148,11 @@ class _HomeScreenState extends State<HomeScreen> {
             if (slides.isEmpty) {
               return _buildStaticHero(context);
             }
-            return _buildSlideHero(context, slides.first);
+            return HeroCarousel(
+              slides: slides,
+              onCtaTap: (slide, link) =>
+                  _navigateToHeroCta(context, slide, link),
+            );
           },
         )
         .animate(delay: 150.ms)
@@ -171,14 +188,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              Positioned(
-                top: 16.h,
-                left: 16.w,
-                child: const _GlassChip(
-                  label: 'À LA UNE',
-                  icon: Icons.auto_awesome_rounded,
-                ),
-              ),
+              // Positioned(
+              //   top: 16.h,
+              //   left: 16.w,
+              //   child: const _GlassChip(
+              //     label: 'À LA UNE',
+              //     icon: Icons.auto_awesome_rounded,
+              //   ),
+              // ),
               Positioned(
                 left: 20.w,
                 right: 20.w,
@@ -246,178 +263,47 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Bandeau dynamique issu de la première slide de l'API.
-  Widget _buildSlideHero(BuildContext context, HomeHeroSlide slide) {
-    return Container(
-      child:
-          ClipRRect(
-                borderRadius: BorderRadius.circular(1.r),
-                child: SizedBox(
-                  height: 0.3.sh,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _heroBackground(slide),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.15),
-                              Colors.black.withValues(alpha: 0.9),
-                            ],
-                            stops: const [0.25, 1.0],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 16.h,
-                        left: 16.w,
-                        child: const _GlassChip(
-                          label: 'À LA UNE',
-                          icon: Icons.auto_awesome_rounded,
-                        ),
-                      ),
-                      Positioned(
-                        left: 20.w,
-                        right: 20.w,
-                        bottom: 22.h,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              slide.title,
-                              style: GoogleFonts.roboto(
-                                color: MyColors.primaryWhite,
-                                fontSize: 24.sp,
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                                letterSpacing: -0.4,
-                              ),
-                            ),
-                            SizedBox(height: 8.h),
-                            Text(
-                              slide.description,
-                              style: GoogleFonts.roboto(
-                                color: MyColors.primaryWhite.withValues(
-                                  alpha: 0.75,
-                                ),
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            SizedBox(height: 18.h),
-                            Row(
-                              children: [
-                                if (slide.cta1.isNotEmpty &&
-                                    slide.ctaLink1.isNotEmpty)
-                                  _PillButton(
-                                    label: slide.cta1,
-                                    icon: Icons.play_arrow_rounded,
-                                    background: MyColors.primaryOrange,
-                                    foreground: MyColors.primaryBlack,
-                                    onTap: () => _navigateToHeroCta(
-                                      context,
-                                      slide,
-                                      slide.ctaLink1,
-                                    ),
-                                  ),
-                                if (slide.cta1.isNotEmpty &&
-                                    slide.ctaLink1.isNotEmpty)
-                                  SizedBox(width: 10.w),
-                                if (slide.cta2.isNotEmpty &&
-                                    slide.ctaLink2.isNotEmpty)
-                                  _PillButton(
-                                    label: slide.cta2,
-                                    background: Colors.white.withValues(
-                                      alpha: 0.16,
-                                    ),
-                                    foreground: MyColors.primaryWhite,
-                                    border: Colors.white.withValues(
-                                      alpha: 0.25,
-                                    ),
-                                    onTap: () => _navigateToHeroCta(
-                                      context,
-                                      slide,
-                                      slide.ctaLink2,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-              .animate(delay: 150.ms)
-              .fadeIn(duration: 500.ms)
-              .slideY(begin: 0.04, end: 0),
-    );
-  }
-
-  /// Affiche le fond d'une slide : vidéo (poster + bouton lecture) ou image.
-  Widget _heroBackground(HomeHeroSlide slide) {
-    if (slide.video.isNotEmpty) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            slide.image.isNotEmpty
-                ? slide.image
-                : assets.images.iconHome.image1.path,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Image.asset(
-              assets.images.iconHome.image1.path,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const _HeroVideoPlayOverlay(),
-        ],
-      );
-    }
-    if (slide.image.isEmpty) {
-      return Image.asset(assets.images.iconHome.image1.path, fit: BoxFit.cover);
-    }
-    return Image.network(
-      slide.image,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) =>
-          Image.asset(assets.images.iconHome.image1.path, fit: BoxFit.cover),
-    );
-  }
-
-  /// Navigue vers l'écran cible d'un CTA de slide (« /shows » ou « /library »),
-  /// ou ouvre la vidéo de la slide quand le lien pointe dessus.
+  /// Navigue vers l'écran cible d'un CTA de slide.
   void _navigateToHeroCta(
     BuildContext context,
     HomeHeroSlide slide,
     String link,
   ) {
-    final path = link.startsWith('/') ? link.substring(1) : link;
-    if (path == 'video' || slide.video.isNotEmpty) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>
-              VideoPlayerScreen(url: slide.video, title: slide.title),
-        ),
-      );
-      return;
+    final raw = link.trim();
+    final uri = Uri.tryParse(raw);
+    var path = (uri != null && uri.path.isNotEmpty ? uri.path : raw).trim();
+    while (path.startsWith('/')) {
+      path = path.substring(1);
+    }
+    while (path.length > 1 && path.endsWith('/')) {
+      path = path.substring(0, path.length - 1);
     }
     late Widget screen;
     switch (path) {
-      case 'shows':
+      case 'live':
+        screen = LiveSreen(isActive: false);
+        break;
+      case 'contents':
+        screen = const ContentsScreen();
+        break;
       case 'library':
-        // TODO: remplacer par l'écran Shows/Library du projet une fois identifié.
-        screen = const VideoPlayerScreen();
+        screen = const LibraryScreen();
+        break;
+      case 'video':
+        screen = VideoPlayerScreen(url: slide.video, title: slide.title);
+        break;
+      case 'shows':
+        screen = const EmissionsScreen();
         break;
       default:
-        screen = const VideoPlayerScreen();
+        screen = slide.video.trim().isNotEmpty
+            ? VideoPlayerScreen(url: slide.video, title: slide.title)
+            : const VideoPlayerScreen();
     }
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
   }
 
   /// Teaser du direct : actif si un live est en cours, grisé sinon.
@@ -515,6 +401,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final items = state.data.data;
     return _Section(
       title: 'En ce moment',
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ContentsScreen(),
+          ),
+        );
+      },
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
@@ -548,6 +441,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildIntervenantsSection() {
+    return const _Section(
+      title: 'Nos intervenants',
+      child: IntervenantsSection(),
+    );
+  }
+
   Widget _buildShowsSection() {
     return BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
       builder: (context, state) {
@@ -573,7 +473,14 @@ class _HomeScreenState extends State<HomeScreen> {
           // );
         }
         return _Section(
-          title: 'Nos Émissions',
+          title: 'Nos livres',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LibraryScreen(),
+              ),
+            );
+          },
           child: BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
             builder: (context, state) {
               return ListView.builder(
@@ -710,29 +617,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Bouton lecture superposé sur le fond vidéo de la slide.
-class _HeroVideoPlayOverlay extends StatelessWidget {
-  const _HeroVideoPlayOverlay();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: EdgeInsets.all(14.r),
-        decoration: const BoxDecoration(
-          color: MyColors.primaryOrange,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(
-          Icons.play_arrow_rounded,
-          color: MyColors.primaryBlack,
-          size: 36,
-        ),
-      ),
-    );
-  }
-}
-
 String _formatEventDate(String? raw) {
   final value = raw?.trim() ?? '';
   if (value.isEmpty) return '';
@@ -866,8 +750,9 @@ class _HeaderIconButton extends StatelessWidget {
 
 /// Titre de section : barre d'accent, libellé et lien « Tout voir ».
 class CustomeEventTitleCard extends StatelessWidget {
-  const CustomeEventTitleCard({super.key, required this.title});
+  const CustomeEventTitleCard({super.key, required this.title, this.onTap});
   final String title;
+  final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -895,12 +780,16 @@ class CustomeEventTitleCard extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          'Tout voir',
-          style: GoogleFonts.roboto(
-            color: MyColors.primaryOrange,
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w600,
+        if (onTap != null)...[
+              GestureDetector(
+          onTap: onTap,
+          child: Text(
+            'Tout voir',
+            style: GoogleFonts.roboto(
+              color: MyColors.primaryOrange,
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         Icon(
@@ -908,6 +797,8 @@ class CustomeEventTitleCard extends StatelessWidget {
           color: MyColors.primaryOrange,
           size: 18.sp,
         ),
+        ]
+     
       ],
     );
   }
@@ -1177,10 +1068,11 @@ class CutomeEventCard extends StatelessWidget {
 
 /// Section homogène : titre, espacement et liste horizontale.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+  const _Section({required this.title, required this.child, this.onTap});
 
   final String title;
   final Widget child;
+  final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1191,7 +1083,7 @@ class _Section extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.only(left: 16.w, right: 16.w),
-            child: CustomeEventTitleCard(title: title),
+            child: CustomeEventTitleCard(title: title, onTap: onTap),
           ),
           SizedBox(height: 14.h),
           SizedBox(

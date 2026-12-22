@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
-import 'package:lpdv_tv/feature/home/presentation/page/widget/custome_moove_player.dart';
+import 'package:lpdv_tv/core/media/app_video_player.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 
 class VideoPlayerScreen extends StatelessWidget {
@@ -40,8 +40,9 @@ class VideoPlayerScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              CustomVideoPlayer(
+              AppVideoPlayer(
                 url: url ?? 'https://www.w3schools.com/html/mov_bbb.mp4',
+                title: title,
               ),
 
               // Stack(

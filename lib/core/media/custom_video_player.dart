@@ -636,6 +636,8 @@ class CustomVideoPlayer extends StatefulWidget {
   final bool autoPlay;
   final bool isLive;
   final bool enablePip;
+  final bool loop;
+  final bool showControls;
 
   const CustomVideoPlayer({
     super.key,
@@ -644,6 +646,8 @@ class CustomVideoPlayer extends StatefulWidget {
     this.autoPlay = false,
     this.isLive = false,
     this.enablePip = true,
+    this.loop = false,
+    this.showControls = true,
   });
 
   @override
@@ -673,6 +677,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
   @override
   void initState() {
     super.initState();
+    _showControls = widget.showControls;
     _initializePlayer();
   }
 
@@ -713,6 +718,9 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
       // Charger la vidéo
       await player.open(Media(widget.url));
       if (!mounted) return;
+      if (widget.loop) {
+        await player.setPlaylistMode(PlaylistMode.loop);
+      }
 
       if (widget.autoPlay) {
         await Future.delayed(const Duration(milliseconds: 500));
@@ -733,9 +741,12 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
         }
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text('Erreur: $e')));
+      });
     }
   }
 
@@ -922,7 +933,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     }
 
     return GestureDetector(
-      onTap: _toggleControls,
+      onTap: widget.showControls ? _toggleControls : null,
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: Stack(
@@ -930,7 +941,9 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
           children: [
             // VIDEO
             Container(
-              margin: EdgeInsets.only(bottom: 5.h),
+              margin: widget.showControls
+                  ? EdgeInsets.only(bottom: 5.h)
+                  : EdgeInsets.zero,
               child: Video(controller: controller),
             ),
 
@@ -943,7 +956,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
               ),
 
             // CONTROLES
-            if (_showControls) _buildControls(),
+            if (widget.showControls && _showControls) _buildControls(),
           ],
         ),
       ),

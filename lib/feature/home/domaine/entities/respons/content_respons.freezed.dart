@@ -1579,7 +1579,7 @@ as String?,
 /// @nodoc
 mixin _$Intervenant {
 
- String get id; String get name; String get slug; String? get title; List<String>? get roles; String? get bio; IntervenantTranslations? get translations; String? get photoUrl; String? get coverUrl; String? get email; String? get phone; String? get website; String? get churchId; int? get contentsCount; LibraryAuthor? get libraryAuthor;
+ String get id; String get name; String get slug; String? get title; List<String>? get roles; String? get bio; IntervenantTranslations? get translations; String? get photoUrl; String? get coverUrl; String? get email; String? get phone; String? get website; String? get churchId; int? get contentsCount; LibraryAuthor? get libraryAuthor; IntervenantChurch? get church; IntervenantSocials? get socials;
 /// Create a copy of Intervenant
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1592,16 +1592,16 @@ $IntervenantCopyWith<Intervenant> get copyWith => _$IntervenantCopyWithImpl<Inte
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Intervenant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.roles, roles)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.translations, translations) || other.translations == translations)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.website, website) || other.website == website)&&(identical(other.churchId, churchId) || other.churchId == churchId)&&(identical(other.contentsCount, contentsCount) || other.contentsCount == contentsCount)&&(identical(other.libraryAuthor, libraryAuthor) || other.libraryAuthor == libraryAuthor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Intervenant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.roles, roles)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.translations, translations) || other.translations == translations)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.website, website) || other.website == website)&&(identical(other.churchId, churchId) || other.churchId == churchId)&&(identical(other.contentsCount, contentsCount) || other.contentsCount == contentsCount)&&(identical(other.libraryAuthor, libraryAuthor) || other.libraryAuthor == libraryAuthor)&&(identical(other.church, church) || other.church == church)&&(identical(other.socials, socials) || other.socials == socials));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,slug,title,const DeepCollectionEquality().hash(roles),bio,translations,photoUrl,coverUrl,email,phone,website,churchId,contentsCount,libraryAuthor);
+int get hashCode => Object.hash(runtimeType,id,name,slug,title,const DeepCollectionEquality().hash(roles),bio,translations,photoUrl,coverUrl,email,phone,website,churchId,contentsCount,libraryAuthor,church,socials);
 
 @override
 String toString() {
-  return 'Intervenant(id: $id, name: $name, slug: $slug, title: $title, roles: $roles, bio: $bio, translations: $translations, photoUrl: $photoUrl, coverUrl: $coverUrl, email: $email, phone: $phone, website: $website, churchId: $churchId, contentsCount: $contentsCount, libraryAuthor: $libraryAuthor)';
+  return 'Intervenant(id: $id, name: $name, slug: $slug, title: $title, roles: $roles, bio: $bio, translations: $translations, photoUrl: $photoUrl, coverUrl: $coverUrl, email: $email, phone: $phone, website: $website, churchId: $churchId, contentsCount: $contentsCount, libraryAuthor: $libraryAuthor, church: $church, socials: $socials)';
 }
 
 
@@ -1612,11 +1612,11 @@ abstract mixin class $IntervenantCopyWith<$Res>  {
   factory $IntervenantCopyWith(Intervenant value, $Res Function(Intervenant) _then) = _$IntervenantCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String slug, String? title, List<String>? roles, String? bio, IntervenantTranslations? translations, String? photoUrl, String? coverUrl, String? email, String? phone, String? website, String? churchId, int? contentsCount, LibraryAuthor? libraryAuthor
+ String id, String name, String slug, String? title, List<String>? roles, String? bio, IntervenantTranslations? translations, String? photoUrl, String? coverUrl, String? email, String? phone, String? website, String? churchId, int? contentsCount, LibraryAuthor? libraryAuthor, IntervenantChurch? church, IntervenantSocials? socials
 });
 
 
-$IntervenantTranslationsCopyWith<$Res>? get translations;$LibraryAuthorCopyWith<$Res>? get libraryAuthor;
+$IntervenantTranslationsCopyWith<$Res>? get translations;$LibraryAuthorCopyWith<$Res>? get libraryAuthor;$IntervenantChurchCopyWith<$Res>? get church;$IntervenantSocialsCopyWith<$Res>? get socials;
 
 }
 /// @nodoc
@@ -1629,7 +1629,7 @@ class _$IntervenantCopyWithImpl<$Res>
 
 /// Create a copy of Intervenant
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? title = freezed,Object? roles = freezed,Object? bio = freezed,Object? translations = freezed,Object? photoUrl = freezed,Object? coverUrl = freezed,Object? email = freezed,Object? phone = freezed,Object? website = freezed,Object? churchId = freezed,Object? contentsCount = freezed,Object? libraryAuthor = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? title = freezed,Object? roles = freezed,Object? bio = freezed,Object? translations = freezed,Object? photoUrl = freezed,Object? coverUrl = freezed,Object? email = freezed,Object? phone = freezed,Object? website = freezed,Object? churchId = freezed,Object? contentsCount = freezed,Object? libraryAuthor = freezed,Object? church = freezed,Object? socials = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1646,7 +1646,9 @@ as String?,website: freezed == website ? _self.website : website // ignore: cast
 as String?,churchId: freezed == churchId ? _self.churchId : churchId // ignore: cast_nullable_to_non_nullable
 as String?,contentsCount: freezed == contentsCount ? _self.contentsCount : contentsCount // ignore: cast_nullable_to_non_nullable
 as int?,libraryAuthor: freezed == libraryAuthor ? _self.libraryAuthor : libraryAuthor // ignore: cast_nullable_to_non_nullable
-as LibraryAuthor?,
+as LibraryAuthor?,church: freezed == church ? _self.church : church // ignore: cast_nullable_to_non_nullable
+as IntervenantChurch?,socials: freezed == socials ? _self.socials : socials // ignore: cast_nullable_to_non_nullable
+as IntervenantSocials?,
   ));
 }
 /// Create a copy of Intervenant
@@ -1672,6 +1674,30 @@ $LibraryAuthorCopyWith<$Res>? get libraryAuthor {
 
   return $LibraryAuthorCopyWith<$Res>(_self.libraryAuthor!, (value) {
     return _then(_self.copyWith(libraryAuthor: value));
+  });
+}/// Create a copy of Intervenant
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IntervenantChurchCopyWith<$Res>? get church {
+    if (_self.church == null) {
+    return null;
+  }
+
+  return $IntervenantChurchCopyWith<$Res>(_self.church!, (value) {
+    return _then(_self.copyWith(church: value));
+  });
+}/// Create a copy of Intervenant
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IntervenantSocialsCopyWith<$Res>? get socials {
+    if (_self.socials == null) {
+    return null;
+  }
+
+  return $IntervenantSocialsCopyWith<$Res>(_self.socials!, (value) {
+    return _then(_self.copyWith(socials: value));
   });
 }
 }
@@ -1755,10 +1781,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String? title,  List<String>? roles,  String? bio,  IntervenantTranslations? translations,  String? photoUrl,  String? coverUrl,  String? email,  String? phone,  String? website,  String? churchId,  int? contentsCount,  LibraryAuthor? libraryAuthor)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String? title,  List<String>? roles,  String? bio,  IntervenantTranslations? translations,  String? photoUrl,  String? coverUrl,  String? email,  String? phone,  String? website,  String? churchId,  int? contentsCount,  LibraryAuthor? libraryAuthor,  IntervenantChurch? church,  IntervenantSocials? socials)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Intervenant() when $default != null:
-return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio,_that.translations,_that.photoUrl,_that.coverUrl,_that.email,_that.phone,_that.website,_that.churchId,_that.contentsCount,_that.libraryAuthor);case _:
+return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio,_that.translations,_that.photoUrl,_that.coverUrl,_that.email,_that.phone,_that.website,_that.churchId,_that.contentsCount,_that.libraryAuthor,_that.church,_that.socials);case _:
   return orElse();
 
 }
@@ -1776,10 +1802,10 @@ return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String? title,  List<String>? roles,  String? bio,  IntervenantTranslations? translations,  String? photoUrl,  String? coverUrl,  String? email,  String? phone,  String? website,  String? churchId,  int? contentsCount,  LibraryAuthor? libraryAuthor)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String slug,  String? title,  List<String>? roles,  String? bio,  IntervenantTranslations? translations,  String? photoUrl,  String? coverUrl,  String? email,  String? phone,  String? website,  String? churchId,  int? contentsCount,  LibraryAuthor? libraryAuthor,  IntervenantChurch? church,  IntervenantSocials? socials)  $default,) {final _that = this;
 switch (_that) {
 case _Intervenant():
-return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio,_that.translations,_that.photoUrl,_that.coverUrl,_that.email,_that.phone,_that.website,_that.churchId,_that.contentsCount,_that.libraryAuthor);case _:
+return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio,_that.translations,_that.photoUrl,_that.coverUrl,_that.email,_that.phone,_that.website,_that.churchId,_that.contentsCount,_that.libraryAuthor,_that.church,_that.socials);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1796,10 +1822,10 @@ return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String slug,  String? title,  List<String>? roles,  String? bio,  IntervenantTranslations? translations,  String? photoUrl,  String? coverUrl,  String? email,  String? phone,  String? website,  String? churchId,  int? contentsCount,  LibraryAuthor? libraryAuthor)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String slug,  String? title,  List<String>? roles,  String? bio,  IntervenantTranslations? translations,  String? photoUrl,  String? coverUrl,  String? email,  String? phone,  String? website,  String? churchId,  int? contentsCount,  LibraryAuthor? libraryAuthor,  IntervenantChurch? church,  IntervenantSocials? socials)?  $default,) {final _that = this;
 switch (_that) {
 case _Intervenant() when $default != null:
-return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio,_that.translations,_that.photoUrl,_that.coverUrl,_that.email,_that.phone,_that.website,_that.churchId,_that.contentsCount,_that.libraryAuthor);case _:
+return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio,_that.translations,_that.photoUrl,_that.coverUrl,_that.email,_that.phone,_that.website,_that.churchId,_that.contentsCount,_that.libraryAuthor,_that.church,_that.socials);case _:
   return null;
 
 }
@@ -1811,7 +1837,7 @@ return $default(_that.id,_that.name,_that.slug,_that.title,_that.roles,_that.bio
 @JsonSerializable()
 
 class _Intervenant implements Intervenant {
-   _Intervenant({required this.id, required this.name, required this.slug, this.title, final  List<String>? roles, this.bio, this.translations, this.photoUrl, this.coverUrl, this.email, this.phone, this.website, this.churchId, this.contentsCount, this.libraryAuthor}): _roles = roles;
+   _Intervenant({required this.id, required this.name, required this.slug, this.title, final  List<String>? roles, this.bio, this.translations, this.photoUrl, this.coverUrl, this.email, this.phone, this.website, this.churchId, this.contentsCount, this.libraryAuthor, this.church, this.socials}): _roles = roles;
   factory _Intervenant.fromJson(Map<String, dynamic> json) => _$IntervenantFromJson(json);
 
 @override final  String id;
@@ -1837,6 +1863,8 @@ class _Intervenant implements Intervenant {
 @override final  String? churchId;
 @override final  int? contentsCount;
 @override final  LibraryAuthor? libraryAuthor;
+@override final  IntervenantChurch? church;
+@override final  IntervenantSocials? socials;
 
 /// Create a copy of Intervenant
 /// with the given fields replaced by the non-null parameter values.
@@ -1851,16 +1879,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Intervenant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._roles, _roles)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.translations, translations) || other.translations == translations)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.website, website) || other.website == website)&&(identical(other.churchId, churchId) || other.churchId == churchId)&&(identical(other.contentsCount, contentsCount) || other.contentsCount == contentsCount)&&(identical(other.libraryAuthor, libraryAuthor) || other.libraryAuthor == libraryAuthor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Intervenant&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._roles, _roles)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.translations, translations) || other.translations == translations)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.website, website) || other.website == website)&&(identical(other.churchId, churchId) || other.churchId == churchId)&&(identical(other.contentsCount, contentsCount) || other.contentsCount == contentsCount)&&(identical(other.libraryAuthor, libraryAuthor) || other.libraryAuthor == libraryAuthor)&&(identical(other.church, church) || other.church == church)&&(identical(other.socials, socials) || other.socials == socials));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,slug,title,const DeepCollectionEquality().hash(_roles),bio,translations,photoUrl,coverUrl,email,phone,website,churchId,contentsCount,libraryAuthor);
+int get hashCode => Object.hash(runtimeType,id,name,slug,title,const DeepCollectionEquality().hash(_roles),bio,translations,photoUrl,coverUrl,email,phone,website,churchId,contentsCount,libraryAuthor,church,socials);
 
 @override
 String toString() {
-  return 'Intervenant(id: $id, name: $name, slug: $slug, title: $title, roles: $roles, bio: $bio, translations: $translations, photoUrl: $photoUrl, coverUrl: $coverUrl, email: $email, phone: $phone, website: $website, churchId: $churchId, contentsCount: $contentsCount, libraryAuthor: $libraryAuthor)';
+  return 'Intervenant(id: $id, name: $name, slug: $slug, title: $title, roles: $roles, bio: $bio, translations: $translations, photoUrl: $photoUrl, coverUrl: $coverUrl, email: $email, phone: $phone, website: $website, churchId: $churchId, contentsCount: $contentsCount, libraryAuthor: $libraryAuthor, church: $church, socials: $socials)';
 }
 
 
@@ -1871,11 +1899,11 @@ abstract mixin class _$IntervenantCopyWith<$Res> implements $IntervenantCopyWith
   factory _$IntervenantCopyWith(_Intervenant value, $Res Function(_Intervenant) _then) = __$IntervenantCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String slug, String? title, List<String>? roles, String? bio, IntervenantTranslations? translations, String? photoUrl, String? coverUrl, String? email, String? phone, String? website, String? churchId, int? contentsCount, LibraryAuthor? libraryAuthor
+ String id, String name, String slug, String? title, List<String>? roles, String? bio, IntervenantTranslations? translations, String? photoUrl, String? coverUrl, String? email, String? phone, String? website, String? churchId, int? contentsCount, LibraryAuthor? libraryAuthor, IntervenantChurch? church, IntervenantSocials? socials
 });
 
 
-@override $IntervenantTranslationsCopyWith<$Res>? get translations;@override $LibraryAuthorCopyWith<$Res>? get libraryAuthor;
+@override $IntervenantTranslationsCopyWith<$Res>? get translations;@override $LibraryAuthorCopyWith<$Res>? get libraryAuthor;@override $IntervenantChurchCopyWith<$Res>? get church;@override $IntervenantSocialsCopyWith<$Res>? get socials;
 
 }
 /// @nodoc
@@ -1888,7 +1916,7 @@ class __$IntervenantCopyWithImpl<$Res>
 
 /// Create a copy of Intervenant
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? title = freezed,Object? roles = freezed,Object? bio = freezed,Object? translations = freezed,Object? photoUrl = freezed,Object? coverUrl = freezed,Object? email = freezed,Object? phone = freezed,Object? website = freezed,Object? churchId = freezed,Object? contentsCount = freezed,Object? libraryAuthor = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? title = freezed,Object? roles = freezed,Object? bio = freezed,Object? translations = freezed,Object? photoUrl = freezed,Object? coverUrl = freezed,Object? email = freezed,Object? phone = freezed,Object? website = freezed,Object? churchId = freezed,Object? contentsCount = freezed,Object? libraryAuthor = freezed,Object? church = freezed,Object? socials = freezed,}) {
   return _then(_Intervenant(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1905,7 +1933,9 @@ as String?,website: freezed == website ? _self.website : website // ignore: cast
 as String?,churchId: freezed == churchId ? _self.churchId : churchId // ignore: cast_nullable_to_non_nullable
 as String?,contentsCount: freezed == contentsCount ? _self.contentsCount : contentsCount // ignore: cast_nullable_to_non_nullable
 as int?,libraryAuthor: freezed == libraryAuthor ? _self.libraryAuthor : libraryAuthor // ignore: cast_nullable_to_non_nullable
-as LibraryAuthor?,
+as LibraryAuthor?,church: freezed == church ? _self.church : church // ignore: cast_nullable_to_non_nullable
+as IntervenantChurch?,socials: freezed == socials ? _self.socials : socials // ignore: cast_nullable_to_non_nullable
+as IntervenantSocials?,
   ));
 }
 
@@ -1933,7 +1963,605 @@ $LibraryAuthorCopyWith<$Res>? get libraryAuthor {
   return $LibraryAuthorCopyWith<$Res>(_self.libraryAuthor!, (value) {
     return _then(_self.copyWith(libraryAuthor: value));
   });
+}/// Create a copy of Intervenant
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IntervenantChurchCopyWith<$Res>? get church {
+    if (_self.church == null) {
+    return null;
+  }
+
+  return $IntervenantChurchCopyWith<$Res>(_self.church!, (value) {
+    return _then(_self.copyWith(church: value));
+  });
+}/// Create a copy of Intervenant
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IntervenantSocialsCopyWith<$Res>? get socials {
+    if (_self.socials == null) {
+    return null;
+  }
+
+  return $IntervenantSocialsCopyWith<$Res>(_self.socials!, (value) {
+    return _then(_self.copyWith(socials: value));
+  });
 }
+}
+
+
+/// @nodoc
+mixin _$IntervenantChurch {
+
+ String get id; String get slug; String get name; String? get description; String? get address; String? get city; String? get country; String? get pastorName; String? get phone; String? get email; String? get website; double? get latitude; double? get longitude; String? get photoUrl;
+/// Create a copy of IntervenantChurch
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$IntervenantChurchCopyWith<IntervenantChurch> get copyWith => _$IntervenantChurchCopyWithImpl<IntervenantChurch>(this as IntervenantChurch, _$identity);
+
+  /// Serializes this IntervenantChurch to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IntervenantChurch&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country)&&(identical(other.pastorName, pastorName) || other.pastorName == pastorName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.website, website) || other.website == website)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,slug,name,description,address,city,country,pastorName,phone,email,website,latitude,longitude,photoUrl);
+
+@override
+String toString() {
+  return 'IntervenantChurch(id: $id, slug: $slug, name: $name, description: $description, address: $address, city: $city, country: $country, pastorName: $pastorName, phone: $phone, email: $email, website: $website, latitude: $latitude, longitude: $longitude, photoUrl: $photoUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $IntervenantChurchCopyWith<$Res>  {
+  factory $IntervenantChurchCopyWith(IntervenantChurch value, $Res Function(IntervenantChurch) _then) = _$IntervenantChurchCopyWithImpl;
+@useResult
+$Res call({
+ String id, String slug, String name, String? description, String? address, String? city, String? country, String? pastorName, String? phone, String? email, String? website, double? latitude, double? longitude, String? photoUrl
+});
+
+
+
+
+}
+/// @nodoc
+class _$IntervenantChurchCopyWithImpl<$Res>
+    implements $IntervenantChurchCopyWith<$Res> {
+  _$IntervenantChurchCopyWithImpl(this._self, this._then);
+
+  final IntervenantChurch _self;
+  final $Res Function(IntervenantChurch) _then;
+
+/// Create a copy of IntervenantChurch
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? description = freezed,Object? address = freezed,Object? city = freezed,Object? country = freezed,Object? pastorName = freezed,Object? phone = freezed,Object? email = freezed,Object? website = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? photoUrl = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,pastorName: freezed == pastorName ? _self.pastorName : pastorName // ignore: cast_nullable_to_non_nullable
+as String?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,website: freezed == website ? _self.website : website // ignore: cast_nullable_to_non_nullable
+as String?,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double?,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [IntervenantChurch].
+extension IntervenantChurchPatterns on IntervenantChurch {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _IntervenantChurch value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _IntervenantChurch() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _IntervenantChurch value)  $default,){
+final _that = this;
+switch (_that) {
+case _IntervenantChurch():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _IntervenantChurch value)?  $default,){
+final _that = this;
+switch (_that) {
+case _IntervenantChurch() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  String? description,  String? address,  String? city,  String? country,  String? pastorName,  String? phone,  String? email,  String? website,  double? latitude,  double? longitude,  String? photoUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _IntervenantChurch() when $default != null:
+return $default(_that.id,_that.slug,_that.name,_that.description,_that.address,_that.city,_that.country,_that.pastorName,_that.phone,_that.email,_that.website,_that.latitude,_that.longitude,_that.photoUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  String? description,  String? address,  String? city,  String? country,  String? pastorName,  String? phone,  String? email,  String? website,  double? latitude,  double? longitude,  String? photoUrl)  $default,) {final _that = this;
+switch (_that) {
+case _IntervenantChurch():
+return $default(_that.id,_that.slug,_that.name,_that.description,_that.address,_that.city,_that.country,_that.pastorName,_that.phone,_that.email,_that.website,_that.latitude,_that.longitude,_that.photoUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  String? description,  String? address,  String? city,  String? country,  String? pastorName,  String? phone,  String? email,  String? website,  double? latitude,  double? longitude,  String? photoUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _IntervenantChurch() when $default != null:
+return $default(_that.id,_that.slug,_that.name,_that.description,_that.address,_that.city,_that.country,_that.pastorName,_that.phone,_that.email,_that.website,_that.latitude,_that.longitude,_that.photoUrl);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _IntervenantChurch implements IntervenantChurch {
+   _IntervenantChurch({required this.id, required this.slug, required this.name, this.description, this.address, this.city, this.country, this.pastorName, this.phone, this.email, this.website, this.latitude, this.longitude, this.photoUrl});
+  factory _IntervenantChurch.fromJson(Map<String, dynamic> json) => _$IntervenantChurchFromJson(json);
+
+@override final  String id;
+@override final  String slug;
+@override final  String name;
+@override final  String? description;
+@override final  String? address;
+@override final  String? city;
+@override final  String? country;
+@override final  String? pastorName;
+@override final  String? phone;
+@override final  String? email;
+@override final  String? website;
+@override final  double? latitude;
+@override final  double? longitude;
+@override final  String? photoUrl;
+
+/// Create a copy of IntervenantChurch
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$IntervenantChurchCopyWith<_IntervenantChurch> get copyWith => __$IntervenantChurchCopyWithImpl<_IntervenantChurch>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$IntervenantChurchToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _IntervenantChurch&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country)&&(identical(other.pastorName, pastorName) || other.pastorName == pastorName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.website, website) || other.website == website)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,slug,name,description,address,city,country,pastorName,phone,email,website,latitude,longitude,photoUrl);
+
+@override
+String toString() {
+  return 'IntervenantChurch(id: $id, slug: $slug, name: $name, description: $description, address: $address, city: $city, country: $country, pastorName: $pastorName, phone: $phone, email: $email, website: $website, latitude: $latitude, longitude: $longitude, photoUrl: $photoUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$IntervenantChurchCopyWith<$Res> implements $IntervenantChurchCopyWith<$Res> {
+  factory _$IntervenantChurchCopyWith(_IntervenantChurch value, $Res Function(_IntervenantChurch) _then) = __$IntervenantChurchCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String slug, String name, String? description, String? address, String? city, String? country, String? pastorName, String? phone, String? email, String? website, double? latitude, double? longitude, String? photoUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$IntervenantChurchCopyWithImpl<$Res>
+    implements _$IntervenantChurchCopyWith<$Res> {
+  __$IntervenantChurchCopyWithImpl(this._self, this._then);
+
+  final _IntervenantChurch _self;
+  final $Res Function(_IntervenantChurch) _then;
+
+/// Create a copy of IntervenantChurch
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? description = freezed,Object? address = freezed,Object? city = freezed,Object? country = freezed,Object? pastorName = freezed,Object? phone = freezed,Object? email = freezed,Object? website = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? photoUrl = freezed,}) {
+  return _then(_IntervenantChurch(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,pastorName: freezed == pastorName ? _self.pastorName : pastorName // ignore: cast_nullable_to_non_nullable
+as String?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,website: freezed == website ? _self.website : website // ignore: cast_nullable_to_non_nullable
+as String?,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double?,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$IntervenantSocials {
+
+ String? get facebook; String? get twitter; String? get youtube; String? get instagram;
+/// Create a copy of IntervenantSocials
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$IntervenantSocialsCopyWith<IntervenantSocials> get copyWith => _$IntervenantSocialsCopyWithImpl<IntervenantSocials>(this as IntervenantSocials, _$identity);
+
+  /// Serializes this IntervenantSocials to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IntervenantSocials&&(identical(other.facebook, facebook) || other.facebook == facebook)&&(identical(other.twitter, twitter) || other.twitter == twitter)&&(identical(other.youtube, youtube) || other.youtube == youtube)&&(identical(other.instagram, instagram) || other.instagram == instagram));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,facebook,twitter,youtube,instagram);
+
+@override
+String toString() {
+  return 'IntervenantSocials(facebook: $facebook, twitter: $twitter, youtube: $youtube, instagram: $instagram)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $IntervenantSocialsCopyWith<$Res>  {
+  factory $IntervenantSocialsCopyWith(IntervenantSocials value, $Res Function(IntervenantSocials) _then) = _$IntervenantSocialsCopyWithImpl;
+@useResult
+$Res call({
+ String? facebook, String? twitter, String? youtube, String? instagram
+});
+
+
+
+
+}
+/// @nodoc
+class _$IntervenantSocialsCopyWithImpl<$Res>
+    implements $IntervenantSocialsCopyWith<$Res> {
+  _$IntervenantSocialsCopyWithImpl(this._self, this._then);
+
+  final IntervenantSocials _self;
+  final $Res Function(IntervenantSocials) _then;
+
+/// Create a copy of IntervenantSocials
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? facebook = freezed,Object? twitter = freezed,Object? youtube = freezed,Object? instagram = freezed,}) {
+  return _then(_self.copyWith(
+facebook: freezed == facebook ? _self.facebook : facebook // ignore: cast_nullable_to_non_nullable
+as String?,twitter: freezed == twitter ? _self.twitter : twitter // ignore: cast_nullable_to_non_nullable
+as String?,youtube: freezed == youtube ? _self.youtube : youtube // ignore: cast_nullable_to_non_nullable
+as String?,instagram: freezed == instagram ? _self.instagram : instagram // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [IntervenantSocials].
+extension IntervenantSocialsPatterns on IntervenantSocials {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _IntervenantSocials value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _IntervenantSocials() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _IntervenantSocials value)  $default,){
+final _that = this;
+switch (_that) {
+case _IntervenantSocials():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _IntervenantSocials value)?  $default,){
+final _that = this;
+switch (_that) {
+case _IntervenantSocials() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? facebook,  String? twitter,  String? youtube,  String? instagram)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _IntervenantSocials() when $default != null:
+return $default(_that.facebook,_that.twitter,_that.youtube,_that.instagram);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? facebook,  String? twitter,  String? youtube,  String? instagram)  $default,) {final _that = this;
+switch (_that) {
+case _IntervenantSocials():
+return $default(_that.facebook,_that.twitter,_that.youtube,_that.instagram);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? facebook,  String? twitter,  String? youtube,  String? instagram)?  $default,) {final _that = this;
+switch (_that) {
+case _IntervenantSocials() when $default != null:
+return $default(_that.facebook,_that.twitter,_that.youtube,_that.instagram);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _IntervenantSocials implements IntervenantSocials {
+   _IntervenantSocials({this.facebook, this.twitter, this.youtube, this.instagram});
+  factory _IntervenantSocials.fromJson(Map<String, dynamic> json) => _$IntervenantSocialsFromJson(json);
+
+@override final  String? facebook;
+@override final  String? twitter;
+@override final  String? youtube;
+@override final  String? instagram;
+
+/// Create a copy of IntervenantSocials
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$IntervenantSocialsCopyWith<_IntervenantSocials> get copyWith => __$IntervenantSocialsCopyWithImpl<_IntervenantSocials>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$IntervenantSocialsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _IntervenantSocials&&(identical(other.facebook, facebook) || other.facebook == facebook)&&(identical(other.twitter, twitter) || other.twitter == twitter)&&(identical(other.youtube, youtube) || other.youtube == youtube)&&(identical(other.instagram, instagram) || other.instagram == instagram));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,facebook,twitter,youtube,instagram);
+
+@override
+String toString() {
+  return 'IntervenantSocials(facebook: $facebook, twitter: $twitter, youtube: $youtube, instagram: $instagram)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$IntervenantSocialsCopyWith<$Res> implements $IntervenantSocialsCopyWith<$Res> {
+  factory _$IntervenantSocialsCopyWith(_IntervenantSocials value, $Res Function(_IntervenantSocials) _then) = __$IntervenantSocialsCopyWithImpl;
+@override @useResult
+$Res call({
+ String? facebook, String? twitter, String? youtube, String? instagram
+});
+
+
+
+
+}
+/// @nodoc
+class __$IntervenantSocialsCopyWithImpl<$Res>
+    implements _$IntervenantSocialsCopyWith<$Res> {
+  __$IntervenantSocialsCopyWithImpl(this._self, this._then);
+
+  final _IntervenantSocials _self;
+  final $Res Function(_IntervenantSocials) _then;
+
+/// Create a copy of IntervenantSocials
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? facebook = freezed,Object? twitter = freezed,Object? youtube = freezed,Object? instagram = freezed,}) {
+  return _then(_IntervenantSocials(
+facebook: freezed == facebook ? _self.facebook : facebook // ignore: cast_nullable_to_non_nullable
+as String?,twitter: freezed == twitter ? _self.twitter : twitter // ignore: cast_nullable_to_non_nullable
+as String?,youtube: freezed == youtube ? _self.youtube : youtube // ignore: cast_nullable_to_non_nullable
+as String?,instagram: freezed == instagram ? _self.instagram : instagram // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 
@@ -4606,7 +5234,7 @@ $PageMetaCopyWith<$Res> get meta {
 /// @nodoc
 mixin _$HomeHeroSlide {
 
- String get id; String get title; String get description; String get image; String get video; String get cta1; String get cta2; String get ctaLink1; String get ctaLink2; int get durationSeconds;
+ String get id; String get title; String get description; String get image; String get video; String get cta1; String get cta2; String get ctaLink1; String get ctaLink2; int get durationSeconds; int get order; bool get isActive;
 /// Create a copy of HomeHeroSlide
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4619,16 +5247,16 @@ $HomeHeroSlideCopyWith<HomeHeroSlide> get copyWith => _$HomeHeroSlideCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeHeroSlide&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.image, image) || other.image == image)&&(identical(other.video, video) || other.video == video)&&(identical(other.cta1, cta1) || other.cta1 == cta1)&&(identical(other.cta2, cta2) || other.cta2 == cta2)&&(identical(other.ctaLink1, ctaLink1) || other.ctaLink1 == ctaLink1)&&(identical(other.ctaLink2, ctaLink2) || other.ctaLink2 == ctaLink2)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeHeroSlide&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.image, image) || other.image == image)&&(identical(other.video, video) || other.video == video)&&(identical(other.cta1, cta1) || other.cta1 == cta1)&&(identical(other.cta2, cta2) || other.cta2 == cta2)&&(identical(other.ctaLink1, ctaLink1) || other.ctaLink1 == ctaLink1)&&(identical(other.ctaLink2, ctaLink2) || other.ctaLink2 == ctaLink2)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.order, order) || other.order == order)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,image,video,cta1,cta2,ctaLink1,ctaLink2,durationSeconds);
+int get hashCode => Object.hash(runtimeType,id,title,description,image,video,cta1,cta2,ctaLink1,ctaLink2,durationSeconds,order,isActive);
 
 @override
 String toString() {
-  return 'HomeHeroSlide(id: $id, title: $title, description: $description, image: $image, video: $video, cta1: $cta1, cta2: $cta2, ctaLink1: $ctaLink1, ctaLink2: $ctaLink2, durationSeconds: $durationSeconds)';
+  return 'HomeHeroSlide(id: $id, title: $title, description: $description, image: $image, video: $video, cta1: $cta1, cta2: $cta2, ctaLink1: $ctaLink1, ctaLink2: $ctaLink2, durationSeconds: $durationSeconds, order: $order, isActive: $isActive)';
 }
 
 
@@ -4639,7 +5267,7 @@ abstract mixin class $HomeHeroSlideCopyWith<$Res>  {
   factory $HomeHeroSlideCopyWith(HomeHeroSlide value, $Res Function(HomeHeroSlide) _then) = _$HomeHeroSlideCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, String image, String video, String cta1, String cta2, String ctaLink1, String ctaLink2, int durationSeconds
+ String id, String title, String description, String image, String video, String cta1, String cta2, String ctaLink1, String ctaLink2, int durationSeconds, int order, bool isActive
 });
 
 
@@ -4656,7 +5284,7 @@ class _$HomeHeroSlideCopyWithImpl<$Res>
 
 /// Create a copy of HomeHeroSlide
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? image = null,Object? video = null,Object? cta1 = null,Object? cta2 = null,Object? ctaLink1 = null,Object? ctaLink2 = null,Object? durationSeconds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? image = null,Object? video = null,Object? cta1 = null,Object? cta2 = null,Object? ctaLink1 = null,Object? ctaLink2 = null,Object? durationSeconds = null,Object? order = null,Object? isActive = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -4668,7 +5296,9 @@ as String,cta2: null == cta2 ? _self.cta2 : cta2 // ignore: cast_nullable_to_non
 as String,ctaLink1: null == ctaLink1 ? _self.ctaLink1 : ctaLink1 // ignore: cast_nullable_to_non_nullable
 as String,ctaLink2: null == ctaLink2 ? _self.ctaLink2 : ctaLink2 // ignore: cast_nullable_to_non_nullable
 as String,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
-as int,
+as int,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -4753,10 +5383,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds,  int order,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeHeroSlide() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds);case _:
+return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds,_that.order,_that.isActive);case _:
   return orElse();
 
 }
@@ -4774,10 +5404,10 @@ return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds,  int order,  bool isActive)  $default,) {final _that = this;
 switch (_that) {
 case _HomeHeroSlide():
-return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds);case _:
+return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds,_that.order,_that.isActive);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4794,10 +5424,10 @@ return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  String image,  String video,  String cta1,  String cta2,  String ctaLink1,  String ctaLink2,  int durationSeconds,  int order,  bool isActive)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeHeroSlide() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds);case _:
+return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_that.cta1,_that.cta2,_that.ctaLink1,_that.ctaLink2,_that.durationSeconds,_that.order,_that.isActive);case _:
   return null;
 
 }
@@ -4809,7 +5439,7 @@ return $default(_that.id,_that.title,_that.description,_that.image,_that.video,_
 @JsonSerializable()
 
 class _HomeHeroSlide implements HomeHeroSlide {
-   _HomeHeroSlide({required this.id, required this.title, required this.description, required this.image, required this.video, required this.cta1, required this.cta2, required this.ctaLink1, required this.ctaLink2, required this.durationSeconds});
+   _HomeHeroSlide({required this.id, required this.title, required this.description, required this.image, required this.video, required this.cta1, required this.cta2, required this.ctaLink1, required this.ctaLink2, required this.durationSeconds, this.order = 0, this.isActive = true});
   factory _HomeHeroSlide.fromJson(Map<String, dynamic> json) => _$HomeHeroSlideFromJson(json);
 
 @override final  String id;
@@ -4822,6 +5452,8 @@ class _HomeHeroSlide implements HomeHeroSlide {
 @override final  String ctaLink1;
 @override final  String ctaLink2;
 @override final  int durationSeconds;
+@override@JsonKey() final  int order;
+@override@JsonKey() final  bool isActive;
 
 /// Create a copy of HomeHeroSlide
 /// with the given fields replaced by the non-null parameter values.
@@ -4836,16 +5468,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeHeroSlide&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.image, image) || other.image == image)&&(identical(other.video, video) || other.video == video)&&(identical(other.cta1, cta1) || other.cta1 == cta1)&&(identical(other.cta2, cta2) || other.cta2 == cta2)&&(identical(other.ctaLink1, ctaLink1) || other.ctaLink1 == ctaLink1)&&(identical(other.ctaLink2, ctaLink2) || other.ctaLink2 == ctaLink2)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeHeroSlide&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.image, image) || other.image == image)&&(identical(other.video, video) || other.video == video)&&(identical(other.cta1, cta1) || other.cta1 == cta1)&&(identical(other.cta2, cta2) || other.cta2 == cta2)&&(identical(other.ctaLink1, ctaLink1) || other.ctaLink1 == ctaLink1)&&(identical(other.ctaLink2, ctaLink2) || other.ctaLink2 == ctaLink2)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&(identical(other.order, order) || other.order == order)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,image,video,cta1,cta2,ctaLink1,ctaLink2,durationSeconds);
+int get hashCode => Object.hash(runtimeType,id,title,description,image,video,cta1,cta2,ctaLink1,ctaLink2,durationSeconds,order,isActive);
 
 @override
 String toString() {
-  return 'HomeHeroSlide(id: $id, title: $title, description: $description, image: $image, video: $video, cta1: $cta1, cta2: $cta2, ctaLink1: $ctaLink1, ctaLink2: $ctaLink2, durationSeconds: $durationSeconds)';
+  return 'HomeHeroSlide(id: $id, title: $title, description: $description, image: $image, video: $video, cta1: $cta1, cta2: $cta2, ctaLink1: $ctaLink1, ctaLink2: $ctaLink2, durationSeconds: $durationSeconds, order: $order, isActive: $isActive)';
 }
 
 
@@ -4856,7 +5488,7 @@ abstract mixin class _$HomeHeroSlideCopyWith<$Res> implements $HomeHeroSlideCopy
   factory _$HomeHeroSlideCopyWith(_HomeHeroSlide value, $Res Function(_HomeHeroSlide) _then) = __$HomeHeroSlideCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String description, String image, String video, String cta1, String cta2, String ctaLink1, String ctaLink2, int durationSeconds
+ String id, String title, String description, String image, String video, String cta1, String cta2, String ctaLink1, String ctaLink2, int durationSeconds, int order, bool isActive
 });
 
 
@@ -4873,7 +5505,7 @@ class __$HomeHeroSlideCopyWithImpl<$Res>
 
 /// Create a copy of HomeHeroSlide
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? image = null,Object? video = null,Object? cta1 = null,Object? cta2 = null,Object? ctaLink1 = null,Object? ctaLink2 = null,Object? durationSeconds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? image = null,Object? video = null,Object? cta1 = null,Object? cta2 = null,Object? ctaLink1 = null,Object? ctaLink2 = null,Object? durationSeconds = null,Object? order = null,Object? isActive = null,}) {
   return _then(_HomeHeroSlide(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -4885,7 +5517,9 @@ as String,cta2: null == cta2 ? _self.cta2 : cta2 // ignore: cast_nullable_to_non
 as String,ctaLink1: null == ctaLink1 ? _self.ctaLink1 : ctaLink1 // ignore: cast_nullable_to_non_nullable
 as String,ctaLink2: null == ctaLink2 ? _self.ctaLink2 : ctaLink2 // ignore: cast_nullable_to_non_nullable
 as String,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
-as int,
+as int,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

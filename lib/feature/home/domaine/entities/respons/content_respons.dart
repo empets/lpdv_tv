@@ -105,10 +105,48 @@ abstract class Intervenant with _$Intervenant {
     String? churchId,
     int? contentsCount,
     LibraryAuthor? libraryAuthor,
+    IntervenantChurch? church,
+    IntervenantSocials? socials,
   }) = _Intervenant;
 
   factory Intervenant.fromJson(Map<String, dynamic> json) =>
       _$IntervenantFromJson(json);
+}
+
+@freezed
+abstract class IntervenantChurch with _$IntervenantChurch {
+  factory IntervenantChurch({
+    required String id,
+    required String slug,
+    required String name,
+    String? description,
+    String? address,
+    String? city,
+    String? country,
+    String? pastorName,
+    String? phone,
+    String? email,
+    String? website,
+    double? latitude,
+    double? longitude,
+    String? photoUrl,
+  }) = _IntervenantChurch;
+
+  factory IntervenantChurch.fromJson(Map<String, dynamic> json) =>
+      _$IntervenantChurchFromJson(json);
+}
+
+@freezed
+abstract class IntervenantSocials with _$IntervenantSocials {
+  factory IntervenantSocials({
+    String? facebook,
+    String? twitter,
+    String? youtube,
+    String? instagram,
+  }) = _IntervenantSocials;
+
+  factory IntervenantSocials.fromJson(Map<String, dynamic> json) =>
+      _$IntervenantSocialsFromJson(json);
 }
 
 @freezed
@@ -245,6 +283,8 @@ abstract class HomeHeroSlide with _$HomeHeroSlide {
     required String ctaLink1,
     required String ctaLink2,
     required int durationSeconds,
+    @Default(0) int order,
+    @Default(true) bool isActive,
   }) = _HomeHeroSlide;
 
   factory HomeHeroSlide.fromJson(Map<String, dynamic> json) =>

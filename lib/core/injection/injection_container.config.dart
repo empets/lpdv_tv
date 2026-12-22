@@ -58,6 +58,34 @@ import '../../feature/content-view/domaine/usecase/record_content_view_usecase.d
     as _i885;
 import '../../feature/content-view/presentation/bloc/content_view_bloc.dart'
     as _i23;
+import '../../feature/contents/data/remote_service/contents_remote_service.dart'
+    as _i51;
+import '../../feature/contents/data/remote_service/contents_remote_service_impl.dart'
+    as _i255;
+import '../../feature/contents/data/repository/contents_repository_impl.dart'
+    as _i520;
+import '../../feature/contents/domaine/repository/contents_repository.dart'
+    as _i406;
+import '../../feature/contents/domaine/usecase/get_contents_usecase.dart'
+    as _i217;
+import '../../feature/contents/domaine/usecase/search_contents_usecase.dart'
+    as _i960;
+import '../../feature/contents/presentation/bloc/content_search_bloc.dart'
+    as _i341;
+import '../../feature/contents/presentation/bloc/contents_catalog_bloc.dart'
+    as _i8;
+import '../../feature/favorites/data/remote_service/favorites_remote_service.dart'
+    as _i935;
+import '../../feature/favorites/data/remote_service/favorites_remote_service_impl.dart'
+    as _i49;
+import '../../feature/favorites/data/repository/favorites_repository_impl.dart'
+    as _i271;
+import '../../feature/favorites/domaine/repository/favorites_repository.dart'
+    as _i650;
+import '../../feature/favorites/domaine/usecase/content_favorite_usecases.dart'
+    as _i200;
+import '../../feature/favorites/presentation/bloc/content_favorite_bloc.dart'
+    as _i667;
 import '../../feature/feature_update/data/local_service/feature_update_seen_storage.dart'
     as _i790;
 import '../../feature/feature_update/data/remote_service/feature_update_remote_service.dart'
@@ -84,12 +112,14 @@ import '../../feature/home/domaine/usecase/authen_register_usecase.dart'
     as _i707;
 import '../../feature/home/domaine/usecase/get_categorie_content_by_idorslug_usecase.dart'
     as _i130;
+import '../../feature/home/domaine/usecase/get_emissions_usecase.dart' as _i231;
 import '../../feature/home/domaine/usecase/get_home_hero_slides_usecase.dart'
     as _i462;
 import '../../feature/home/domaine/usecase/get_popular_contents_usecase.dart'
     as _i766;
 import '../../feature/home/domaine/usecase/get_upcoming_events_usecase.dart'
     as _i100;
+import '../../feature/home/presentation/bloc/emissions_bloc.dart' as _i658;
 import '../../feature/home/presentation/bloc/get_categorie_by_idorslug_bloc.dart'
     as _i76;
 import '../../feature/home/presentation/bloc/home_bloc.dart' as _i292;
@@ -97,6 +127,24 @@ import '../../feature/home/presentation/bloc/live_stream_bloc.dart' as _i1050;
 import '../../feature/home/presentation/bloc/popular_content_bloc.dart'
     as _i417;
 import '../../feature/home/presentation/bloc/upcoming_event_bloc.dart' as _i116;
+import '../../feature/intervenants/data/remote_service/intervenants_remote_service.dart'
+    as _i593;
+import '../../feature/intervenants/data/remote_service/intervenants_remote_service_impl.dart'
+    as _i428;
+import '../../feature/intervenants/data/repository/intervenants_repository_impl.dart'
+    as _i1064;
+import '../../feature/intervenants/domaine/repository/intervenants_repository.dart'
+    as _i607;
+import '../../feature/intervenants/domaine/usecase/get_intervenant_usecase.dart'
+    as _i568;
+import '../../feature/intervenants/domaine/usecase/get_intervenants_usecase.dart'
+    as _i987;
+import '../../feature/intervenants/presentation/bloc/home_intervenants_bloc.dart'
+    as _i958;
+import '../../feature/intervenants/presentation/bloc/intervenant_contents_bloc.dart'
+    as _i828;
+import '../../feature/intervenants/presentation/bloc/intervenant_detail_bloc.dart'
+    as _i181;
 import '../../feature/library/data/remote_service/library_remote_service.dart'
     as _i136;
 import '../../feature/library/data/remote_service/library_remote_service_impl.dart'
@@ -115,6 +163,8 @@ import '../../feature/library/domaine/usecase/get_shelf_usecase.dart' as _i745;
 import '../../feature/library/presentation/bloc/book_detail_bloc.dart' as _i421;
 import '../../feature/library/presentation/bloc/book_download_bloc.dart'
     as _i1041;
+import '../../feature/library/presentation/bloc/library_browse_bloc.dart'
+    as _i364;
 import '../../feature/library/presentation/bloc/library_catalog_bloc.dart'
     as _i93;
 import '../../feature/live/data/remote_service/live_remote_service.dart'
@@ -215,6 +265,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i287.AppVersionNodeReader(),
     );
     gh.lazySingleton<_i811.StoreLauncher>(() => const _i811.StoreLauncher());
+    gh.lazySingleton<_i935.FavoritesRemoteService>(
+      () => _i49.FavoritesRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i1002.ProfileRemoteService>(
       () => _i496.ProfileRemoteServiceImpl(gh<_i519.Client>()),
     );
@@ -250,17 +303,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i140.LiveRemoteService>(
       () => _i470.LiveRemoteServiceImpl(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i593.IntervenantsRemoteService>(
+      () => _i428.IntervenantsRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i32.AuthTokenStorage>(
       () => _i32.AuthTokenStorage(storage: gh<_i558.FlutterSecureStorage>()),
     );
     gh.lazySingleton<_i770.ContentViewRemoteService>(
       () => _i1002.ContentViewRemoteServiceImpl(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i51.ContentsRemoteService>(
+      () => _i255.ContentsRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i503.AuthRepository>(
       () => _i648.AuthRepositoryImpl(
         gh<_i455.AuthRemoteServiceRepository>(),
         gh<_i32.AuthTokenStorage>(),
       ),
+    );
+    gh.lazySingleton<_i650.FavoritesRepository>(
+      () => _i271.FavoritesRepositoryImpl(gh<_i935.FavoritesRemoteService>()),
     );
     gh.lazySingleton<_i975.NotificationRepository>(
       () => _i253.NotificationRepositoryImpl(
@@ -276,8 +338,24 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i466.AppVersionRemoteService>(
       () => _i644.AppVersionRemoteServiceImpl(gh<_i287.AppVersionNodeReader>()),
     );
+    gh.lazySingleton<_i200.GetContentCollectionsUsecase>(
+      () => _i200.GetContentCollectionsUsecase(gh<_i650.FavoritesRepository>()),
+    );
+    gh.lazySingleton<_i200.AddFavoriteUsecase>(
+      () => _i200.AddFavoriteUsecase(gh<_i650.FavoritesRepository>()),
+    );
+    gh.lazySingleton<_i200.RemoveFavoriteUsecase>(
+      () => _i200.RemoveFavoriteUsecase(gh<_i650.FavoritesRepository>()),
+    );
     gh.lazySingleton<_i533.HomeRepository>(
       () => _i435.HomeRepositoryImpl(gh<_i362.HomeRemoteService>()),
+    );
+    gh.factory<_i667.ContentFavoriteBloc>(
+      () => _i667.ContentFavoriteBloc(
+        getContentCollections: gh<_i200.GetContentCollectionsUsecase>(),
+        addFavorite: gh<_i200.AddFavoriteUsecase>(),
+        removeFavorite: gh<_i200.RemoveFavoriteUsecase>(),
+      ),
     );
     gh.lazySingleton<_i423.ProfileRepository>(
       () => _i681.ProfileRepositoryImpl(gh<_i1002.ProfileRemoteService>()),
@@ -307,8 +385,20 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i222.MarkFeatureUpdateSeenUsecase(gh<_i1.FeatureUpdateRepository>()),
     );
+    gh.lazySingleton<_i607.IntervenantsRepository>(
+      () => _i1064.IntervenantsRepositoryImpl(
+        gh<_i593.IntervenantsRemoteService>(),
+      ),
+    );
     gh.lazySingleton<_i999.AppVersionRepository>(
       () => _i555.AppVersionRepositoryImpl(gh<_i466.AppVersionRemoteService>()),
+    );
+    gh.lazySingleton<_i406.ContentsRepository>(
+      () => _i520.ContentsRepositoryImpl(gh<_i51.ContentsRemoteService>()),
+    );
+    gh.factory<_i364.LibraryBrowseBloc>(
+      () =>
+          _i364.LibraryBrowseBloc(getBooksUsecase: gh<_i333.GetBooksUsecase>()),
     );
     gh.lazySingleton<_i797.LiveRepository>(
       () => _i408.LiveRepositoryImpl(gh<_i140.LiveRemoteService>()),
@@ -425,8 +515,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i421.BookDetailBloc>(
       () => _i421.BookDetailBloc(getBookUsecase: gh<_i1028.GetBookUsecase>()),
     );
+    gh.lazySingleton<_i568.GetIntervenantUsecase>(
+      () => _i568.GetIntervenantUsecase(gh<_i607.IntervenantsRepository>()),
+    );
+    gh.lazySingleton<_i987.GetIntervenantsUsecase>(
+      () => _i987.GetIntervenantsUsecase(gh<_i607.IntervenantsRepository>()),
+    );
     gh.factory<_i734.LogoutBloc>(
       () => _i734.LogoutBloc(logoutUsecase: gh<_i946.AuthenLogoutUsecase>()),
+    );
+    gh.lazySingleton<_i217.GetContentsUsecase>(
+      () => _i217.GetContentsUsecase(gh<_i406.ContentsRepository>()),
+    );
+    gh.lazySingleton<_i960.SearchContentsUsecase>(
+      () => _i960.SearchContentsUsecase(gh<_i406.ContentsRepository>()),
     );
     gh.factory<_i93.LibraryCatalogBloc>(
       () => _i93.LibraryCatalogBloc(
@@ -441,6 +543,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i130.GetCategoriesContentsByIdSlugUsecase(
         gh<_i533.HomeRepository>(),
       ),
+    );
+    gh.lazySingleton<_i231.GetEmissionsUsecase>(
+      () => _i231.GetEmissionsUsecase(gh<_i533.HomeRepository>()),
     );
     gh.lazySingleton<_i462.GetHomeHeroSlidesUsecase>(
       () => _i462.GetHomeHeroSlidesUsecase(gh<_i533.HomeRepository>()),
@@ -475,6 +580,11 @@ extension GetItInjectableX on _i174.GetIt {
         sendLiveChatMessageUsecase: gh<_i595.SendLiveChatMessageUsecase>(),
       ),
     );
+    gh.factory<_i181.IntervenantDetailBloc>(
+      () => _i181.IntervenantDetailBloc(
+        getIntervenantUsecase: gh<_i568.GetIntervenantUsecase>(),
+      ),
+    );
     gh.factory<_i76.GetCategoriContentByIdOrSlugBloc>(
       () => _i76.GetCategoriContentByIdOrSlugBloc(
         getCategoriesContentsByIdSlugUsecase:
@@ -491,10 +601,25 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i885.RecordContentViewUsecase>(
       () => _i885.RecordContentViewUsecase(gh<_i212.ContentViewRepository>()),
     );
+    gh.factory<_i341.ContentSearchBloc>(
+      () => _i341.ContentSearchBloc(
+        searchContentsUsecase: gh<_i960.SearchContentsUsecase>(),
+      ),
+    );
     gh.factory<_i483.LiveStreamsBloc>(
       () => _i483.LiveStreamsBloc(
         getLiveStreamsUsecase: gh<_i791.GetLiveStreamsUsecase>(),
         getLiveViewerCountsUsecase: gh<_i367.GetLiveViewerCountsUsecase>(),
+      ),
+    );
+    gh.factory<_i8.ContentsCatalogBloc>(
+      () => _i8.ContentsCatalogBloc(
+        getContentsUsecase: gh<_i217.GetContentsUsecase>(),
+      ),
+    );
+    gh.factory<_i828.IntervenantContentsBloc>(
+      () => _i828.IntervenantContentsBloc(
+        getContentsUsecase: gh<_i217.GetContentsUsecase>(),
       ),
     );
     gh.factory<_i1050.LiveStreamBloc>(
@@ -507,9 +632,19 @@ extension GetItInjectableX on _i174.GetIt {
         getPopularContentsUsecase: gh<_i766.GetPopularContentsUsecase>(),
       ),
     );
+    gh.factory<_i958.HomeIntervenantsBloc>(
+      () => _i958.HomeIntervenantsBloc(
+        getIntervenantsUsecase: gh<_i987.GetIntervenantsUsecase>(),
+      ),
+    );
     gh.factory<_i116.UpcomingEventBloc>(
       () => _i116.UpcomingEventBloc(
         getUpcomingEventsUsecase: gh<_i100.GetUpcomingEventsUsecase>(),
+      ),
+    );
+    gh.factory<_i658.EmissionsBloc>(
+      () => _i658.EmissionsBloc(
+        getEmissionsUsecase: gh<_i231.GetEmissionsUsecase>(),
       ),
     );
     gh.factory<_i617.AppVersionBloc>(

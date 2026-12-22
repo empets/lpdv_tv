@@ -48,7 +48,21 @@ class HomeRepositoryImpl implements HomeRepository {
   Future<Either<Failure, List<HomeHeroSlide>>> getSlides() async {
     return handlerRequestMapToDomain(
       request: () => _remoteService.getSlides(),
-      mapping: (models) => models.map(HomeHeroSlideModel.toDomain).toList(),
+      mapping: (models) {
+        final slides = models
+            .map(HomeHeroSlideModel.toDomain)
+            .where((slide) => slide.isActive)
+            .toList()
+          ..sort((a, b) => a.order.compareTo(b.order));
+        return slides;
+      },
     );
   }
+
+  @override
+  Future<Either<Failure, List<Emission>>> getEmissions() =>
+      handlerRequestMapToDomain(
+        request: () => _remoteService.getEmissions(),
+        mapping: (models) => models.map(EmissionModel.toDomain).toList(),
+      );
 }

@@ -249,9 +249,17 @@ class $AssetsImagesNavigatorGen {
   SvgGenImage get iconArrowLeft =>
       const SvgGenImage('assets/images/navigator/icon_arrow_left_.svg');
 
+  /// File path: assets/images/navigator/icon_calendar.svg
+  SvgGenImage get iconCalendar =>
+      const SvgGenImage('assets/images/navigator/icon_calendar.svg');
+
   /// File path: assets/images/navigator/icon_contact_support.svg
   SvgGenImage get iconContactSupport =>
       const SvgGenImage('assets/images/navigator/icon_contact_support.svg');
+
+  /// File path: assets/images/navigator/icon_filter.svg
+  SvgGenImage get iconFilter =>
+      const SvgGenImage('assets/images/navigator/icon_filter.svg');
 
   /// File path: assets/images/navigator/icon_home-13.svg
   SvgGenImage get iconHome13 =>
@@ -280,7 +288,9 @@ class $AssetsImagesNavigatorGen {
     iconsInternetSearch,
     arrowBack,
     iconArrowLeft,
+    iconCalendar,
     iconContactSupport,
+    iconFilter,
     iconHome13,
     iconHome03,
     iconLiveStreaming,

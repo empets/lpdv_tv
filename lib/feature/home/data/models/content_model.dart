@@ -183,6 +183,8 @@ abstract class IntervenantModel with _$IntervenantModel {
     String? churchId,
     int? contentsCount,
     LibraryAuthorModel? libraryAuthor,
+    IntervenantChurchModel? church,
+    IntervenantSocialsModel? socials,
   }) = _IntervenantModel;
 
   factory IntervenantModel.fromJson(Map<String, dynamic> json) =>
@@ -209,6 +211,76 @@ abstract class IntervenantModel with _$IntervenantModel {
       libraryAuthor: model.libraryAuthor != null
           ? LibraryAuthorModel.toDomain(model.libraryAuthor!)
           : null,
+      church: model.church != null
+          ? IntervenantChurchModel.toDomain(model.church!)
+          : null,
+      socials: model.socials != null
+          ? IntervenantSocialsModel.toDomain(model.socials!)
+          : null,
+    );
+  }
+}
+
+@freezed
+abstract class IntervenantChurchModel with _$IntervenantChurchModel {
+  factory IntervenantChurchModel({
+    String? id,
+    String? slug,
+    String? name,
+    String? description,
+    String? address,
+    String? city,
+    String? country,
+    String? pastorName,
+    String? phone,
+    String? email,
+    String? website,
+    double? latitude,
+    double? longitude,
+    String? photoUrl,
+  }) = _IntervenantChurchModel;
+
+  factory IntervenantChurchModel.fromJson(Map<String, dynamic> json) =>
+      _$IntervenantChurchModelFromJson(json);
+
+  static IntervenantChurch toDomain(IntervenantChurchModel model) {
+    return IntervenantChurch(
+      id: model.id.getOrEmpty(),
+      slug: model.slug.getOrEmpty(),
+      name: model.name.getOrEmpty(),
+      description: model.description,
+      address: model.address,
+      city: model.city,
+      country: model.country,
+      pastorName: model.pastorName,
+      phone: model.phone,
+      email: model.email,
+      website: model.website,
+      latitude: model.latitude,
+      longitude: model.longitude,
+      photoUrl: model.photoUrl,
+    );
+  }
+}
+
+@freezed
+abstract class IntervenantSocialsModel with _$IntervenantSocialsModel {
+  factory IntervenantSocialsModel({
+    String? facebook,
+    String? twitter,
+    String? youtube,
+    String? instagram,
+  }) = _IntervenantSocialsModel;
+
+  factory IntervenantSocialsModel.fromJson(Map<String, dynamic> json) =>
+      _$IntervenantSocialsModelFromJson(json);
+
+  static IntervenantSocials toDomain(IntervenantSocialsModel model) {
+    return IntervenantSocials(
+      facebook: model.facebook,
+      twitter: model.twitter,
+      youtube: model.youtube,
+      instagram: model.instagram,
     );
   }
 }
@@ -444,13 +516,15 @@ abstract class HomeHeroSlideModel with _$HomeHeroSlideModel {
     required String? id,
     required String? title,
     required String? description,
-    required String? image,
-    required String? video,
-    required String? cta1,
-    required String? cta2,
-    required String? ctaLink1,
-    required String? ctaLink2,
+    @JsonKey(name: 'imageUrl') required String? image,
+    @JsonKey(name: 'videoUrl') required String? video,
+    @JsonKey(name: 'cta1Label') required String? cta1,
+    @JsonKey(name: 'cta2Label') required String? cta2,
+    @JsonKey(name: 'cta1Link') required String? ctaLink1,
+    @JsonKey(name: 'cta2Link') required String? ctaLink2,
     required int? durationSeconds,
+    required int? order,
+    required bool? isActive,
   }) = _HomeHeroSlideModel;
 
   factory HomeHeroSlideModel.fromJson(Map<String, dynamic> json) =>
@@ -468,6 +542,8 @@ abstract class HomeHeroSlideModel with _$HomeHeroSlideModel {
       ctaLink1: model.ctaLink1.getOrEmpty(),
       ctaLink2: model.ctaLink2.getOrEmpty(),
       durationSeconds: model.durationSeconds.getOrEmpty(),
+      order: model.order ?? 0,
+      isActive: model.isActive ?? true,
     );
   }
 }

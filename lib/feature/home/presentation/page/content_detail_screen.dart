@@ -4,18 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/event/categorie_event.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
+import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/media/app_video_player.dart';
+import 'package:lpdv_tv/feature/favorites/presentation/bloc/content_favorite_bloc.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
 import 'package:lpdv_tv/feature/home/domaine/usecase/get_categorie_content_by_idorslug_usecase.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/get_categorie_by_idorslug_bloc.dart';
-import 'package:lpdv_tv/feature/home/presentation/page/widget/custome_moove_player.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 
 /// Écran de détail d'un contenu du catalogue.
@@ -35,7 +37,7 @@ class ContentDetailScreen extends StatefulWidget {
 class _ContentDetailScreenState extends State<ContentDetailScreen> {
   final ScrollController _scrollController = ScrollController();
   late Content _currentContent;
-  YoutubePlayerController? _youtubeController;
+  late final ContentFavoriteBloc _favoriteBloc;
   bool _showVideo = false;
   bool _showAudio = false;
 
@@ -47,24 +49,18 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   void initState() {
     super.initState();
     _currentContent = widget.content;
+    _favoriteBloc = getIt<ContentFavoriteBloc>()
+      ..add(LoadContentFavoriteEvent(_currentContent.id));
   }
 
   @override
   void dispose() {
-    _youtubeController?.dispose();
+    _favoriteBloc.close();
     _scrollController.dispose();
     super.dispose();
   }
 
   void _startVideo() {
-    final videoId = _youtubeVideoId(content.videoUrl);
-    if (videoId != null) {
-      _youtubeController?.dispose();
-      _youtubeController = YoutubePlayerController(
-        initialVideoId: videoId,
-        flags: const YoutubePlayerFlags(autoPlay: true),
-      );
-    }
     setState(() {
       _showVideo = true;
       _showAudio = false;
@@ -84,19 +80,12 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   }
 
   void _playContent(Content next) {
-    final oldController = _youtubeController;
-    oldController?.pause();
-    _youtubeController = null;
     setState(() {
       _currentContent = next;
       _showVideo = false;
       _showAudio = false;
     });
-    if (oldController != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        oldController.dispose();
-      });
-    }
+    _favoriteBloc.add(LoadContentFavoriteEvent(next.id));
     final hasVideo = next.videoUrl?.trim().isNotEmpty == true;
     final hasAudio = next.audioUrl?.trim().isNotEmpty == true;
     if (hasVideo) {
@@ -110,60 +99,15 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   }
 
   void _stopVideo() {
-    _youtubeController?.pause();
     setState(() => _showVideo = false);
   }
 
   void _toggleAudio() {
     final start = !_showAudio;
-    if (start) {
-      _youtubeController?.pause();
-    }
     setState(() {
       _showAudio = start;
       if (start) _showVideo = false;
     });
-  }
-
-  String? _youtubeVideoId(String? rawUrl) {
-    final value = rawUrl?.trim();
-    if (value == null || value.isEmpty) return null;
-
-    final uri = Uri.tryParse(value);
-    if (uri == null) return null;
-
-    final host = uri.host.toLowerCase();
-    if (host.contains('youtu.be')) {
-      final id = uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
-      return _validYoutubeId(id);
-    }
-
-    if (!host.contains('youtube.com') &&
-        !host.contains('youtube-nocookie.com')) {
-      return null;
-    }
-
-    final queryId = uri.queryParameters['v'];
-    if (queryId != null) return _validYoutubeId(queryId);
-
-    if (uri.pathSegments.length >= 2) {
-      final first = uri.pathSegments.first;
-      if (first == 'embed' ||
-          first == 'shorts' ||
-          first == 'live' ||
-          first == 'v') {
-        return _validYoutubeId(uri.pathSegments[1]);
-      }
-    }
-
-    return null;
-  }
-
-  String? _validYoutubeId(String? id) {
-    if (id == null) return null;
-    final clean = id.split('&').first.split('?').first.trim();
-    if (clean.length != 11) return null;
-    return clean;
   }
 
   List<Content> getPredicatorList() {
@@ -183,16 +127,33 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
 
-    return BlocProvider(
-      create: (context) => GetCategoriContentByIdOrSlugBloc(
-        getCategoriesContentsByIdSlugUsecase:
-            getIt<GetCategoriesContentsByIdSlugUsecase>(),
-      )..add(CategorieContentEvent.fetchContent(content.id)),
-      child: Scaffold(
-        backgroundColor: palette.canvas,
-        body: SafeArea(
-          child: Stack(
-            children: [
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => GetCategoriContentByIdOrSlugBloc(
+            getCategoriesContentsByIdSlugUsecase:
+                getIt<GetCategoriesContentsByIdSlugUsecase>(),
+          )..add(CategorieContentEvent.fetchContent(content.id)),
+        ),
+        BlocProvider<ContentFavoriteBloc>.value(value: _favoriteBloc),
+      ],
+      child: BlocListener<ContentFavoriteBloc, ContentFavoriteState>(
+        listener: (context, state) {
+          final error = state.error;
+          if (error != null) {
+            AppAlert.showError(context, error, showOnTop: true);
+          }
+        },
+        child: Scaffold(
+          backgroundColor: palette.canvas,
+          appBar: AppBar(
+            backgroundColor: palette.canvas,
+            leading: AppBackNavigator(),
+          ),
+          body: SafeArea(
+            top: true,
+            child: Stack(
+              children: [
               SingleChildScrollView(
                 controller: _scrollController,
                 padding: EdgeInsets.only(bottom: 32.h),
@@ -344,18 +305,73 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                   ],
                 ),
               ),
+              // Positioned(
+              //   // top: paddingTop - 0.h,
+              //   top: 9.h,
+              //   left: 16.w,
+              //   child: _RoundIconButton(
+              //     icon: Icons.arrow_back_rounded,
+              //     onTap: () => Navigator.of(context).pop(),
+              //   ),
+              // ),
               Positioned(
-                // top: paddingTop - 0.h,
                 top: 9.h,
-                left: 16.w,
-                child: _RoundIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: () => Navigator.of(context).pop(),
+                right: 16.w,
+                child: BlocBuilder<ContentFavoriteBloc, ContentFavoriteState>(
+                  builder: (context, state) {
+                    final busy = state.isLoading || state.isUpdating;
+                    final tooltip = state.isFavorite
+                        ? 'Retirer des favoris'
+                        : 'Ajouter aux favoris';
+                    return Tooltip(
+                      message: tooltip,
+                      child: Semantics(
+                        button: true,
+                        enabled: !busy,
+                        label: tooltip,
+                        child: Material(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          shape: const CircleBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: const ValueKey('favorite_button'),
+                            onTap: busy
+                                ? null
+                                : () => _favoriteBloc.add(
+                                    ToggleContentFavoriteEvent(content.id),
+                                  ),
+                            child: Padding(
+                              padding: EdgeInsets.all(10.w),
+                              child: busy
+                                  ? SizedBox(
+                                      width: 20.sp,
+                                      height: 20.sp,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: MyColors.primaryWhite,
+                                      ),
+                                    )
+                                  : Icon(
+                                      state.isFavorite
+                                          ? Icons.favorite_rounded
+                                          : Icons.favorite_border_rounded,
+                                      color: state.isFavorite
+                                          ? MyColors.primaryOrange
+                                          : MyColors.primaryWhite,
+                                      size: 20.sp,
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -411,20 +427,10 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   }
 
   Widget _buildPlayer() {
-    final controller = _youtubeController;
-    if (controller != null) {
-      return YoutubePlayer(
-        controller: controller,
-        aspectRatio: 16 / 9,
-        showVideoProgressIndicator: true,
-        progressIndicatorColor: MyColors.primaryOrange,
-      );
-    }
-
     return Container(
       width: double.infinity,
       color: Colors.black,
-      child: CustomVideoPlayer(
+      child: AppVideoPlayer(
         key: ValueKey(content.id),
         url: content.videoUrl!,
         title: content.title,
@@ -677,6 +683,7 @@ class _MetaItem extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
+        
       ],
     );
   }

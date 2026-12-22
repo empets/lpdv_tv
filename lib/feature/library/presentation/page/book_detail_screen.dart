@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
@@ -40,6 +41,10 @@ class BookDetailScreen extends StatelessWidget {
       ],
       child: Scaffold(
         backgroundColor: MyPalette.of(context).canvas,
+        appBar: AppBar(
+          backgroundColor: MyPalette.of(context).canvas,
+          leading: AppBackNavigator(),
+        ),
         body: SafeArea(
           child: BlocListener<BookDownloadBloc, ApiState<SignedDownload>>(
             listener: (context, state) async {
@@ -209,26 +214,26 @@ class _BookDetailBody extends StatelessWidget {
             ],
           ),
         ),
-        Positioned(
-          top: 9.h,
-          left: 16.w,
-          child: Material(
-            color: Colors.black.withValues(alpha: 0.35),
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => Navigator.of(context).pop(),
-              child: Padding(
-                padding: EdgeInsets.all(10.w),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  color: MyColors.primaryWhite,
-                  size: 20.sp,
-                ),
-              ),
-            ),
-          ),
-        ),
+        // Positioned(
+        //   top: 9.h,
+        //   left: 16.w,
+        //   child: Material(
+        //     color: Colors.black.withValues(alpha: 0.35),
+        //     shape: const CircleBorder(),
+        //     clipBehavior: Clip.antiAlias,
+        //     child: InkWell(
+        //       onTap: () => Navigator.of(context).pop(),
+        //       child: Padding(
+        //         padding: EdgeInsets.all(10.w),
+        //         child: Icon(
+        //           Icons.arrow_back_rounded,
+        //           color: MyColors.primaryWhite,
+        //           size: 20.sp,
+        //         ),
+        //       ),
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }

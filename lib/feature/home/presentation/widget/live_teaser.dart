@@ -19,7 +19,7 @@ class LiveTeaser extends StatelessWidget {
     final palette = MyPalette.of(context);
     if (!isLive) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(12.w, 20.h, 12.w, 0),
+        padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 0),
         child: Container(
           padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
@@ -30,8 +30,7 @@ class LiveTeaser extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 40.r,
-                height: 40.r,
+                padding: EdgeInsets.all(5.w),
                 decoration: BoxDecoration(
                   color: palette.muted.withValues(alpha: 0.18),
                   shape: BoxShape.circle,

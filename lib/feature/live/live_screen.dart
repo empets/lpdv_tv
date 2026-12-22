@@ -10,8 +10,8 @@ import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
 import 'package:lpdv_tv/core/storage/auth_token_storage.dart';
+import 'package:lpdv_tv/core/media/app_video_player.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/video_player_screen.dart';
-import 'package:lpdv_tv/feature/home/presentation/page/widget/custome_moove_player.dart';
 import 'package:lpdv_tv/feature/live/domaine/entities/live_catalog.dart';
 import 'package:lpdv_tv/feature/live/domaine/entities/live_stream.dart';
 import 'package:lpdv_tv/feature/live/presentation/bloc/live_reminders_bloc.dart';
@@ -287,7 +287,7 @@ class _LiveSreenState extends State<LiveSreen> {
     if (isExternalLiveStreamUrl(live.streamUrl)) {
       return _ExternalLivePlayer(key: ValueKey(live.id), url: live.streamUrl);
     }
-    return CustomVideoPlayer(
+    return AppVideoPlayer(
       key: ValueKey(live.id),
       isLive: true,
       url: live.streamUrl,

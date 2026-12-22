@@ -165,6 +165,12 @@ _Intervenant _$IntervenantFromJson(Map<String, dynamic> json) => _Intervenant(
   libraryAuthor: json['libraryAuthor'] == null
       ? null
       : LibraryAuthor.fromJson(json['libraryAuthor'] as Map<String, dynamic>),
+  church: json['church'] == null
+      ? null
+      : IntervenantChurch.fromJson(json['church'] as Map<String, dynamic>),
+  socials: json['socials'] == null
+      ? null
+      : IntervenantSocials.fromJson(json['socials'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$IntervenantToJson(_Intervenant instance) =>
@@ -184,6 +190,60 @@ Map<String, dynamic> _$IntervenantToJson(_Intervenant instance) =>
       'churchId': instance.churchId,
       'contentsCount': instance.contentsCount,
       'libraryAuthor': instance.libraryAuthor,
+      'church': instance.church,
+      'socials': instance.socials,
+    };
+
+_IntervenantChurch _$IntervenantChurchFromJson(Map<String, dynamic> json) =>
+    _IntervenantChurch(
+      id: json['id'] as String,
+      slug: json['slug'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String?,
+      address: json['address'] as String?,
+      city: json['city'] as String?,
+      country: json['country'] as String?,
+      pastorName: json['pastorName'] as String?,
+      phone: json['phone'] as String?,
+      email: json['email'] as String?,
+      website: json['website'] as String?,
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      photoUrl: json['photoUrl'] as String?,
+    );
+
+Map<String, dynamic> _$IntervenantChurchToJson(_IntervenantChurch instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'slug': instance.slug,
+      'name': instance.name,
+      'description': instance.description,
+      'address': instance.address,
+      'city': instance.city,
+      'country': instance.country,
+      'pastorName': instance.pastorName,
+      'phone': instance.phone,
+      'email': instance.email,
+      'website': instance.website,
+      'latitude': instance.latitude,
+      'longitude': instance.longitude,
+      'photoUrl': instance.photoUrl,
+    };
+
+_IntervenantSocials _$IntervenantSocialsFromJson(Map<String, dynamic> json) =>
+    _IntervenantSocials(
+      facebook: json['facebook'] as String?,
+      twitter: json['twitter'] as String?,
+      youtube: json['youtube'] as String?,
+      instagram: json['instagram'] as String?,
+    );
+
+Map<String, dynamic> _$IntervenantSocialsToJson(_IntervenantSocials instance) =>
+    <String, dynamic>{
+      'facebook': instance.facebook,
+      'twitter': instance.twitter,
+      'youtube': instance.youtube,
+      'instagram': instance.instagram,
     };
 
 _IntervenantTranslations _$IntervenantTranslationsFromJson(
@@ -378,6 +438,8 @@ _HomeHeroSlide _$HomeHeroSlideFromJson(Map<String, dynamic> json) =>
       ctaLink1: json['ctaLink1'] as String,
       ctaLink2: json['ctaLink2'] as String,
       durationSeconds: (json['durationSeconds'] as num).toInt(),
+      order: (json['order'] as num?)?.toInt() ?? 0,
+      isActive: json['isActive'] as bool? ?? true,
     );
 
 Map<String, dynamic> _$HomeHeroSlideToJson(_HomeHeroSlide instance) =>
@@ -392,4 +454,6 @@ Map<String, dynamic> _$HomeHeroSlideToJson(_HomeHeroSlide instance) =>
       'ctaLink1': instance.ctaLink1,
       'ctaLink2': instance.ctaLink2,
       'durationSeconds': instance.durationSeconds,
+      'order': instance.order,
+      'isActive': instance.isActive,
     };

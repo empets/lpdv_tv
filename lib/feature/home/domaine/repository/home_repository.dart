@@ -20,4 +20,7 @@ abstract class HomeRepository {
 
   /// Slides de la page d'accueil
   Future<Either<Failure, List<HomeHeroSlide>>> getSlides();
+
+  /// Émissions (`GET /emissions`).
+  Future<Either<Failure, List<Emission>>> getEmissions();
 }

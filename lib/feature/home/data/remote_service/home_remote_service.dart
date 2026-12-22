@@ -18,4 +18,7 @@ abstract class HomeRemoteService {
 
   /// Slides hero (`GET /slides`).
   Future<ApiResult<List<HomeHeroSlideModel>>> getSlides();
+
+  /// Émissions (`GET /emissions`).
+  Future<ApiResult<List<EmissionModel>>> getEmissions();
 }

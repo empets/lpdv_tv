@@ -152,34 +152,41 @@ Map<String, dynamic> _$CategoryTranslationsModelToJson(
   'description': instance.description,
 };
 
-_IntervenantModel _$IntervenantModelFromJson(Map<String, dynamic> json) =>
-    _IntervenantModel(
-      id: json['id'] as String?,
-      name: json['name'] as String?,
-      slug: json['slug'] as String?,
-      title: json['title'] as String?,
-      roles: (json['roles'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-      bio: json['bio'] as String?,
-      translations: json['translations'] == null
-          ? null
-          : IntervenantTranslationsModel.fromJson(
-              json['translations'] as Map<String, dynamic>,
-            ),
-      photoUrl: json['photoUrl'] as String?,
-      coverUrl: json['coverUrl'] as String?,
-      email: json['email'] as String?,
-      phone: json['phone'] as String?,
-      website: json['website'] as String?,
-      churchId: json['churchId'] as String?,
-      contentsCount: (json['contentsCount'] as num?)?.toInt(),
-      libraryAuthor: json['libraryAuthor'] == null
-          ? null
-          : LibraryAuthorModel.fromJson(
-              json['libraryAuthor'] as Map<String, dynamic>,
-            ),
-    );
+_IntervenantModel _$IntervenantModelFromJson(
+  Map<String, dynamic> json,
+) => _IntervenantModel(
+  id: json['id'] as String?,
+  name: json['name'] as String?,
+  slug: json['slug'] as String?,
+  title: json['title'] as String?,
+  roles: (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList(),
+  bio: json['bio'] as String?,
+  translations: json['translations'] == null
+      ? null
+      : IntervenantTranslationsModel.fromJson(
+          json['translations'] as Map<String, dynamic>,
+        ),
+  photoUrl: json['photoUrl'] as String?,
+  coverUrl: json['coverUrl'] as String?,
+  email: json['email'] as String?,
+  phone: json['phone'] as String?,
+  website: json['website'] as String?,
+  churchId: json['churchId'] as String?,
+  contentsCount: (json['contentsCount'] as num?)?.toInt(),
+  libraryAuthor: json['libraryAuthor'] == null
+      ? null
+      : LibraryAuthorModel.fromJson(
+          json['libraryAuthor'] as Map<String, dynamic>,
+        ),
+  church: json['church'] == null
+      ? null
+      : IntervenantChurchModel.fromJson(json['church'] as Map<String, dynamic>),
+  socials: json['socials'] == null
+      ? null
+      : IntervenantSocialsModel.fromJson(
+          json['socials'] as Map<String, dynamic>,
+        ),
+);
 
 Map<String, dynamic> _$IntervenantModelToJson(_IntervenantModel instance) =>
     <String, dynamic>{
@@ -198,7 +205,65 @@ Map<String, dynamic> _$IntervenantModelToJson(_IntervenantModel instance) =>
       'churchId': instance.churchId,
       'contentsCount': instance.contentsCount,
       'libraryAuthor': instance.libraryAuthor,
+      'church': instance.church,
+      'socials': instance.socials,
     };
+
+_IntervenantChurchModel _$IntervenantChurchModelFromJson(
+  Map<String, dynamic> json,
+) => _IntervenantChurchModel(
+  id: json['id'] as String?,
+  slug: json['slug'] as String?,
+  name: json['name'] as String?,
+  description: json['description'] as String?,
+  address: json['address'] as String?,
+  city: json['city'] as String?,
+  country: json['country'] as String?,
+  pastorName: json['pastorName'] as String?,
+  phone: json['phone'] as String?,
+  email: json['email'] as String?,
+  website: json['website'] as String?,
+  latitude: (json['latitude'] as num?)?.toDouble(),
+  longitude: (json['longitude'] as num?)?.toDouble(),
+  photoUrl: json['photoUrl'] as String?,
+);
+
+Map<String, dynamic> _$IntervenantChurchModelToJson(
+  _IntervenantChurchModel instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'slug': instance.slug,
+  'name': instance.name,
+  'description': instance.description,
+  'address': instance.address,
+  'city': instance.city,
+  'country': instance.country,
+  'pastorName': instance.pastorName,
+  'phone': instance.phone,
+  'email': instance.email,
+  'website': instance.website,
+  'latitude': instance.latitude,
+  'longitude': instance.longitude,
+  'photoUrl': instance.photoUrl,
+};
+
+_IntervenantSocialsModel _$IntervenantSocialsModelFromJson(
+  Map<String, dynamic> json,
+) => _IntervenantSocialsModel(
+  facebook: json['facebook'] as String?,
+  twitter: json['twitter'] as String?,
+  youtube: json['youtube'] as String?,
+  instagram: json['instagram'] as String?,
+);
+
+Map<String, dynamic> _$IntervenantSocialsModelToJson(
+  _IntervenantSocialsModel instance,
+) => <String, dynamic>{
+  'facebook': instance.facebook,
+  'twitter': instance.twitter,
+  'youtube': instance.youtube,
+  'instagram': instance.instagram,
+};
 
 _IntervenantTranslationsModel _$IntervenantTranslationsModelFromJson(
   Map<String, dynamic> json,
@@ -399,13 +464,15 @@ _HomeHeroSlideModel _$HomeHeroSlideModelFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String?,
       title: json['title'] as String?,
       description: json['description'] as String?,
-      image: json['image'] as String?,
-      video: json['video'] as String?,
-      cta1: json['cta1'] as String?,
-      cta2: json['cta2'] as String?,
-      ctaLink1: json['ctaLink1'] as String?,
-      ctaLink2: json['ctaLink2'] as String?,
+      image: json['imageUrl'] as String?,
+      video: json['videoUrl'] as String?,
+      cta1: json['cta1Label'] as String?,
+      cta2: json['cta2Label'] as String?,
+      ctaLink1: json['cta1Link'] as String?,
+      ctaLink2: json['cta2Link'] as String?,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
+      order: (json['order'] as num?)?.toInt(),
+      isActive: json['isActive'] as bool?,
     );
 
 Map<String, dynamic> _$HomeHeroSlideModelToJson(_HomeHeroSlideModel instance) =>
@@ -413,11 +480,13 @@ Map<String, dynamic> _$HomeHeroSlideModelToJson(_HomeHeroSlideModel instance) =>
       'id': instance.id,
       'title': instance.title,
       'description': instance.description,
-      'image': instance.image,
-      'video': instance.video,
-      'cta1': instance.cta1,
-      'cta2': instance.cta2,
-      'ctaLink1': instance.ctaLink1,
-      'ctaLink2': instance.ctaLink2,
+      'imageUrl': instance.image,
+      'videoUrl': instance.video,
+      'cta1Label': instance.cta1,
+      'cta2Label': instance.cta2,
+      'cta1Link': instance.ctaLink1,
+      'cta2Link': instance.ctaLink2,
       'durationSeconds': instance.durationSeconds,
+      'order': instance.order,
+      'isActive': instance.isActive,
     };
