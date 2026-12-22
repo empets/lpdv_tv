@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +16,7 @@ import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
+import 'package:lpdv_tv/core/refresh/refresh_trigger_listener.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/event.dart';
 import 'package:lpdv_tv/feature/home/domaine/usecase/authen_register_usecase.dart';
@@ -44,7 +46,9 @@ import 'package:lpdv_tv/feature/library/presentation/page/library_screen.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.refreshTrigger});
+
+  final ValueListenable<int>? refreshTrigger;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -92,39 +96,60 @@ class _HomeScreenState extends State<HomeScreen> {
           )..add(const FetchIntervenantsEvent()),
         ),
       ],
-      child: BlocListener<CategoriContentBloc, ApiState<PageContent>>(
-        listener: (context, state) {
-          if (state is FailedState<PageContent>) {
-            AppAlert.showError(context, state.message ?? '', showOnTop: true);
-          }
+      child: RefreshTriggerListener(
+        trigger: widget.refreshTrigger,
+        onRefresh: (context) {
+          context.read<HomeHeroBloc>().add(const FetchHomeHeroSlides());
+          context.read<CategoriContentBloc>().add(
+            CategorieContentEvent.fetchContent(null),
+          );
+          context.read<LibraryCatalogBloc>().add(const FetchBooksEvent());
+          context.read<PopularContentBloc>().add(
+            const FetchPopularContentEvent(),
+          );
+          context.read<UpcomingEventBloc>().add(
+            const FetchUpcomingEventsEvent(),
+          );
+          context.read<LiveStreamBloc>().add(const FetchLiveStreamsEvent());
+          context.read<HomeIntervenantsBloc>().add(
+            const FetchIntervenantsEvent(),
+          );
         },
-        child: BlocBuilder<CategoriContentBloc, ApiState<PageContent>>(
-          builder: (context, state) {
-            return SafeArea(
-              child: ColoredBox(
-                color: palette.canvas,
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.only(bottom: 32.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 2.h),
-                      // const ContentsEntryBar(),
-                      _buildHero(context),
-                      _buildLiveTeaser(context),
-                      SizedBox(height: 3.h),
-                      _buildPopularSection(),
-                      _buildFeaturedSection(state),
-                      _buildIntervenantsSection(),
-                      _buildShowsSection(),
-                      _buildEventsSection(),
-                      // _buildPrayerCard(context),
-                    ],
+        child: BlocListener<CategoriContentBloc, ApiState<PageContent>>(
+          listener: (context, state) {
+            if (state is FailedState<PageContent>) {
+              AppAlert.showError(context, state.message ?? '', showOnTop: true);
+            }
+          },
+          child: BlocBuilder<CategoriContentBloc, ApiState<PageContent>>(
+            builder: (context, state) {
+              return SafeArea(
+                child: ColoredBox(
+                  color: palette.canvas,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.only(bottom: 32.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 2.h),
+                        // const ContentsEntryBar(),
+                        _buildHero(context),
+                        _buildLiveTeaser(context),
+                        SizedBox(height: 3.h),
+                        _buildPopularSection(),
+                        _buildFeaturedSection(state),
+                        _buildIntervenantsSection(),
+                        _buildShowsSection(),
+                        _buildEventsSection(),
+                        // _buildPrayerCard(context),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -300,10 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ? VideoPlayerScreen(url: slide.video, title: slide.title)
             : const VideoPlayerScreen();
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   /// Teaser du direct : actif si un live est en cours, grisé sinon.
@@ -402,11 +424,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return _Section(
       title: 'En ce moment',
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const ContentsScreen(),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ContentsScreen()));
       },
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -476,9 +496,7 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Nos livres',
           onTap: () {
             Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const LibraryScreen(),
-              ),
+              MaterialPageRoute<void>(builder: (_) => const LibraryScreen()),
             );
           },
           child: BlocBuilder<LibraryCatalogBloc, ApiState<List<Book>>>(
@@ -780,25 +798,24 @@ class CustomeEventTitleCard extends StatelessWidget {
             ),
           ),
         ),
-        if (onTap != null)...[
-              GestureDetector(
-          onTap: onTap,
-          child: Text(
-            'Tout voir',
-            style: GoogleFonts.roboto(
-              color: MyColors.primaryOrange,
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w600,
+        if (onTap != null) ...[
+          GestureDetector(
+            onTap: onTap,
+            child: Text(
+              'Tout voir',
+              style: GoogleFonts.roboto(
+                color: MyColors.primaryOrange,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
-        Icon(
-          Icons.chevron_right_rounded,
-          color: MyColors.primaryOrange,
-          size: 18.sp,
-        ),
-        ]
-     
+          Icon(
+            Icons.chevron_right_rounded,
+            color: MyColors.primaryOrange,
+            size: 18.sp,
+          ),
+        ],
       ],
     );
   }

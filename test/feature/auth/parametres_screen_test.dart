@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,13 +74,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  Widget app({ThemeData? theme}) => ScreenUtilInit(
-    designSize: const Size(360, 690),
-    builder: (_, _) => MaterialApp(
-      theme: theme,
-      home: const ParametresScreen(),
-    ),
-  );
+  Widget app({ThemeData? theme, ValueListenable<int>? refreshTrigger}) =>
+      ScreenUtilInit(
+        designSize: const Size(360, 690),
+        builder: (_, _) => MaterialApp(
+          theme: theme,
+          home: ParametresScreen(refreshTrigger: refreshTrigger),
+        ),
+      );
 
   testWidgets('renders the refreshed header, profile card and sections', (
     tester,
@@ -89,10 +91,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Mon compte'), findsOneWidget);
-    expect(
-      find.text('Gérez votre profil et vos préférences'),
-      findsOneWidget,
-    );
+    expect(find.text('Gérez votre profil et vos préférences'), findsOneWidget);
     expect(find.text('Jean Dupont'), findsOneWidget);
     expect(find.text('jean@example.com'), findsOneWidget);
     expect(find.text('Modifier'), findsOneWidget);
@@ -129,6 +128,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationScreen), findsOneWidget);
+  });
+
+  testWidgets('reloads the profile when the refresh trigger fires', (
+    tester,
+  ) async {
+    setPhoneSize(tester);
+    final trigger = ValueNotifier<int>(0);
+    addTearDown(trigger.dispose);
+
+    await tester.pumpWidget(app(refreshTrigger: trigger));
+    await tester.pump();
+    clearInteractions(profileBloc);
+
+    trigger.value++;
+    await tester.pump();
+
+    verify(
+      () => profileBloc.add(const ProfileSettingsLoadRequested()),
+    ).called(1);
+    verifyNever(() => logoutBloc.add(const LogoutRequested()));
+  });
+
+  testWidgets('pull gesture refreshes the account tab', (tester) async {
+    setPhoneSize(tester);
+    final trigger = ValueNotifier<int>(0);
+    addTearDown(trigger.dispose);
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(360, 690),
+        builder: (_, _) => MaterialApp(
+          home: Scaffold(
+            body: RefreshIndicator(
+              onRefresh: () async {
+                trigger.value++;
+              },
+              child: ParametresScreen(refreshTrigger: trigger),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    clearInteractions(profileBloc);
+
+    await tester.fling(find.byType(ListView).first, const Offset(0, 350), 1000);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(trigger.value, 1);
+    verify(
+      () => profileBloc.add(const ProfileSettingsLoadRequested()),
+    ).called(1);
   });
 
   testWidgets('renders without overflow in dark theme on a small screen', (

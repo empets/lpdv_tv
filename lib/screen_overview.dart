@@ -18,6 +18,26 @@ class OverviewScreen extends StatefulWidget {
 
 class _OverviewScreenState extends State<OverviewScreen> {
   late int _currentIndex = 0;
+  final ValueNotifier<int> _homeRefresh = ValueNotifier<int>(0);
+  final ValueNotifier<int> _liveRefresh = ValueNotifier<int>(0);
+  final ValueNotifier<int> _accountRefresh = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _homeRefresh.dispose();
+    _liveRefresh.dispose();
+    _accountRefresh.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshActiveTab() async {
+    final notifier = switch (_currentIndex) {
+      1 => _liveRefresh,
+      2 => _accountRefresh,
+      _ => _homeRefresh,
+    };
+    notifier.value++;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +46,17 @@ class _OverviewScreenState extends State<OverviewScreen> {
       backgroundColor: Color(0xFFF4F5F7),
       // appBar: AppBar(backgroundColor: palette.canvas, elevation: 0),
       body: RefreshIndicator(
-        onRefresh: () async {},
+        onRefresh: _refreshActiveTab,
         color: MyColors.primaryOrange,
         child: IndexedStack(
           index: _currentIndex,
           children: [
-            HomeScreen(),
-            LiveSreen(isActive: _currentIndex == 1),
-            ParametresScreen(),
+            HomeScreen(refreshTrigger: _homeRefresh),
+            LiveSreen(
+              isActive: _currentIndex == 1,
+              refreshTrigger: _liveRefresh,
+            ),
+            ParametresScreen(refreshTrigger: _accountRefresh),
           ],
         ),
       ),

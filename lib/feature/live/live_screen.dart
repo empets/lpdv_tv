@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,8 +23,9 @@ import 'package:lpdv_tv/feature/live/presentation/widget/live_chat_panel.dart';
 import 'package:lpdv_tv/feature/live/presentation/widget/live_stream_widgets.dart';
 
 class LiveSreen extends StatefulWidget {
-  const LiveSreen({super.key, required this.isActive});
+  const LiveSreen({super.key, required this.isActive, this.refreshTrigger});
   final bool isActive;
+  final ValueListenable<int>? refreshTrigger;
 
   @override
   State<LiveSreen> createState() => _LiveSreenState();
@@ -40,26 +42,39 @@ class _LiveSreenState extends State<LiveSreen> {
     super.initState();
     _streamsBloc = getIt<LiveStreamsBloc>()..add(const FetchLiveStreamsEvent());
     _remindersBloc = getIt<LiveRemindersBloc>();
+    widget.refreshTrigger?.addListener(_handleRefreshTrigger);
     _loadReminders();
   }
 
   @override
   void dispose() {
+    widget.refreshTrigger?.removeListener(_handleRefreshTrigger);
     _streamsBloc.close();
     _remindersBloc.close();
     super.dispose();
   }
 
-  /// Rappels réservés aux utilisateurs connectés : pas d'appel sans session.
+  /// Rappels rǸservǸs aux utilisateurs connectǸs : pas d'appel sans session.
   Future<void> _loadReminders() async {
     final hasToken = (await _storage.getAccessToken()) != null;
     if (!mounted || !hasToken) return;
     _remindersBloc.add(const FetchLiveRemindersEvent());
   }
 
+  void _handleRefreshTrigger() {
+    if (!widget.isActive) return;
+    _streamsBloc.add(const FetchLiveStreamsEvent());
+    _loadReminders();
+  }
+
   @override
   void didUpdateWidget(covariant LiveSreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.refreshTrigger != widget.refreshTrigger) {
+      oldWidget.refreshTrigger?.removeListener(_handleRefreshTrigger);
+      widget.refreshTrigger?.addListener(_handleRefreshTrigger);
+    }
 
     if (widget.isActive && !oldWidget.isActive) {
       setState(() {
@@ -192,6 +207,7 @@ class _LiveSreenState extends State<LiveSreen> {
   Widget _fillBody({required bool centered, required List<Widget> children}) {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(bottom: 24.h),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight - 24.h),
@@ -235,15 +251,12 @@ class _LiveSreenState extends State<LiveSreen> {
             child: LiveChatPanel(key: ValueKey(active.id), liveId: active.id),
           ),
         ] else
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const LiveStateCard(
-                icon: Icons.sensors_off_rounded,
-                title: 'Aucun direct en cours',
-                subtitle: 'Le prochain direct apparaîtra ici.',
-              ),
-            ],
+          const Center(
+            child: LiveStateCard(
+              icon: Icons.sensors_off_rounded,
+              title: 'Aucun direct en cours',
+              subtitle: 'Le prochain direct apparaîtra ici.',
+            ),
           ),
         Padding(
           padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 0),

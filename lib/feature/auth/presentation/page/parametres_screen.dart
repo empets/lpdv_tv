@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_phone_direct_caller/flutter_phone_direct_caller.dart';
@@ -10,6 +11,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/refresh/refresh_trigger_listener.dart';
 import 'package:lpdv_tv/core/session/session_scope.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/logout_bloc.dart';
 import 'package:lpdv_tv/feature/notification/presentation/page/notification_screen.dart';
@@ -19,7 +21,9 @@ import 'package:lpdv_tv/feature/profile/presentation/page/edit_profile_screen.da
 import 'package:lpdv_tv/gen/assets.gen.dart';
 
 class ParametresScreen extends StatelessWidget {
-  const ParametresScreen({super.key});
+  const ParametresScreen({super.key, this.refreshTrigger});
+
+  final ValueListenable<int>? refreshTrigger;
 
   static const String _websiteUrl = 'https://www.laparoledevie.tv/home';
   static final Uri _contactPhoneUri = Uri(
@@ -47,7 +51,15 @@ class ParametresScreen extends StatelessWidget {
         ),
         BlocProvider<LogoutBloc>(create: (_) => getIt<LogoutBloc>()),
       ],
-      child: const _ParametresView(),
+      child: RefreshTriggerListener(
+        trigger: refreshTrigger,
+        onRefresh: (context) {
+          context.read<ProfileSettingsBloc>().add(
+            const ProfileSettingsLoadRequested(),
+          );
+        },
+        child: const _ParametresView(),
+      ),
     );
   }
 }
@@ -550,11 +562,7 @@ class _SettingsGroup extends StatelessWidget {
             for (var index = 0; index < children.length; index++) ...[
               children[index],
               if (index < children.length - 1)
-                Divider(
-                  height: 1,
-                  indent: 72.w,
-                  color: palette.border,
-                ),
+                Divider(height: 1, indent: 72.w, color: palette.border),
             ],
           ],
         ),
