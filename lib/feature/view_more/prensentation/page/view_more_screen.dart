@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/home/presentation/page/home_screen.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
 import 'package:lpdv_tv/gen/assets.gen.dart';
@@ -69,6 +70,11 @@ class _ViewMoreScreenState extends State<ViewMoreScreen> {
     final palette = MyPalette.of(context);
     return Scaffold(
       backgroundColor: palette.canvas,
+      appBar: AppBar(
+        backgroundColor: palette.canvas,
+        elevation: 0,
+        leading: AppBackNavigator(),
+      ),
       body: SafeArea(
         top: true,
         bottom: true,
