@@ -5,6 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/error/failure.dart';
 import 'package:lpdv_tv/feature/contents/domaine/repository/contents_repository.dart';
@@ -73,12 +74,7 @@ Content _content({String id = 'content-1'}) => Content(
 
 PageContent _page(List<Content> contents) => PageContent(
   data: contents,
-  meta: PageMeta(
-    total: contents.length,
-    page: 1,
-    perPage: 12,
-    lastPage: 1,
-  ),
+  meta: PageMeta(total: contents.length, page: 1, perPage: 12, lastPage: 1),
 );
 
 void main() {
@@ -146,9 +142,8 @@ void main() {
 
   Widget app(Intervenant intervenant) => ScreenUtilInit(
     designSize: const Size(390, 844),
-    builder: (_, _) => MaterialApp(
-      home: IntervenantDetailScreen(intervenant: intervenant),
-    ),
+    builder: (_, _) =>
+        MaterialApp(home: IntervenantDetailScreen(intervenant: intervenant)),
   );
 
   testWidgets('shows a loading indicator while the detail is loading', (
@@ -157,75 +152,68 @@ void main() {
     setPhoneSize(tester);
     final completer = Completer<Either<Failure, Intervenant>>();
     when(
-      () => intervenantsRepository.getIntervenant(
-        'abraham-gadji',
-        lang: 'fr',
-      ),
+      () => intervenantsRepository.getIntervenant('abraham-gadji', lang: 'fr'),
     ).thenAnswer((_) => completer.future);
     stubContents('interv-1', Right(_page(const [])));
 
     await tester.pumpWidget(app(_intervenant()));
     await tester.pump();
 
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(ShimmerSkeleton), findsOneWidget);
 
     completer.complete(Right(_intervenant()));
     await tester.pumpAndSettle();
   });
 
-  testWidgets(
-    'renders details, church, socials, bio and contents',
-    (tester) async {
-      setPhoneSize(tester);
-      final detail = _intervenant(
-        bio: 'Gadji Abraham est pasteur et professeur des universités.',
-        email: 'contact@example.com',
-        website: 'example.com',
-        church: IntervenantChurch(
-          id: 'church-1',
-          slug: 'eben-ezer',
-          name: 'Centre Évangélique Eben-Ezer',
-          address: 'ABIDJAN RIVIERA FAYA',
-          city: 'Abidjan',
-          country: "Côte d'Ivoire",
-        ),
-        socials: IntervenantSocials(
-          facebook: 'https://facebook.com/abraham',
-          youtube: 'https://youtube.com/@abraham',
-        ),
-      );
-      stubDetail('abraham-gadji', Right(detail));
-      stubContents('interv-1', Right(_page([_content()])));
+  testWidgets('renders details, church, socials, bio and contents', (
+    tester,
+  ) async {
+    setPhoneSize(tester);
+    final detail = _intervenant(
+      bio: 'Gadji Abraham est pasteur et professeur des universités.',
+      email: 'contact@example.com',
+      website: 'example.com',
+      church: IntervenantChurch(
+        id: 'church-1',
+        slug: 'eben-ezer',
+        name: 'Centre Évangélique Eben-Ezer',
+        address: 'ABIDJAN RIVIERA FAYA',
+        city: 'Abidjan',
+        country: "Côte d'Ivoire",
+      ),
+      socials: IntervenantSocials(
+        facebook: 'https://facebook.com/abraham',
+        youtube: 'https://youtube.com/@abraham',
+      ),
+    );
+    stubDetail('abraham-gadji', Right(detail));
+    stubContents('interv-1', Right(_page([_content()])));
 
-      await tester.pumpWidget(app(detail));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(app(detail));
+    await tester.pumpAndSettle();
 
-      expect(find.text('ABRAHAM GADJI'), findsOneWidget);
-      expect(find.text('PASTEUR'), findsOneWidget);
-      expect(find.text('Orateur'), findsOneWidget);
-      expect(find.text('3 enseignements'), findsOneWidget);
-      expect(
-        find.text('Gadji Abraham est pasteur et professeur des universités.'),
-        findsOneWidget,
-      );
-      expect(find.text('Centre Évangélique Eben-Ezer'), findsOneWidget);
-      expect(
-        find.text("ABIDJAN RIVIERA FAYA, Abidjan, Côte d'Ivoire"),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Facebook : https://facebook.com/abraham'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('YouTube : https://youtube.com/@abraham'),
-        findsOneWidget,
-      );
-      expect(find.text('Email : contact@example.com'), findsOneWidget);
-      expect(find.text('CONTENUS'), findsOneWidget);
-      expect(find.text('LE CHRÉTIEN FACE À LA POLITIQUE'), findsOneWidget);
-    },
-  );
+    expect(find.text('ABRAHAM GADJI'), findsOneWidget);
+    expect(find.text('PASTEUR'), findsOneWidget);
+    expect(find.text('Orateur'), findsOneWidget);
+    expect(find.text('3 enseignements'), findsOneWidget);
+    expect(
+      find.text('Gadji Abraham est pasteur et professeur des universités.'),
+      findsOneWidget,
+    );
+    expect(find.text('Centre Évangélique Eben-Ezer'), findsOneWidget);
+    expect(
+      find.text("ABIDJAN RIVIERA FAYA, Abidjan, Côte d'Ivoire"),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Facebook : https://facebook.com/abraham'),
+      findsOneWidget,
+    );
+    expect(find.text('YouTube : https://youtube.com/@abraham'), findsOneWidget);
+    expect(find.text('Email : contact@example.com'), findsOneWidget);
+    expect(find.text('CONTENUS'), findsOneWidget);
+    expect(find.text('LE CHRÉTIEN FACE À LA POLITIQUE'), findsOneWidget);
+  });
 
   testWidgets('tapping a content opens the content detail screen', (
     tester,
@@ -235,9 +223,9 @@ void main() {
     final content = _content();
     stubDetail('abraham-gadji', Right(detail));
     stubContents('interv-1', Right(_page([content])));
-    when(() => getContentByIdUsecase(any())).thenAnswer(
-      (_) async => Right(content),
-    );
+    when(
+      () => getContentByIdUsecase(any()),
+    ).thenAnswer((_) async => Right(content));
 
     await tester.pumpWidget(app(detail));
     await tester.pumpAndSettle();

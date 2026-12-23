@@ -9,10 +9,10 @@ import 'package:lpdv_tv/feature/contents/presentation/page/contents_screen.dart'
 import 'package:lpdv_tv/feature/home/domaine/usecase/get_home_hero_slides_usecase.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/home_hero_event.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
-import 'package:shimmer/shimmer.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
 import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
@@ -1368,27 +1368,48 @@ class _SkeletonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = MyPalette.of(context);
     return Padding(
       padding: EdgeInsets.only(top: 24.h, left: 16.w),
       child: SizedBox(
         height: 0.23.sh,
-        child: Shimmer.fromColors(
-          baseColor: palette.border,
-          highlightColor: palette.surface,
+        child: ShimmerSkeleton(
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
             itemCount: 3,
-            itemBuilder: (_, _) => Container(
-              width: 0.62.sw,
-              margin: EdgeInsets.only(right: 14.w),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(20.r),
-              ),
-            ),
+            itemBuilder: (_, _) => const _SkeletonCard(),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 0.62.sw,
+      margin: EdgeInsets.only(right: 12.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ShimmerBlock(width: double.infinity, borderRadius: 20.r),
+          ),
+          SizedBox(height: 10.h),
+          ShimmerBlock(width: 0.42.sw, height: 11.h, borderRadius: 6.r),
+          SizedBox(height: 7.h),
+          Row(
+            children: [
+              ShimmerBlock(width: 0.25.sw, height: 9.h, borderRadius: 5.r),
+              const Spacer(),
+              ShimmerBlock(width: 22.r, height: 22.r, shape: BoxShape.circle),
+            ],
+          ),
+        ],
       ),
     );
   }

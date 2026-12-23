@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
 import 'package:lpdv_tv/feature/library/domaine/entities/book.dart';
@@ -113,6 +114,40 @@ class BookDetailScreen extends StatelessWidget {
   }
 }
 
+class _BookDetailShimmer extends StatelessWidget {
+  const _BookDetailShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerSkeleton(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ShimmerBlock(width: 90.w, height: 10.h, borderRadius: 5.r),
+          SizedBox(height: 12.h),
+          ShimmerBlock(width: double.infinity, height: 11.h, borderRadius: 6.r),
+          SizedBox(height: 8.h),
+          ShimmerBlock(width: double.infinity, height: 11.h, borderRadius: 6.r),
+          SizedBox(height: 8.h),
+          ShimmerBlock(width: 0.68.sw, height: 11.h, borderRadius: 6.r),
+          SizedBox(height: 24.h),
+          Row(
+            children: [
+              Expanded(
+                child: ShimmerBlock(height: 44.h, borderRadius: 14.r),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: ShimmerBlock(height: 44.h, borderRadius: 14.r),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BookDetailBody extends StatelessWidget {
   const _BookDetailBody({required this.book, required this.isLoadingDetail});
 
@@ -154,59 +189,56 @@ class _BookDetailBody extends StatelessWidget {
                     ],
                     SizedBox(height: 12.h),
                     _buildMeta(palette),
-                    if ((book.description ?? '').trim().isNotEmpty) ...[
-                      SizedBox(height: 20.h),
-                      Container(height: 1, color: palette.border),
-                      SizedBox(height: 18.h),
-                      Text(
-                        'À PROPOS',
-                        style: GoogleFonts.roboto(
-                          color: palette.muted,
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        book.description!.trim(),
-                        style: GoogleFonts.roboto(
-                          color: palette.text,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w400,
-                          height: 1.55,
-                        ),
-                      ),
-                    ],
                     if (isLoadingDetail) ...[
-                      SizedBox(height: 16.h),
-                      LinearProgressIndicator(
-                        minHeight: 2,
-                        color: MyColors.primaryOrange,
-                        backgroundColor: palette.border,
-                      ),
-                    ],
-                    if (book.hasSample == true || book.hasFile == true) ...[
-                      SizedBox(height: 24.h),
-                      if (book.hasSample == true) ...[
-                        _DownloadButton(
-                          label: "Télécharger l'extrait",
-                          icon: Icons.download_rounded,
-                          kind: 'sample',
-                          bookId: book.id,
+                      SizedBox(height: 20.h),
+                      const _BookDetailShimmer(),
+                    ] else ...[
+                      if ((book.description ?? '').trim().isNotEmpty) ...[
+                        SizedBox(height: 20.h),
+                        Container(height: 1, color: palette.border),
+                        SizedBox(height: 18.h),
+                        Text(
+                          'À PROPOS',
+                          style: GoogleFonts.roboto(
+                            color: palette.muted,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.0,
+                          ),
                         ),
-                        SizedBox(height: 10.h),
+                        SizedBox(height: 8.h),
+                        Text(
+                          book.description!.trim(),
+                          style: GoogleFonts.roboto(
+                            color: palette.text,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w400,
+                            height: 1.55,
+                          ),
+                        ),
                       ],
-                      if (book.hasFile == true)
-                        _DownloadButton(
-                          label: book.isFree == true
-                              ? 'Télécharger gratuitement'
-                              : 'Télécharger le livre',
-                          icon: Icons.file_download_outlined,
-                          kind: 'file',
-                          bookId: book.id,
-                          primary: true,
-                        ),
+                      if (book.hasSample == true || book.hasFile == true) ...[
+                        SizedBox(height: 24.h),
+                        if (book.hasSample == true) ...[
+                          _DownloadButton(
+                            label: "Télécharger l'extrait",
+                            icon: Icons.download_rounded,
+                            kind: 'sample',
+                            bookId: book.id,
+                          ),
+                          SizedBox(height: 10.h),
+                        ],
+                        if (book.hasFile == true)
+                          _DownloadButton(
+                            label: book.isFree == true
+                                ? 'Télécharger gratuitement'
+                                : 'Télécharger le livre',
+                            icon: Icons.file_download_outlined,
+                            kind: 'file',
+                            bookId: book.id,
+                            primary: true,
+                          ),
+                      ],
                     ],
                   ],
                 ),
@@ -250,7 +282,7 @@ class _BookDetailBody extends StatelessWidget {
             url,
             fit: BoxFit.cover,
             loadingBuilder: (context, child, progress) =>
-                progress == null ? child : fallback,
+                progress == null ? child : const ShimmerImagePlaceholder(),
             errorBuilder: (context, error, stackTrace) => fallback,
           );
 

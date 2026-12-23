@@ -6,6 +6,7 @@ import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
 import 'package:lpdv_tv/feature/contents/presentation/widget/content_card.dart';
@@ -14,6 +15,79 @@ import 'package:lpdv_tv/feature/home/presentation/page/content_detail_screen.dar
 import 'package:lpdv_tv/feature/intervenants/presentation/bloc/intervenant_contents_bloc.dart';
 import 'package:lpdv_tv/feature/intervenants/presentation/bloc/intervenant_detail_bloc.dart';
 import 'package:lpdv_tv/feature/intervenants/presentation/widget/intervenant_card.dart';
+
+class _IntervenantDetailShimmer extends StatelessWidget {
+  const _IntervenantDetailShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: ShimmerSkeleton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 24.h),
+            ShimmerBlock(width: 96.w, height: 10.h, borderRadius: 5.r),
+            SizedBox(height: 12.h),
+            ShimmerBlock(
+              width: double.infinity,
+              height: 11.h,
+              borderRadius: 6.r,
+            ),
+            SizedBox(height: 8.h),
+            ShimmerBlock(
+              width: double.infinity,
+              height: 11.h,
+              borderRadius: 6.r,
+            ),
+            SizedBox(height: 8.h),
+            ShimmerBlock(width: 0.68.sw, height: 11.h, borderRadius: 6.r),
+            SizedBox(height: 24.h),
+            Row(
+              children: [
+                ShimmerBlock(width: 56.r, height: 56.r, borderRadius: 10.r),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ShimmerBlock(
+                        width: double.infinity,
+                        height: 11.h,
+                        borderRadius: 6.r,
+                      ),
+                      SizedBox(height: 8.h),
+                      ShimmerBlock(
+                        width: 0.5.sw,
+                        height: 10.h,
+                        borderRadius: 5.r,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 24.h),
+            ShimmerBlock(width: 130.w, height: 14.h, borderRadius: 7.r),
+            SizedBox(height: 14.h),
+            Row(
+              children: [
+                Expanded(
+                  child: ShimmerBlock(height: 150.h, borderRadius: 16.r),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: ShimmerBlock(height: 150.h, borderRadius: 16.r),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Fiche détaillée d'un intervenant et de ses contenus.
 class IntervenantDetailScreen extends StatelessWidget {
@@ -96,33 +170,28 @@ class _IntervenantDetailView extends StatelessWidget {
                     children: [
                       _buildHeader(palette, detail),
                       if (isLoading)
+                        const _IntervenantDetailShimmer()
+                      else ...[
+                        if (error != null)
+                          _ErrorBanner(
+                            message: error,
+                            onBack: () => Navigator.of(context).pop(),
+                          ),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: LinearProgressIndicator(
-                            minHeight: 2,
-                            color: MyColors.primaryOrange,
-                            backgroundColor: palette.border,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if ((detail.bio ?? '').trim().isNotEmpty)
+                                _buildBio(palette, detail),
+                              if (detail.church != null)
+                                _buildChurch(palette, detail.church!),
+                              _buildContactAndSocials(palette, detail),
+                            ],
                           ),
                         ),
-                      if (error != null)
-                        _ErrorBanner(
-                          message: error,
-                          onBack: () => Navigator.of(context).pop(),
-                        ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if ((detail.bio ?? '').trim().isNotEmpty)
-                              _buildBio(palette, detail),
-                            if (detail.church != null)
-                              _buildChurch(palette, detail.church!),
-                            _buildContactAndSocials(palette, detail),
-                          ],
-                        ),
-                      ),
-                      _buildContents(context, palette, detail),
+                        _buildContents(context, palette, detail),
+                      ],
                     ],
                   ),
                 ),
@@ -513,7 +582,7 @@ class _CoverImage extends StatelessWidget {
       value,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, progress) =>
-          progress == null ? child : fallback,
+          progress == null ? child : const ShimmerImagePlaceholder(),
       errorBuilder: (context, error, stackTrace) => fallback,
     );
   }
@@ -539,7 +608,7 @@ class _ChurchPhoto extends StatelessWidget {
         value,
         fit: BoxFit.cover,
         loadingBuilder: (context, child, progress) =>
-            progress == null ? child : fallback,
+            progress == null ? child : const ShimmerImagePlaceholder(),
         errorBuilder: (context, error, stackTrace) => fallback,
       ),
     );

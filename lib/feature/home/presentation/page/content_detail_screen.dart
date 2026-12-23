@@ -11,6 +11,7 @@ import 'package:media_kit/media_kit.dart';
 
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
 import 'package:lpdv_tv/core/extention/app_extention.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/media/app_video_player.dart';
@@ -396,7 +397,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
             url,
             fit: BoxFit.cover,
             loadingBuilder: (context, child, progress) =>
-                progress == null ? child : fallback,
+                progress == null ? child : const ShimmerImagePlaceholder(),
             errorBuilder: (context, error, stackTrace) => fallback,
           );
 

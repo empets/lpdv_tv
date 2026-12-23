@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:lpdv_tv/core/app_color/app_color.dart';
+import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
 
 String intervenantRoleLabel(Intervenant intervenant) {
@@ -43,11 +44,7 @@ String intervenantInitials(String name) {
 
 /// Carte d'un intervenant dans la section « Nos intervenants ».
 class IntervenantCard extends StatelessWidget {
-  const IntervenantCard({
-    super.key,
-    required this.intervenant,
-    this.onTap,
-  });
+  const IntervenantCard({super.key, required this.intervenant, this.onTap});
 
   final Intervenant intervenant;
   final VoidCallback? onTap;
@@ -141,7 +138,6 @@ class IntervenantAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = MyPalette.of(context);
     final fallback = ColoredBox(
       color: MyColors.primaryOrange.withValues(alpha: 0.16),
       child: Center(
@@ -161,11 +157,8 @@ class IntervenantAvatar extends StatelessWidget {
       value,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, progress) =>
-          progress == null ? child : _placeholder(palette),
+          progress == null ? child : const ShimmerImagePlaceholder(),
       errorBuilder: (context, error, stackTrace) => fallback,
     );
   }
-
-  Widget _placeholder(MyPalette palette) =>
-      ColoredBox(color: palette.border);
 }
