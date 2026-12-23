@@ -10,6 +10,9 @@ import 'package:lpdv_tv/core/model/api/api_state.dart';
 import 'package:lpdv_tv/core/theme/app_theme.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/logout_bloc.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
+import 'package:lpdv_tv/feature/bible/domaine/entities/bible_verse.dart';
+import 'package:lpdv_tv/feature/bible/domaine/repository/bible_repository.dart';
+import 'package:lpdv_tv/feature/bible/domaine/usecase/get_verse_of_the_day_usecase.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/event.dart';
 import 'package:lpdv_tv/feature/home/domaine/repository/home_repository.dart';
@@ -45,6 +48,8 @@ class _MockLibraryRepository extends Mock implements LibraryRepository {}
 class _MockIntervenantsRepository extends Mock
     implements IntervenantsRepository {}
 
+class _MockBibleRepository extends Mock implements BibleRepository {}
+
 class _MockHomeLiveBloc
     extends MockBloc<home_live.LiveStreamEvent, ApiState<List<LiveStream>>>
     implements home_live.LiveStreamBloc {}
@@ -68,6 +73,7 @@ void main() {
   late _MockHomeRepository homeRepository;
   late _MockLibraryRepository libraryRepository;
   late _MockIntervenantsRepository intervenantsRepository;
+  late _MockBibleRepository bibleRepository;
   late _MockHomeLiveBloc homeLiveBloc;
   late _MockLiveStreamsBloc liveStreamsBloc;
   late _MockLiveRemindersBloc liveRemindersBloc;
@@ -85,6 +91,7 @@ void main() {
     homeRepository = _MockHomeRepository();
     libraryRepository = _MockLibraryRepository();
     intervenantsRepository = _MockIntervenantsRepository();
+    bibleRepository = _MockBibleRepository();
     homeLiveBloc = _MockHomeLiveBloc();
     liveStreamsBloc = _MockLiveStreamsBloc();
     liveRemindersBloc = _MockLiveRemindersBloc();
@@ -173,6 +180,23 @@ void main() {
         lang: any(named: 'lang'),
       ),
     ).thenAnswer((_) async => const Right(<Intervenant>[]));
+    when(
+      () => bibleRepository.getVerseOfTheDay(
+        translation: any(named: 'translation'),
+        lang: any(named: 'lang'),
+      ),
+    ).thenAnswer(
+      (_) async => Right(
+        BibleVerse(
+          id: 'v1',
+          translationCode: 'LSG',
+          book: 'JHN',
+          chapter: 3,
+          verse: 16,
+          text: 'Car Dieu a tant aimé le monde',
+        ),
+      ),
+    );
 
     getIt.registerLazySingleton<GetHomeHeroSlidesUsecase>(
       () => GetHomeHeroSlidesUsecase(homeRepository),
@@ -194,6 +218,9 @@ void main() {
     );
     getIt.registerLazySingleton<GetIntervenantsUsecase>(
       () => GetIntervenantsUsecase(intervenantsRepository),
+    );
+    getIt.registerLazySingleton<GetVerseOfTheDayUsecase>(
+      () => GetVerseOfTheDayUsecase(bibleRepository),
     );
     getIt.registerFactory<home_live.LiveStreamBloc>(() => homeLiveBloc);
     getIt.registerFactory<live.LiveStreamsBloc>(() => liveStreamsBloc);

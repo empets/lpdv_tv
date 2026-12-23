@@ -5,11 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lpdv_tv/feature/bible/domaine/usecase/get_verse_of_the_day_usecase.dart';
+import 'package:lpdv_tv/feature/bible/presentation/bloc/verse_of_the_day_bloc.dart';
+import 'package:lpdv_tv/feature/bible/presentation/page/bible_reader_screen.dart';
+import 'package:lpdv_tv/feature/bible/presentation/page/reading_plans_screen.dart';
+import 'package:lpdv_tv/feature/bible/presentation/widget/verse_of_the_day_section.dart';
 import 'package:lpdv_tv/feature/contents/presentation/page/contents_screen.dart';
 import 'package:lpdv_tv/feature/home/domaine/usecase/get_home_hero_slides_usecase.dart';
 import 'package:lpdv_tv/feature/home/presentation/bloc/home_hero_event.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
-
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/cutome_widgets/shimmer_skeleton.dart';
@@ -95,6 +99,11 @@ class _HomeScreenState extends State<HomeScreen> {
             getIntervenantsUsecase: getIt<GetIntervenantsUsecase>(),
           )..add(const FetchIntervenantsEvent()),
         ),
+        BlocProvider(
+          create: (_) => VerseOfTheDayBloc(
+            getVerseOfTheDayUsecase: getIt<GetVerseOfTheDayUsecase>(),
+          )..add(const FetchVerseOfTheDayEvent()),
+        ),
       ],
       child: RefreshTriggerListener(
         trigger: widget.refreshTrigger,
@@ -113,6 +122,9 @@ class _HomeScreenState extends State<HomeScreen> {
           context.read<LiveStreamBloc>().add(const FetchLiveStreamsEvent());
           context.read<HomeIntervenantsBloc>().add(
             const FetchIntervenantsEvent(),
+          );
+          context.read<VerseOfTheDayBloc>().add(
+            const FetchVerseOfTheDayEvent(),
           );
         },
         child: BlocListener<CategoriContentBloc, ApiState<PageContent>>(
@@ -142,6 +154,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         _buildIntervenantsSection(),
                         _buildShowsSection(),
                         _buildEventsSection(),
+                        SizedBox(height: 3.h),
+                        _buildVerseOfDaySection(),
+
                         // _buildPrayerCard(context),
                       ],
                     ),
@@ -320,12 +335,22 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'shows':
         screen = const EmissionsScreen();
         break;
+      case 'bible':
+        screen = const BibleReaderScreen();
+        break;
+      case 'reading-plans':
+        screen = const ReadingPlansScreen();
+        break;
       default:
         screen = slide.video.trim().isNotEmpty
             ? VideoPlayerScreen(url: slide.video, title: slide.title)
             : const VideoPlayerScreen();
     }
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  Widget _buildVerseOfDaySection() {
+    return const VerseOfTheDaySection();
   }
 
   /// Teaser du direct : actif si un live est en cours, grisé sinon.

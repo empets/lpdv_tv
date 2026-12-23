@@ -8,6 +8,136 @@ import 'package:lpdv_tv/core/model/api/request_handler/api_request.dart';
 import 'package:lpdv_tv/core/model/error/exception.dart';
 
 void main() {
+  group('putRequest', () {
+    test('sends a JSON PUT body and maps the response', () async {
+      late http.Request captured;
+      final client = MockClient((request) async {
+        captured = request;
+        return http.Response('{"bookmarked":true}', 200);
+      });
+
+      final result = await putRequest<Map<String, dynamic>>(
+        client: client,
+        baseUrl: 'https://example.test/api',
+        endpoint: 'bible/marks',
+        body: {
+          'book': 'JHN',
+          'chapter': 1,
+          'verse': 1,
+          'bookmarked': true,
+        },
+        fromJson: (item) => item as Map<String, dynamic>,
+      );
+
+      expect(captured.method, 'PUT');
+      expect(captured.url.toString(), 'https://example.test/api/bible/marks');
+      expect(jsonDecode(captured.body), {
+        'book': 'JHN',
+        'chapter': 1,
+        'verse': 1,
+        'bookmarked': true,
+      });
+      expect(result, isA<Success<Map<String, dynamic>>>());
+      expect(
+        (result as Success<Map<String, dynamic>>).data['bookmarked'],
+        true,
+      );
+    });
+
+    test(
+      'treats an empty 2xx response as success when the body is ignored',
+      () async {
+        final client = MockClient((_) async => http.Response('', 200));
+        dynamic received = 'not-called';
+
+        final result = await putRequest<String>(
+          client: client,
+          baseUrl: 'https://example.test/api',
+          endpoint: 'bible/marks',
+          body: {'book': 'JHN', 'chapter': 1, 'verse': 1, 'bookmarked': false},
+          fromJson: (item) {
+            received = item;
+            return 'ok';
+          },
+          ignoreResponseBody: true,
+        );
+
+        expect(received, isNull);
+        expect(result, isA<Success<String>>());
+        expect((result as Success<String>).data, 'ok');
+      },
+    );
+
+    test('throws InternalException on 400 with the backend message', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({'message': 'Requête invalide'}),
+          400,
+        ),
+      );
+
+      await expectLater(
+        putRequest<Map<String, dynamic>>(
+          client: client,
+          baseUrl: 'https://example.test/api',
+          endpoint: 'bible/marks',
+          body: const <String, dynamic>{},
+          fromJson: (item) => item as Map<String, dynamic>,
+        ),
+        throwsA(
+          isA<InternalException>().having(
+            (error) => error.message,
+            'message',
+            'Requête invalide',
+          ),
+        ),
+      );
+    });
+
+    test('throws NotFoundException on 404', () async {
+      final client = MockClient(
+        (_) async => http.Response('{"message":"Not found"}', 404),
+      );
+
+      await expectLater(
+        putRequest<Map<String, dynamic>>(
+          client: client,
+          baseUrl: 'https://example.test/api',
+          endpoint: 'bible/marks',
+          body: const <String, dynamic>{},
+          fromJson: (item) => item as Map<String, dynamic>,
+        ),
+        throwsA(isA<NotFoundException>()),
+      );
+    });
+
+    test('throws InternalException on 500', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({'error': 'Erreur serveur'}),
+          500,
+        ),
+      );
+
+      await expectLater(
+        putRequest<Map<String, dynamic>>(
+          client: client,
+          baseUrl: 'https://example.test/api',
+          endpoint: 'bible/marks',
+          body: const <String, dynamic>{},
+          fromJson: (item) => item as Map<String, dynamic>,
+        ),
+        throwsA(
+          isA<InternalException>().having(
+            (error) => error.message,
+            'message',
+            'Erreur serveur',
+          ),
+        ),
+      );
+    });
+  });
+
   group('patchRequest', () {
     test('sends a JSON PATCH body and maps the response', () async {
       late http.Request captured;

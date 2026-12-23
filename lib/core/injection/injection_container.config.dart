@@ -48,6 +48,46 @@ import '../../feature/auth/domaine/usecase/authen_register_usecase.dart'
 import '../../feature/auth/presentation/bloc/login_bloc.dart' as _i5;
 import '../../feature/auth/presentation/bloc/logout_bloc.dart' as _i734;
 import '../../feature/auth/presentation/bloc/register_bloc.dart' as _i633;
+import '../../feature/bible/data/remote_service/bible_remote_service.dart'
+    as _i805;
+import '../../feature/bible/data/remote_service/bible_remote_service_impl.dart'
+    as _i726;
+import '../../feature/bible/data/repository/bible_repository_impl.dart'
+    as _i1013;
+import '../../feature/bible/domaine/repository/bible_repository.dart' as _i1026;
+import '../../feature/bible/domaine/usecase/get_bible_books_usecase.dart'
+    as _i75;
+import '../../feature/bible/domaine/usecase/get_bible_chapters_usecase.dart'
+    as _i212;
+import '../../feature/bible/domaine/usecase/get_bible_marks_usecase.dart'
+    as _i1001;
+import '../../feature/bible/domaine/usecase/get_bible_translations_usecase.dart'
+    as _i122;
+import '../../feature/bible/domaine/usecase/get_bible_verses_usecase.dart'
+    as _i692;
+import '../../feature/bible/domaine/usecase/get_reading_plan_usecase.dart'
+    as _i767;
+import '../../feature/bible/domaine/usecase/get_reading_plans_usecase.dart'
+    as _i712;
+import '../../feature/bible/domaine/usecase/get_verse_of_the_day_usecase.dart'
+    as _i1000;
+import '../../feature/bible/domaine/usecase/mark_reading_plan_day_usecase.dart'
+    as _i214;
+import '../../feature/bible/domaine/usecase/search_bible_verses_usecase.dart'
+    as _i111;
+import '../../feature/bible/domaine/usecase/set_bible_mark_usecase.dart'
+    as _i345;
+import '../../feature/bible/domaine/usecase/start_reading_plan_usecase.dart'
+    as _i20;
+import '../../feature/bible/presentation/bloc/bible_bookmarks_bloc.dart'
+    as _i644;
+import '../../feature/bible/presentation/bloc/bible_reader_bloc.dart' as _i875;
+import '../../feature/bible/presentation/bloc/bible_search_bloc.dart' as _i1049;
+import '../../feature/bible/presentation/bloc/reading_plan_detail_bloc.dart'
+    as _i664;
+import '../../feature/bible/presentation/bloc/reading_plans_bloc.dart' as _i857;
+import '../../feature/bible/presentation/bloc/verse_of_the_day_bloc.dart'
+    as _i79;
 import '../../feature/content-view/data/remote_service/content_view_remote_service.dart'
     as _i770;
 import '../../feature/content-view/data/remote_service/content_view_remote_service_impl.dart'
@@ -267,6 +307,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i287.AppVersionNodeReader(),
     );
     gh.lazySingleton<_i811.StoreLauncher>(() => const _i811.StoreLauncher());
+    gh.lazySingleton<_i805.BibleRemoteService>(
+      () => _i726.BibleRemoteServiceImpl(gh<_i519.Client>()),
+    );
     gh.lazySingleton<_i935.FavoritesRemoteService>(
       () => _i49.FavoritesRemoteServiceImpl(gh<_i519.Client>()),
     );
@@ -327,6 +370,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i455.AuthRemoteServiceRepository>(),
         gh<_i32.AuthTokenStorage>(),
       ),
+    );
+    gh.lazySingleton<_i1026.BibleRepository>(
+      () => _i1013.BibleRepositoryImpl(gh<_i805.BibleRemoteService>()),
     );
     gh.lazySingleton<_i650.FavoritesRepository>(
       () => _i271.FavoritesRepositoryImpl(gh<_i935.FavoritesRemoteService>()),
@@ -392,6 +438,42 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i222.MarkFeatureUpdateSeenUsecase(gh<_i1.FeatureUpdateRepository>()),
     );
+    gh.lazySingleton<_i75.GetBibleBooksUsecase>(
+      () => _i75.GetBibleBooksUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i212.GetBibleChaptersUsecase>(
+      () => _i212.GetBibleChaptersUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i1001.GetBibleMarksUsecase>(
+      () => _i1001.GetBibleMarksUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i122.GetBibleTranslationsUsecase>(
+      () => _i122.GetBibleTranslationsUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i692.GetBibleVersesUsecase>(
+      () => _i692.GetBibleVersesUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i767.GetReadingPlanUsecase>(
+      () => _i767.GetReadingPlanUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i712.GetReadingPlansUsecase>(
+      () => _i712.GetReadingPlansUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i1000.GetVerseOfTheDayUsecase>(
+      () => _i1000.GetVerseOfTheDayUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i214.MarkReadingPlanDayUsecase>(
+      () => _i214.MarkReadingPlanDayUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i111.SearchBibleVersesUsecase>(
+      () => _i111.SearchBibleVersesUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i345.SetBibleMarkUsecase>(
+      () => _i345.SetBibleMarkUsecase(gh<_i1026.BibleRepository>()),
+    );
+    gh.lazySingleton<_i20.StartReadingPlanUsecase>(
+      () => _i20.StartReadingPlanUsecase(gh<_i1026.BibleRepository>()),
+    );
     gh.lazySingleton<_i607.IntervenantsRepository>(
       () => _i1064.IntervenantsRepositoryImpl(
         gh<_i593.IntervenantsRemoteService>(),
@@ -400,6 +482,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i999.AppVersionRepository>(
       () => _i555.AppVersionRepositoryImpl(gh<_i466.AppVersionRemoteService>()),
     );
+    gh.factory<_i664.ReadingPlanDetailBloc>(
+      () => _i664.ReadingPlanDetailBloc(
+        getReadingPlanUsecase: gh<_i767.GetReadingPlanUsecase>(),
+        startReadingPlanUsecase: gh<_i20.StartReadingPlanUsecase>(),
+        markReadingPlanDayUsecase: gh<_i214.MarkReadingPlanDayUsecase>(),
+      ),
+    );
     gh.lazySingleton<_i500.CheckAppVersionUseCase>(
       () => _i500.CheckAppVersionUseCase(
         gh<_i999.AppVersionRepository>(),
@@ -407,8 +496,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i339.AppUpdateDismissedStorage>(),
       ),
     );
+    gh.factory<_i79.VerseOfTheDayBloc>(
+      () => _i79.VerseOfTheDayBloc(
+        getVerseOfTheDayUsecase: gh<_i1000.GetVerseOfTheDayUsecase>(),
+      ),
+    );
+    gh.factory<_i644.BibleBookmarksBloc>(
+      () => _i644.BibleBookmarksBloc(
+        getBibleMarksUsecase: gh<_i1001.GetBibleMarksUsecase>(),
+        setBibleMarkUsecase: gh<_i345.SetBibleMarkUsecase>(),
+      ),
+    );
     gh.lazySingleton<_i406.ContentsRepository>(
       () => _i520.ContentsRepositoryImpl(gh<_i51.ContentsRemoteService>()),
+    );
+    gh.factory<_i1049.BibleSearchBloc>(
+      () => _i1049.BibleSearchBloc(
+        searchBibleVersesUsecase: gh<_i111.SearchBibleVersesUsecase>(),
+      ),
     );
     gh.factory<_i364.LibraryBrowseBloc>(
       () =>
@@ -461,6 +566,11 @@ extension GetItInjectableX on _i174.GetIt {
         checkAppVersionUseCase: gh<_i500.CheckAppVersionUseCase>(),
         openStoreUsecase: gh<_i811.OpenStoreUsecase>(),
         dismissedStorage: gh<_i339.AppUpdateDismissedStorage>(),
+      ),
+    );
+    gh.factory<_i857.ReadingPlansBloc>(
+      () => _i857.ReadingPlansBloc(
+        getReadingPlansUsecase: gh<_i712.GetReadingPlansUsecase>(),
       ),
     );
     gh.lazySingleton<_i847.ChangePasswordUsecase>(
@@ -544,6 +654,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i734.LogoutBloc>(
       () => _i734.LogoutBloc(logoutUsecase: gh<_i946.AuthenLogoutUsecase>()),
+    );
+    gh.factory<_i875.BibleReaderBloc>(
+      () => _i875.BibleReaderBloc(
+        getBibleTranslationsUsecase: gh<_i122.GetBibleTranslationsUsecase>(),
+        getBibleBooksUsecase: gh<_i75.GetBibleBooksUsecase>(),
+        getBibleChaptersUsecase: gh<_i212.GetBibleChaptersUsecase>(),
+        getBibleVersesUsecase: gh<_i692.GetBibleVersesUsecase>(),
+      ),
     );
     gh.lazySingleton<_i217.GetContentsUsecase>(
       () => _i217.GetContentsUsecase(gh<_i406.ContentsRepository>()),

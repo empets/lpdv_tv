@@ -37,6 +37,36 @@ Future<ApiResult<T>> postRequest<T>({
   }
 }
 
+/// Effectue une requête PUT et retourne le résultat parsé
+Future<ApiResult<T>> putRequest<T>({
+  required http.Client client,
+  required String baseUrl,
+  required String endpoint,
+  required Object body,
+  required T Function(dynamic item) fromJson,
+  Map<String, String>? headers,
+  Duration timeout = defaultRequestTimeout,
+  bool ignoreResponseBody = false,
+}) async {
+  try {
+    final response = await client
+        .put(
+          Uri.parse('$baseUrl/$endpoint'),
+          body: json.encode(body),
+          headers: headers ?? {'Content-Type': 'application/json'},
+        )
+        .timeout(timeout);
+
+    return _handleResponse(
+      response,
+      fromJson,
+      ignoreResponseBody: ignoreResponseBody,
+    );
+  } on TimeoutException {
+    throw NetWorkException();
+  }
+}
+
 /// Effectue une requête PATCH et retourne le résultat parsé
 Future<ApiResult<T>> patchRequest<T>({
   required http.Client client,
