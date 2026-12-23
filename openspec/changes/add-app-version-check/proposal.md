@@ -2,33 +2,34 @@
 
 ## Why
 
-L'application ne connaît pas sa propre version par rapport à une version minimale imposée. Quand une version obsolète doit cesser d'être utilisée (incompatibilité API, correctif de sécurité), aucun moyen ne permet d'en informer les utilisateurs ni de les orienter vers le store. La version minimale doit pouvoir être changée à distance, sans publier une nouvelle build.
+L'application possède déjà un contrôle de version forcé (`add-app-version-check`) branché sur Firebase Realtime Database, mais il ne sait pas informer l'utilisateur qu'une nouvelle version est disponible sans le bloquer : soit il bloque, soit il n'affiche rien. Il manque donc un parcours de mise à jour progressif (notification facultative puis blocage obligatoire) pilotable depuis la console Firebase `epbomie`, avec un lien store exploitable.
 
 ## What Changes
 
-- Au lancement de l'application, comparer la version installée à une version minimale publiée dans Firebase Realtime Database (projet `epbomie`).
-- Version installée inférieure à la version minimale : écran bloquant non fermable, retour système désactivé, un seul bouton « Mettre à jour » qui ouvre la page de l'application sur le store.
-- Version installée égale ou supérieure à la version minimale : rien ne s'affiche.
-- **Fail-open** : en cas d'erreur réseau, de donnée absente ou illisible, ou d'échec de la lecture, l'application reste utilisable normalement.
-- Nouvelle fonctionnalité Clean Architecture + BLoC : `lib/feature/app_version/`, avec un branchement global dans `lib/my_app.dart`.
-- Ajout d'une dépendance directe : `package_info_plus` (déjà résolue dans `pubspec.lock`, jamais déclarée dans `pubspec.yaml`).
+- Étendre le contrôle de version existant (`lib/feature/app_version/`) pour distinguer trois décisions au lancement : **mise à jour obligatoire**, **mise à jour facultative disponible**, ou **à jour**.
+- Lire la politique de version depuis le nœud Realtime Database existant `app_config/version_control` du projet Firebase `epbomie`, avec les champs `isRequiredToUpdate`, `requiredVersion`, et de nouveaux champs optionnels `latestVersion` et `storeUrl`.
+- **Mise à jour obligatoire** : conserver l'écran bloquant non fermable actuel (retour système désactivé, bouton unique « Mettre à jour » ouvrant le store).
+- **Mise à jour facultative** : afficher au lancement un dialogue dismissible « Mise à jour disponible » avec les actions « Plus tard » et « Mettre à jour » ; l'application reste utilisable si l'utilisateur reporte.
+- Mémoriser localement le report par version (`SharedPreferences`) : « Plus tard » ou fermeture ne réaffiche plus la notification pour cette version, mais une version `latestVersion` plus récente la réaffiche.
+- Résoudre l'URL du store depuis le champ `storeUrl` du nœud Firebase, avec repli sur `AppFirebase.storeUrl`.
+- Mettre à jour la documentation de vérification manuelle et couvrir les nouveaux cas par des tests unitaires/widget.
+- **Fail-open** conservé : toute erreur réseau, valeur absente/illisible ou échec de lecture n'affiche rien et n'interrompt jamais l'application.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `app-version-check`: contrôle de la version installée au lancement, blocage de l'application sous la version minimale, ouverture du store, et fail-open en cas d'erreur.
+- Aucune nouvelle capability : le comportement est rattaché à `app-version-check`, déjà définie par le changement actif.
 
 ### Modified Capabilities
 
-<!-- Aucune spec existante ne couvre le contrôle de version (voir openspec/specs). -->
+- `app-version-check`: ajout de la détection de version facultative, du dialogue de notification, de la mémorisation du report et de la résolution du lien store, en plus du blocage forcé existant.
 
 ## Impact
 
-- `lib/feature/app_version/` : nouvelle fonctionnalité (comparaison de versions, source distante Realtime Database, repository, usecases, BLoC, écran bloquant).
-- `lib/my_app.dart` : création du BLoC au démarrage et affichage de l'écran bloquant au-dessus de `SessionSwitcher`, à côté de `FeatureUpdateGate`.
-- `pubspec.yaml` : `package_info_plus` en dépendance directe.
-- `lib/core/injection/injection_container.config.dart` : régénéré via build_runner (injectable).
-- Firebase Realtime Database (projet `epbomie`) : nouveau nœud de configuration lu par l'application ; chemin et format à confirmer (voir design.md — Open Questions).
-- Tests : `test/feature/app_version/` (comparaison de versions, source distante, repository, BLoC, écran bloquant) et fiche de vérification manuelle sur appareil.
-- Store : l'URL de l'application sur le store doit être connue pour le bouton « Mettre à jour » (voir design.md — Open Questions).
+- `lib/feature/app_version/` : politique de version distante (`AppVersionPolicy`/modèle), repository, usecases, stockage local du report, BLoC (nouveaux états/événements), dialogue optionnel et `AppVersionGate`.
+- `lib/config/app_firebase.dart` : chemin `app_config/version_control` et URL de store de repli (actuellement `storeUrl` vide).
+- Réégénération de l'injection de dépendances (`injectable`/`build_runner`) si de nouveaux services annotés sont ajoutés.
+- Aucun changement d'API backend ; Firebase Realtime Database du projet `epbomie` à configurer avec le nouveau format de nœud.
+- Tests : extension de `test/feature/app_version/` (remote, repository, stockage, usecase, BLoC, dialog/gate, écran bloquant) et fiche `docs/verification/app-version-check.md`.
+- La console Firebase n'est pas accessible sans authentification depuis l'environnement de développement ; la configuration réelle du nœud et l'URL store restent à appliquer/confirmer (voir design.md — Open Questions).

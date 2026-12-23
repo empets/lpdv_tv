@@ -17,6 +17,8 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../../feature/app_version/data/app_version_info.dart' as _i695;
+import '../../feature/app_version/data/local_service/app_update_dismissed_storage.dart'
+    as _i339;
 import '../../feature/app_version/data/remote_service/app_version_node_reader.dart'
     as _i287;
 import '../../feature/app_version/data/remote_service/app_version_remote_service.dart'
@@ -289,6 +291,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i455.AuthRemoteServiceRepository>(
       () => _i993.RemoteServiceRepositoryImpl(gh<_i519.Client>()),
     );
+    gh.lazySingleton<_i339.AppUpdateDismissedStorage>(
+      () => _i339.AppUpdateDismissedStorage(
+        preferences: gh<_i460.SharedPreferences>(),
+      ),
+    );
     gh.lazySingleton<_i790.FeatureUpdateSeenStorage>(
       () => _i790.FeatureUpdateSeenStorage(
         preferences: gh<_i460.SharedPreferences>(),
@@ -393,6 +400,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i999.AppVersionRepository>(
       () => _i555.AppVersionRepositoryImpl(gh<_i466.AppVersionRemoteService>()),
     );
+    gh.lazySingleton<_i500.CheckAppVersionUseCase>(
+      () => _i500.CheckAppVersionUseCase(
+        gh<_i999.AppVersionRepository>(),
+        gh<_i695.AppVersionInfo>(),
+        gh<_i339.AppUpdateDismissedStorage>(),
+      ),
+    );
     gh.lazySingleton<_i406.ContentsRepository>(
       () => _i520.ContentsRepositoryImpl(gh<_i51.ContentsRemoteService>()),
     );
@@ -441,6 +455,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i633.RegisterBloc>(
       () => _i633.RegisterBloc(repository: gh<_i923.AuthenRegisterUsecase>()),
+    );
+    gh.factory<_i617.AppVersionBloc>(
+      () => _i617.AppVersionBloc(
+        checkAppVersionUseCase: gh<_i500.CheckAppVersionUseCase>(),
+        openStoreUsecase: gh<_i811.OpenStoreUsecase>(),
+        dismissedStorage: gh<_i339.AppUpdateDismissedStorage>(),
+      ),
     );
     gh.lazySingleton<_i847.ChangePasswordUsecase>(
       () => _i847.ChangePasswordUsecase(gh<_i423.ProfileRepository>()),
@@ -568,12 +589,6 @@ extension GetItInjectableX on _i174.GetIt {
         setLiveReminderUsecase: gh<_i762.SetLiveReminderUsecase>(),
       ),
     );
-    gh.lazySingleton<_i500.CheckAppVersionUseCase>(
-      () => _i500.CheckAppVersionUseCase(
-        gh<_i999.AppVersionRepository>(),
-        gh<_i695.AppVersionInfo>(),
-      ),
-    );
     gh.factory<_i814.LiveChatBloc>(
       () => _i814.LiveChatBloc(
         getLiveChatMessagesUsecase: gh<_i1055.GetLiveChatMessagesUsecase>(),
@@ -645,12 +660,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i658.EmissionsBloc>(
       () => _i658.EmissionsBloc(
         getEmissionsUsecase: gh<_i231.GetEmissionsUsecase>(),
-      ),
-    );
-    gh.factory<_i617.AppVersionBloc>(
-      () => _i617.AppVersionBloc(
-        checkAppVersionUseCase: gh<_i500.CheckAppVersionUseCase>(),
-        openStoreUsecase: gh<_i811.OpenStoreUsecase>(),
       ),
     );
     gh.factory<_i23.ContentViewBloc>(

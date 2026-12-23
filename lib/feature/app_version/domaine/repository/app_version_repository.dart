@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:lpdv_tv/core/model/error/failure.dart';
-import 'package:lpdv_tv/feature/app_version/domaine/entities/app_version.dart';
+import 'package:lpdv_tv/feature/app_version/domaine/entities/app_version_policy.dart';
 
 abstract class AppVersionRepository {
-  /// Version minimale imposée, ou `null` si aucune n'est définie.
-  Future<Either<Failure, AppVersion?>> getMinimumVersion();
+  /// Politique de version distante, avec valeurs par défaut fail-open.
+  Future<Either<Failure, AppVersionPolicy>> getVersionPolicy();
 }

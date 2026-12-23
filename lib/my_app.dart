@@ -15,6 +15,7 @@ import 'package:lpdv_tv/core/theme/app_theme_storage.dart';
 import 'package:lpdv_tv/core/theme/theme_controller.dart';
 import 'package:lpdv_tv/core/theme/theme_scope.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/login_screen.dart';
+import 'package:lpdv_tv/feature/app_version/data/local_service/app_update_dismissed_storage.dart';
 import 'package:lpdv_tv/feature/app_version/domaine/usecase/check_app_version_usecase.dart';
 import 'package:lpdv_tv/feature/app_version/domaine/usecase/open_store_usecase.dart';
 import 'package:lpdv_tv/feature/app_version/presentation/bloc/app_version_bloc.dart';
@@ -68,6 +69,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _appVersionBloc = AppVersionBloc(
       checkAppVersionUseCase: getIt<CheckAppVersionUseCase>(),
       openStoreUsecase: getIt<OpenStoreUsecase>(),
+      dismissedStorage: getIt<AppUpdateDismissedStorage>(),
     );
     _featureUpdateBloc = FeatureUpdateBloc(
       checkFeatureUpdateUseCase: getIt<CheckFeatureUpdateUseCase>(),

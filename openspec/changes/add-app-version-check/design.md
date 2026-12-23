@@ -2,90 +2,127 @@
 
 ## Context
 
-Voir `proposal.md` (Why). L'app est une Flutter app Clean Architecture + BLoC : features sous `lib/feature/<name>/` avec `domaine/`, `data/` et `presentation/`. Les repositories retournent `Either<Failure, T>` (dartz). DI : get_it + injectable (`lib/core/injection/injection_container.dart`, config générée). Le wrapper `lib/my_app.dart` possède un `GlobalKey<NavigatorState>` et héberge déjà `FeatureUpdateGate` (changement `add-feature-update-notification`), qui pousse une `PageRoute` opaque au-dessus de tout pour son cas bloquant.
+Voir `proposal.md` (Why).
 
-État observé :
+État observé dans le code (changement `add-app-version-check` en cours, déjà partiellement implémenté) :
 
-- Aucun code de contrôle de version n'existe dans `lib/`.
-- `pubspec.yaml` déclare `version: 1.0.0+1` ; `package_info_plus` est résolu dans `pubspec.lock` mais n'est pas une dépendance directe.
-- `firebase_database` est une dépendance directe ; `firebase_remote_config` et `cloud_firestore` ne le sont pas.
-- `url_launcher` est une dépendance directe, déjà utilisée par plusieurs écrans.
+- `lib/feature/app_version/` existe avec `AppVersion` (comparaison numérique), `AppVersionInfo` (`package_info_plus`), `AppVersionNodeReader` (lit `AppFirebase.versionNodePath = 'app_config/version_control'` dans Firebase Realtime Database), `AppVersionRemoteService`, `AppVersionRepository`, `CheckAppVersionUseCase`, `OpenStoreUsecase`, `AppVersionBloc`, `AppVersionGate` et `AppVersionBlockingScreen`.
+- Le remote service lit actuellement uniquement `isRequiredToUpdate` et `requiredVersion` : si `isRequiredToUpdate != true`, il retourne `null` et aucune notification n'est possible. `latestVersion` et `storeUrl` ne sont pas lus.
+- `AppFirebase.storeUrl` est vide dans `lib/config/app_firebase.dart` ; `StoreLauncher` ouvre `AppFirebase.storeUrl`.
+- `FeatureUpdateGate` (changement `add-feature-update-notification`) est déjà branché dans `MyApp` ; `AppVersionGate` l'enveloppe. Les deux vérifications sont lancées en post-frame au démarrage.
+- Aucune dépendance `firebase_remote_config` ni `cloud_firestore` ; `firebase_database`, `package_info_plus`, `shared_preferences` et `url_launcher` sont déjà présentes.
+- La console Firebase `epbomie` n'est pas accessible sans authentification depuis l'environnement de développement ; le nœud réel et l'URL store devront être configurés/confirmés.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Décider du blocage à partir de deux seules données : la version installée et la version minimale distante.
-- Réutiliser le mécanisme de route opaque éprouvé pour l'écran bloquant.
-- Fail-open sur toute erreur, y compris valeurs de version malformées.
+- Décider au lancement entre trois états : obligatoire, facultative, à jour.
+- Conserver le blocage existant pour la mise à jour obligatoire et ajouter une notification facultative dismissible avec report mémorisé par version.
+- Lire la politique complète (`isRequiredToUpdate`, `requiredVersion`, `latestVersion`, `storeUrl`) depuis le nœud Realtime Database existant `app_config/version_control`.
+- Rester fail-open sur toute erreur de lecture/écriture, version illisible ou store indisponible.
+- Garder les tests existants et couvrir les nouveaux comportements.
 
 **Non-Goals:**
 
-- Pas de suggestion de mise à jour facultative : une version plus récente que la minimale ne déclenche rien.
-- Pas de téléchargement ni d'installation directe de l'APK.
-- Pas de vérification en cours de session : uniquement au lancement.
-- Pas de nouvelle dépendance Firebase.
+- Pas de téléchargement/installation direct d'APK, pas de mise à jour en cours de session (uniquement au lancement).
+- Pas de migration vers Remote Config ni de nouvelle dépendance Firebase.
+- Pas de refonte de `FeatureUpdateGate` (les annonces de fonctionnalités restent indépendantes).
+- Pas de blocage si la version installée est à jour ou si la politique est illisible.
 
 ## Decisions
 
-### 1. Source distante : Realtime Database
+### 1. Source distante et contrat du nœud Realtime Database
 
-La version minimale est lue dans Firebase Realtime Database, déjà dans le projet, via un remote service isolé derrière une interface.
+Conserver le nœud existant `app_config/version_control` du projet Firebase `epbomie` et l'étendre de façon rétrocompatible :
 
-- Chemin confirmé : `app_config/version_control`.
-- Format confirmé : `{ "isRequiredToUpdate": false, "requiredVersion": "9.0.0" }`.
-- `isRequiredToUpdate` à `false`, absent ou nul, ou `requiredVersion` vide → « aucune version minimale ». Les autres champs du nœud ne sont pas lus.
-- Firebase est initialisé au démarrage (`AppFirebase.initialize()` dans chaque `main*.dart`), faute de quoi toute lecture échoue et le contrôle échoue sans blocage.
+```json
+{
+  "isRequiredToUpdate": true,
+  "requiredVersion": "1.3.0",
+  "latestVersion": "1.4.0",
+  "storeUrl": "https://play.google.com/store/apps/details?id=..."
+}
+```
 
-Alternative écartée : Remote Config — produit prévu pour cet usage, mais il ajouterait une dépendance et exige une configuration console supplémentaire ; Realtime Database est déjà intégré.
+- `isRequiredToUpdate` : booléen, active le blocage si `true`.
+- `requiredVersion` : version minimale obligatoire (inchangée).
+- `latestVersion` : version la plus récente publiée ; nouvelle clé facultative. Absente ou illisible → aucune notification facultative.
+- `storeUrl` : URL du store ; nouvelle clé facultative. Si absente ou invalide → repli sur `AppFirebase.storeUrl`.
+- Les champs inconnus sont ignorés ; un nœud absent/vide ou une erreur de lecture → aucune action (fail-open).
 
-### 2. Version installée : `package_info_plus`
+`AppVersionRemoteService` retourne désormais une politique (ex. `AppVersionPolicy` / modèle immuable contenant `requiredVersion`, `isRequiredToUpdate`, `latestVersion`, `storeUrl`), et non plus une simple chaîne minimale. `AppVersionRepository` expose `getVersionPolicy()` (ou `getUpdatePolicy()`) avec parsing des versions en `AppVersion?`. Les tests remote/repository existants sont adaptés et étendus (nœud absent, clés partielles, valeurs illisibles, erreur).
 
-La version installée est lue via `PackageInfo.fromPlatform()`. Le paquet est déjà résolu dans le lockfile ; il devient une dépendance directe dans `pubspec.yaml`, sans nouvelle résolution. La lecture est enveloppée dans une source injectable (`AppVersionInfo`) pour que les tests n'appellent pas la plateforme.
+### 2. Décision de mise à jour
 
-Alternative écartée : constante de compilation à partir de `pubspec.yaml` — une constante ne reflète pas la version réellement installée en cas de build hétérogène.
+Créer un type de décision (dans le domaine), par exemple `AppUpdateDecision` :
 
-### 3. Comparaison de versions : valeur `AppVersion` dédiée
+- `required` : `isRequiredToUpdate == true` et `requiredVersion` valide et `installedVersion < requiredVersion`.
+- `optional` : non requis et `latestVersion` valide et `installedVersion < latestVersion` et version non déjà reportée pour cette `latestVersion`.
+- `none` : sinon (version à jour, politique absente/illisible, erreur, version installée illisible).
 
-Un type valeur `AppVersion` compare les numéros par segments numériques (`1.10.0 > 1.9.0`). Une chaîne qui n'est pas `majeur.mineur.révision` (préfixe `v` toléré) est rejetée et traitée comme illisible. Aucune dépendance externe : la règle est courte et doit rester testée unitairement.
+La priorité est : **obligatoire > facultative > aucune**. `requiredVersion` invalide/absente ne déclenche jamais de blocage ; `latestVersion` invalide/absente ne déclenche jamais de notification. Le usecase `CheckAppVersionUseCase` (ou un usecase dédié) retourne la décision et la politique associée ; le BLoC reste responsable de l'orchestration et du report.
 
-Alternative écartée : paquet `pub_semver` — inutile pour trois segments numériques.
+### 3. Stockage local du report
 
-### 4. BLoC et écran bloquant
+Créer `AppUpdateDismissedStorage` (sous `lib/feature/app_version/data/local_service/` ou `lib/core/storage/`), sur le modèle de `FeatureUpdateSeenStorage` :
 
-- États : `AppVersionInitial`, `AppVersionUpToDate`, `AppVersionOutdated`.
-- Événement `AppVersionCheckRequested` : compare les versions ; toute erreur ou illisibilité → `AppVersionUpToDate` (fail-open).
-- Événement `AppVersionUpdatePressed` : ouvre le lien du store via un usecase ; l'état reste `AppVersionOutdated` que l'ouverture réussisse ou échoue.
-- Écran : `AppVersionBlockingScreen` sous `PopScope(canPop: false)`, poussé par une `AppVersionBlockingRoute extends PageRoute<void>` opaque, sur le modèle de `FeatureUpdateBlockingRoute`. Retour à `AppVersionUpToDate` → `navigator.removeRoute(route)`.
+- `SharedPreferences`, clé `dismissedAppVersion` (ou `dismissedUpdateVersion`), valeur = `latestVersion` reportée.
+- `Future<String?> getDismissedVersion()`, `Future<void> markDismissed(String version)` ; lecture/écriture tolérantes aux erreurs (retour `null`/échec silencieux).
+- Injection via `@lazySingleton` et constructeur acceptant `SharedPreferences?` pour les tests ; régénérer `injection_container.config.dart`.
+- `latestVersion` différente de la valeur reportée → notification à nouveau affichée. Une mise à jour obligatoire ignore le report.
 
-Alternative écartée : fusionner avec `FeatureUpdateBloc` — deux règles de déclenchement et deux sources distinctes ; un BLoC dédié garde chaque règle testable isolément.
+### 4. Modèle BLoC/états
 
-### 5. Branchement global
+États (`AppVersionState`, Equatable) :
 
-Dans `lib/my_app.dart` : création de l'AppVersionBloc dans `initState`, vérification déclenchée en post-frame, `AppVersionGate` enveloppant le contenu sous `MaterialApp`, fermeture du bloc dans `dispose`. Priorité d'affichage : la route de version est poussée avant celle de fonctionnalité ; en cas de conflit, le blocage de version reste dessous et l'annonce de fonctionnalité se referme seule.
+- `AppVersionInitial`
+- `AppVersionUpToDate`
+- `AppVersionOptionalUpdate` (porte la version `latestVersion` et l'URL store résolue)
+- `AppVersionOutdated` (mise à jour obligatoire, comme aujourd'hui)
+
+Événements :
+
+- `AppVersionCheckRequested` : lit la politique + version installée + report, calcule la décision ; toute erreur → `AppVersionUpToDate`.
+- `AppVersionUpdatePressed` : ouvre le store via `OpenStoreUsecase` ; l'écran bloquant reste affiché si ouverture impossible ; pour le dialogue facultatif, le gate ferme le dialogue quel que soit le résultat.
+- `AppVersionDismissed` (facultatif) : mémorise `latestVersion` dans le stockage local et passe à `AppVersionUpToDate`/état sans dialogue.
+
+Tests `bloc_test` : obligatoire prioritaire, facultative, à jour, version reportée → aucune notification, nouvelle version → notification, erreur/fail-open, store indisponible.
+
+### 5. UI : dialogue facultatif, écran bloquant et gate
+
+- Créer `AppVersionOptionalDialog` (titre « Mise à jour disponible », message avec la version disponible, actions « Plus tard » et « Mettre à jour », `barrierDismissible: true`, thème via `MyPalette.of(context)` + `screenutil`). « Plus tard », retour système, tap extérieur ou « Mettre à jour » ferment le dialogue ; toute fermeture déclenche l'événement de report (sauf si store ouverture échoue : le dialogue se ferme quand même et l'app reste accessible).
+- Adapter `AppVersionGate` :
+  - `AppVersionOutdated` : route bloquante existante (priorité haute, `PopScope(canPop: false)`, bouton unique « Mettre à jour »). Si un dialogue facultatif est ouvert, le fermer avant/avec la route bloquante.
+  - `AppVersionOptionalUpdate` : `showDialog` du dialogue facultatif via le navigateur racine (`navigatorKey`), garde anti-doublon ; ne pas empiler plusieurs dialogues.
+  - `AppVersionUpToDate` : retirer la route bloquante et fermer le dialogue éventuel.
+  - Le BLoC ne doit pas ré-émettre le même état au même lancement (garde anti-doublon du gate, comme aujourd'hui pour le blocage).
+- Résolution URL store : `storeUrl` de la politique distante si valide, sinon `AppFirebase.storeUrl`. `StoreLauncher`/`OpenStoreUsecase` accepte l'URL résolue (ou le usecase lit la politique courante) ; tests avec launcher mocké. Si aucune URL valide → ouverture impossible, comportement décrit ci-dessus (bloquant reste, facultatif se ferme).
+- Interaction avec `FeatureUpdateGate` : conserver le branchement actuel dans `MyApp` ; le blocage version reste la priorité visuelle (route opaque au-dessus). La notification facultative de version est indépendante de l'annonce de fonctionnalité ; ne pas modifier le comportement de `FeatureUpdateGate` dans ce changement.
 
 ### 6. Tests
 
-- Comparaison de versions : unitaire, tous les cas de la spec.
-- Source distante : Realtime Database mocké (nœud absent, objet, valeur illisible, erreur).
-- Repository : versions lues et résultat attendu, fail-open.
-- BLoC : `bloc_test` avec repository mocké.
-- Écran bloquant et gate : widget tests, retour système sans effet, bouton unique, pas de doublon.
-- Fiche manuelle : `docs/verification/app-version-check.md`, à exécuter sur le téléphone.
+- Étendre `test/feature/app_version/data/app_version_remote_service_test.dart` (nœud complet, `latestVersion` absente/illisible, `storeUrl`, `isRequiredToUpdate` false, erreur).
+- Étendre `app_version_repository_test.dart`, `app_version_usecase_test.dart`, `app_version_bloc_test.dart`.
+- Nouveau `test/feature/app_version/data/app_update_dismissed_storage_test.dart` (`SharedPreferences.setMockInitialValues`, persistance entre instances, erreur).
+- Nouveau test widget du dialogue facultatif (`test/feature/app_version/presentation/app_version_optional_dialog_test.dart`) et extension des tests `app_version_gate_test.dart`/`app_version_blocking_screen_test.dart` (priorité obligatoire, dialogue unique, fermeture/report, action store).
+- Mettre à jour `docs/verification/app-version-check.md` avec le format JSON et les cas facultatif/obligatoire/report.
+- Vérifier avec `flutter analyze` et les suites `test/feature/app_version/` + suites ciblées.
 
 ## Risks / Trade-offs
 
-- [Chemin et format du nœud Realtime Database non confirmés] → contrat isolé dans le remote service ; à valider dans la console avant mise en production.
-- [Le blocage dépend d'une lecture distante] → fail-open : une lecture en échec ne bloque jamais personne.
-- [Erreurs de saisie dans la console (version trop haute)] → la valeur illisible est ignorée ; une valeur valide trop haute bloque tous les utilisateurs, la correction se fait dans la console sans build.
-- [Conflit avec l'écran offline] → le check échoue sans réseau (fail-open) ; aucune route de version n'est poussée.
-- [La CLI `firebase` n'est pas installée sur le poste de développement] → la lecture du nœud réel est différée ; les tests utilisent des données simulées.
+- [Nœud Firebase réel non accessible depuis l'environnement] → contrat isolé dans le remote service et documenté ; configuration console à confirmer (clés `latestVersion`/`storeUrl`, URL Play Store).
+- [Conflit avec `FeatureUpdateGate` au lancement] → blocage version prioritaire en route opaque ; notification facultative gérée par le gate version ; tests de non-régression des deux gates.
+- [Report trop agressif] → mémorisation par `latestVersion` uniquement ; toute nouvelle version publiée redéclenche la notification et un blocage obligatoire ignore le report.
+- [URL de store vide] → résolution policy → `AppFirebase.storeUrl` ; comportement fail-safe documenté et testé.
+- [Écriture SharedPreferences en échec] → fail-open : l'app reste accessible ; le report pourra être réaffiché au prochain lancement.
+- [Régression du blocage existant] → conserver les tests et le comportement `PopScope(canPop: false)`/bouton unique.
 
 ## Migration Plan
 
-Changement additif : nouvelle fonctionnalité, dépendance directe ajoutée, config injectable régénérée, branchement dans `my_app.dart`. Créer le nœud `config/appVersion` dans Realtime Database avant la mise en production. Rollback : retirer `AppVersionGate` et la création du bloc dans `my_app.dart`.
+Changement additif sur la fonctionnalité `app_version` existante : modèle politique, stockage du report, états/événements BLoC, dialogue optionnel et gate. Régénérer l'injection (`dart run build_runner build --delete-conflicting-outputs`) si de nouveaux `@lazySingleton`/`@injectable` sont ajoutés. Aucune migration de données ; la clé SharedPreferences `dismissedAppVersion` est nouvelle et optionnelle. Déployer avec un nœud `app_config/version_control` configuré (au minimum `latestVersion` et/ou `requiredVersion`/`isRequiredToUpdate` + `storeUrl`). Rollback : retirer le dialogue optionnel et le stockage de report, conserver le comportement de blocage existant.
 
 ## Open Questions
 
-- Chemin exact du nœud Realtime Database et nom de la clé (`config/appVersion` / `minimumVersion` supposés) — à confirmer dans la console du projet `epbomie`.
-- URL de l'application sur le store (Play Store, App Store) — à fournir ; stockée à un seul endroit, ajustable sans impact structurel.
+- Confirmer dans la console Firebase `epbomie` le format final du nœud `app_config/version_control` (`latestVersion`, `storeUrl`) et l'URL réelle du store (Play Store / App Store) ; la console nécessite une authentification non disponible depuis l'environnement de développement.
+- Confirmer si `storeUrl` doit être surchargeable depuis Firebase (proposé) ou uniquement dans `AppFirebase.storeUrl` ; le design retient la surcharge Firebase avec repli sur la constante.

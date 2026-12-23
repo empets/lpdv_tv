@@ -8,7 +8,7 @@ abstract class AppVersionEvent extends Equatable {
   List<Object> get props => [];
 }
 
-/// Demande de comparaison avec la version minimale.
+/// Demande de comparaison avec la politique de version distante.
 class AppVersionCheckRequested extends AppVersionEvent {
   const AppVersionCheckRequested();
 }
@@ -16,4 +16,9 @@ class AppVersionCheckRequested extends AppVersionEvent {
 /// L'utilisateur a appuyé sur « Mettre à jour ».
 class AppVersionUpdatePressed extends AppVersionEvent {
   const AppVersionUpdatePressed();
+}
+
+/// L'utilisateur a reporté ou fermé la notification facultative.
+class AppVersionDismissed extends AppVersionEvent {
+  const AppVersionDismissed();
 }
