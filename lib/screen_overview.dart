@@ -43,7 +43,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
     return Scaffold(
-      backgroundColor: Color(0xFFF4F5F7),
+      backgroundColor: palette.canvas,
       // appBar: AppBar(backgroundColor: palette.canvas, elevation: 0),
       body: RefreshIndicator(
         onRefresh: _refreshActiveTab,

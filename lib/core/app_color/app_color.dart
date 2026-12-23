@@ -25,34 +25,52 @@ class MyColors {
 /// seuls les fonds, textes et bordures changent.
 class MyPalette {
   const MyPalette._({
+    required this.brightness,
     required this.canvas,
     required this.surface,
+    required this.surfaceAlt,
     required this.text,
     required this.muted,
     required this.border,
+    required this.divider,
+    required this.shadow,
   });
 
   static const MyPalette light = MyPalette._(
+    brightness: Brightness.light,
     canvas: Color(0xFFFFFFFF),
     surface: MyColors.light,
+    surfaceAlt: Color(0xFFF9FAFB),
     text: MyColors.text,
     muted: MyColors.primaryGray,
     border: MyColors.border,
+    divider: MyColors.border,
+    shadow: Color(0x14000000),
   );
 
   static const MyPalette dark = MyPalette._(
-    canvas: MyColors.primaryBlue,
-    surface: MyColors.secondaryblue,
+    brightness: Brightness.dark,
+    canvas: Color(0xFF0B0B0F),
+    surface: Color(0xFF18181B),
+    surfaceAlt: Color(0xFF222226),
     text: MyColors.primaryWhite,
-    muted: Color(0xFF9F9FA9),
-    border: Color(0xFF1D4EAB),
+    muted: Color(0xFFA1A1AA),
+    border: Color(0xFF2E2E36),
+    divider: Color(0x1FFFFFFF),
+    shadow: Colors.transparent,
   );
+
+  /// Luminosité du thème associé.
+  final Brightness brightness;
 
   /// Fond général des écrans.
   final Color canvas;
 
   /// Fond des cartes et groupes.
   final Color surface;
+
+  /// Fond des champs de saisie et sous-sections.
+  final Color surfaceAlt;
 
   /// Texte principal.
   final Color text;
@@ -62,6 +80,15 @@ class MyPalette {
 
   /// Bordures et séparateurs.
   final Color border;
+
+  /// Séparateurs et lignes de liste.
+  final Color divider;
+
+  /// Ombre portée des cartes.
+  final Color shadow;
+
+  /// Indique si la palette est sombre.
+  bool get isDark => brightness == Brightness.dark;
 
   /// Palette du thème actif.
   static MyPalette of(BuildContext context) =>

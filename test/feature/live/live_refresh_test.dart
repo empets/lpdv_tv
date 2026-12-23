@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
+import 'package:lpdv_tv/core/theme/app_theme.dart';
 import 'package:lpdv_tv/feature/live/domaine/entities/live_catalog.dart';
 import 'package:lpdv_tv/feature/live/live_screen.dart';
 import 'package:lpdv_tv/feature/live/presentation/bloc/live_reminders_bloc.dart';
@@ -54,20 +56,24 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  Widget app(ValueNotifier<int> trigger, {bool isActive = true}) =>
-      ScreenUtilInit(
-        designSize: const Size(390, 844),
-        builder: (_, _) => MaterialApp(
-          home: Scaffold(
-            body: RefreshIndicator(
-              onRefresh: () async {
-                trigger.value++;
-              },
-              child: LiveSreen(isActive: isActive, refreshTrigger: trigger),
-            ),
-          ),
+  Widget app(
+    ValueNotifier<int> trigger, {
+    bool isActive = true,
+    ThemeData? theme,
+  }) => ScreenUtilInit(
+    designSize: const Size(390, 844),
+    builder: (_, _) => MaterialApp(
+      theme: theme,
+      home: Scaffold(
+        body: RefreshIndicator(
+          onRefresh: () async {
+            trigger.value++;
+          },
+          child: LiveSreen(isActive: isActive, refreshTrigger: trigger),
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('refresh reloads catalog and reminders when authenticated', (
     tester,
@@ -143,6 +149,34 @@ void main() {
 
     expect(trigger.value, 1);
     verify(() => streamsBloc.add(const FetchLiveStreamsEvent())).called(1);
+  });
+
+  testWidgets('live screen uses the dark palette', (tester) async {
+    setPhoneSize(tester);
+    FlutterSecureStorage.setMockInitialValues({});
+    final trigger = ValueNotifier<int>(0);
+    addTearDown(trigger.dispose);
+
+    await tester.pumpWidget(app(trigger, theme: AppTheme.dark));
+    await tester.pump();
+    await tester.pump();
+
+    final liveScaffold = tester.widget<Scaffold>(
+      find.descendant(
+        of: find.byType(LiveSreen),
+        matching: find.byType(Scaffold),
+      ),
+    );
+    expect(liveScaffold.backgroundColor, MyPalette.dark.canvas);
+    final appBar = tester.widget<AppBar>(
+      find.descendant(
+        of: find.byType(LiveSreen),
+        matching: find.byType(AppBar),
+      ),
+    );
+    expect(appBar.backgroundColor, MyPalette.dark.canvas);
+    final emptyTitle = tester.widget<Text>(find.text('Aucun direct en cours'));
+    expect(emptyTitle.style?.color, MyPalette.dark.text);
   });
 
   testWidgets('inactive live screen ignores the refresh trigger', (

@@ -296,14 +296,18 @@ class _BookDetailBody extends StatelessWidget {
       else if ((book.priceCents ?? 0) > 0)
         _InfoChip(
           label: _priceLabel(book.priceCents!, book.currency),
-          background: MyColors.primaryBlue.withValues(alpha: 0.08),
-          foreground: MyColors.secondaryblue,
+          background: palette.isDark
+              ? palette.surfaceAlt
+              : MyColors.primaryBlue.withValues(alpha: 0.08),
+          foreground: palette.isDark ? palette.text : MyColors.secondaryblue,
         ),
       if ((book.category ?? '').trim().isNotEmpty)
         _InfoChip(
           label: book.category!.trim(),
-          background: MyColors.primaryBlue.withValues(alpha: 0.08),
-          foreground: MyColors.secondaryblue,
+          background: palette.isDark
+              ? palette.surfaceAlt
+              : MyColors.primaryBlue.withValues(alpha: 0.08),
+          foreground: palette.isDark ? palette.text : MyColors.secondaryblue,
         ),
     ];
     return Wrap(spacing: 8.w, runSpacing: 6.h, children: chips);

@@ -154,224 +154,224 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
             top: true,
             child: Stack(
               children: [
-              SingleChildScrollView(
-                controller: _scrollController,
-                padding: EdgeInsets.only(bottom: 32.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_showVideo && content.videoUrl?.isNotEmpty == true)
-                      _buildPlayer()
-                    else
-                      _buildHero(palette),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 14.h),
-                          _buildChips(),
-                          SizedBox(height: 14.h),
-                          Text(
-                            content.title,
-                            style: GoogleFonts.roboto(
-                              color: palette.text,
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.w800,
-                              height: 1.25,
-                            ),
-                          ),
-                          if (_hasAuthor) ...[
+                SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: EdgeInsets.only(bottom: 32.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_showVideo && content.videoUrl?.isNotEmpty == true)
+                        _buildPlayer()
+                      else
+                        _buildHero(palette),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             SizedBox(height: 14.h),
-                            _buildAuthor(palette),
-                          ],
-                          SizedBox(height: 12.h),
-                          _buildMeta(palette),
-                          if (content.description?.isNotEmpty == true) ...[
-                            SizedBox(height: 20.h),
-                            Container(height: 1, color: palette.border),
-                            SizedBox(height: 18.h),
+                            _buildChips(palette),
+                            SizedBox(height: 14.h),
                             Text(
-                              'À PROPOS',
-                              style: GoogleFonts.roboto(
-                                color: palette.muted,
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            SizedBox(height: 8.h),
-                            Text(
-                              content.description!,
+                              content.title,
                               style: GoogleFonts.roboto(
                                 color: palette.text,
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w400,
-                                height: 1.55,
+                                fontSize: 22.sp,
+                                fontWeight: FontWeight.w800,
+                                height: 1.25,
                               ),
                             ),
-                          ],
-                          if (content.tags?.isNotEmpty == true) ...[
-                            SizedBox(height: 20.h),
-                            Wrap(
-                              spacing: 8.w,
-                              runSpacing: 8.h,
-                              children: content.tags!
-                                  .map(
-                                    (tag) => _TagChip(
-                                      label: tag.name,
-                                      palette: palette,
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                          ],
-                          if (content.videoUrl?.isNotEmpty == true ||
-                              content.audioUrl?.isNotEmpty == true) ...[
-                            SizedBox(height: 24.h),
-                            if (_showAudio &&
-                                content.audioUrl?.isNotEmpty == true) ...[
-                              _AudioPlayerCard(
-                                key: ValueKey(content.id),
-                                url: content.audioUrl!,
-                                title: content.title,
-                              ),
-                              SizedBox(height: 10.h),
+                            if (_hasAuthor) ...[
+                              SizedBox(height: 14.h),
+                              _buildAuthor(palette),
                             ],
-                            if (content.videoUrl?.isNotEmpty == true)
-                              _showVideo
-                                  ? _SecondaryButton(
-                                      icon: Icons.close_rounded,
-                                      label: 'Fermer la vidéo',
-                                      palette: palette,
-                                      onTap: _stopVideo,
-                                    )
-                                  : _PrimaryButton(
-                                      icon: Icons.play_arrow_rounded,
-                                      label: 'Regarder la vidéo',
-                                      onTap: _startVideo,
-                                    ),
-                            if (content.videoUrl?.isNotEmpty == true &&
-                                content.audioUrl?.isNotEmpty == true)
-                              SizedBox(height: 10.h),
-                            if (content.audioUrl?.isNotEmpty == true)
-                              _SecondaryButton(
-                                icon: _showAudio
-                                    ? Icons.close_rounded
-                                    : Icons.headphones_rounded,
-                                label: _showAudio
-                                    ? "Fermer l'audio"
-                                    : "Écouter l'audio",
-                                palette: palette,
-                                onTap: _toggleAudio,
+                            SizedBox(height: 12.h),
+                            _buildMeta(palette),
+                            if (content.description?.isNotEmpty == true) ...[
+                              SizedBox(height: 20.h),
+                              Container(height: 1, color: palette.border),
+                              SizedBox(height: 18.h),
+                              Text(
+                                'À PROPOS',
+                                style: GoogleFonts.roboto(
+                                  color: palette.muted,
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                ),
                               ),
-
-                            SizedBox(height: 20.h),
-
-                            SizedBox(
-                              height: 0.2.sh,
-                              child: ListView.builder(
-                                itemCount: getPredicatorList().length,
-                                scrollDirection: Axis.horizontal,
-                                padding: EdgeInsets.only(right: 4.w),
-                                itemBuilder: (context, index) {
-                                  final itemContent =
-                                      getPredicatorList()[index];
-                                  final durationSeconds =
-                                      itemContent.durationSeconds ?? 0;
-                                  final durationLabel = durationSeconds > 0
-                                      ? formatHoursMinutes(durationSeconds)
-                                      : '';
-                                  return MediaCard(
-                                    title: itemContent.title,
-                                    meta: [durationLabel, 'Prédication']
-                                        .where(
-                                          (e) =>
-                                              e.trim().isNotEmpty &&
-                                              e != '0h 0min',
-                                        )
-                                        .join(' · '),
-                                    imageUrl: itemContent.thumbnailUrl,
-                                    showPlay: true,
-                                    onTap: () => _playContent(itemContent),
-                                  );
-                                },
+                              SizedBox(height: 8.h),
+                              Text(
+                                content.description!,
+                                style: GoogleFonts.roboto(
+                                  color: palette.text,
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w400,
+                                  height: 1.55,
+                                ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Positioned(
-              //   // top: paddingTop - 0.h,
-              //   top: 9.h,
-              //   left: 16.w,
-              //   child: _RoundIconButton(
-              //     icon: Icons.arrow_back_rounded,
-              //     onTap: () => Navigator.of(context).pop(),
-              //   ),
-              // ),
-              Positioned(
-                top: 9.h,
-                right: 16.w,
-                child: BlocBuilder<ContentFavoriteBloc, ContentFavoriteState>(
-                  builder: (context, state) {
-                    final busy = state.isLoading || state.isUpdating;
-                    final tooltip = state.isFavorite
-                        ? 'Retirer des favoris'
-                        : 'Ajouter aux favoris';
-                    return Tooltip(
-                      message: tooltip,
-                      child: Semantics(
-                        button: true,
-                        enabled: !busy,
-                        label: tooltip,
-                        child: Material(
-                          color: Colors.black.withValues(alpha: 0.35),
-                          shape: const CircleBorder(),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            key: const ValueKey('favorite_button'),
-                            onTap: busy
-                                ? null
-                                : () => _favoriteBloc.add(
-                                    ToggleContentFavoriteEvent(content.id),
-                                  ),
-                            child: Padding(
-                              padding: EdgeInsets.all(10.w),
-                              child: busy
-                                  ? SizedBox(
-                                      width: 20.sp,
-                                      height: 20.sp,
-                                      child: const CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: MyColors.primaryWhite,
+                            ],
+                            if (content.tags?.isNotEmpty == true) ...[
+                              SizedBox(height: 20.h),
+                              Wrap(
+                                spacing: 8.w,
+                                runSpacing: 8.h,
+                                children: content.tags!
+                                    .map(
+                                      (tag) => _TagChip(
+                                        label: tag.name,
+                                        palette: palette,
                                       ),
                                     )
-                                  : Icon(
-                                      state.isFavorite
-                                          ? Icons.favorite_rounded
-                                          : Icons.favorite_border_rounded,
-                                      color: state.isFavorite
-                                          ? MyColors.primaryOrange
-                                          : MyColors.primaryWhite,
-                                      size: 20.sp,
+                                    .toList(),
+                              ),
+                            ],
+                            if (content.videoUrl?.isNotEmpty == true ||
+                                content.audioUrl?.isNotEmpty == true) ...[
+                              SizedBox(height: 24.h),
+                              if (_showAudio &&
+                                  content.audioUrl?.isNotEmpty == true) ...[
+                                _AudioPlayerCard(
+                                  key: ValueKey(content.id),
+                                  url: content.audioUrl!,
+                                  title: content.title,
+                                ),
+                                SizedBox(height: 10.h),
+                              ],
+                              if (content.videoUrl?.isNotEmpty == true)
+                                _showVideo
+                                    ? _SecondaryButton(
+                                        icon: Icons.close_rounded,
+                                        label: 'Fermer la vidéo',
+                                        palette: palette,
+                                        onTap: _stopVideo,
+                                      )
+                                    : _PrimaryButton(
+                                        icon: Icons.play_arrow_rounded,
+                                        label: 'Regarder la vidéo',
+                                        onTap: _startVideo,
+                                      ),
+                              if (content.videoUrl?.isNotEmpty == true &&
+                                  content.audioUrl?.isNotEmpty == true)
+                                SizedBox(height: 10.h),
+                              if (content.audioUrl?.isNotEmpty == true)
+                                _SecondaryButton(
+                                  icon: _showAudio
+                                      ? Icons.close_rounded
+                                      : Icons.headphones_rounded,
+                                  label: _showAudio
+                                      ? "Fermer l'audio"
+                                      : "Écouter l'audio",
+                                  palette: palette,
+                                  onTap: _toggleAudio,
+                                ),
+
+                              SizedBox(height: 20.h),
+
+                              SizedBox(
+                                height: 0.2.sh,
+                                child: ListView.builder(
+                                  itemCount: getPredicatorList().length,
+                                  scrollDirection: Axis.horizontal,
+                                  padding: EdgeInsets.only(right: 4.w),
+                                  itemBuilder: (context, index) {
+                                    final itemContent =
+                                        getPredicatorList()[index];
+                                    final durationSeconds =
+                                        itemContent.durationSeconds ?? 0;
+                                    final durationLabel = durationSeconds > 0
+                                        ? formatHoursMinutes(durationSeconds)
+                                        : '';
+                                    return MediaCard(
+                                      title: itemContent.title,
+                                      meta: [durationLabel, 'Prédication']
+                                          .where(
+                                            (e) =>
+                                                e.trim().isNotEmpty &&
+                                                e != '0h 0min',
+                                          )
+                                          .join(' · '),
+                                      imageUrl: itemContent.thumbnailUrl,
+                                      showPlay: true,
+                                      onTap: () => _playContent(itemContent),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Positioned(
+                //   // top: paddingTop - 0.h,
+                //   top: 9.h,
+                //   left: 16.w,
+                //   child: _RoundIconButton(
+                //     icon: Icons.arrow_back_rounded,
+                //     onTap: () => Navigator.of(context).pop(),
+                //   ),
+                // ),
+                Positioned(
+                  top: 9.h,
+                  right: 16.w,
+                  child: BlocBuilder<ContentFavoriteBloc, ContentFavoriteState>(
+                    builder: (context, state) {
+                      final busy = state.isLoading || state.isUpdating;
+                      final tooltip = state.isFavorite
+                          ? 'Retirer des favoris'
+                          : 'Ajouter aux favoris';
+                      return Tooltip(
+                        message: tooltip,
+                        child: Semantics(
+                          button: true,
+                          enabled: !busy,
+                          label: tooltip,
+                          child: Material(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            shape: const CircleBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              key: const ValueKey('favorite_button'),
+                              onTap: busy
+                                  ? null
+                                  : () => _favoriteBloc.add(
+                                      ToggleContentFavoriteEvent(content.id),
                                     ),
+                              child: Padding(
+                                padding: EdgeInsets.all(10.w),
+                                child: busy
+                                    ? SizedBox(
+                                        width: 20.sp,
+                                        height: 20.sp,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: MyColors.primaryWhite,
+                                        ),
+                                      )
+                                    : Icon(
+                                        state.isFavorite
+                                            ? Icons.favorite_rounded
+                                            : Icons.favorite_border_rounded,
+                                        color: state.isFavorite
+                                            ? MyColors.primaryOrange
+                                            : MyColors.primaryWhite,
+                                        size: 20.sp,
+                                      ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -440,7 +440,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
     );
   }
 
-  Widget _buildChips() {
+  Widget _buildChips(MyPalette palette) {
     final chips = <Widget>[];
     if (content.category?.name.isNotEmpty == true) {
       chips.add(
@@ -455,8 +455,10 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
       chips.add(
         _InfoChip(
           label: _capitalize(content.type),
-          background: MyColors.primaryBlue.withValues(alpha: 0.08),
-          foreground: MyColors.secondaryblue,
+          background: palette.isDark
+              ? palette.surfaceAlt
+              : MyColors.primaryBlue.withValues(alpha: 0.08),
+          foreground: palette.isDark ? palette.text : MyColors.secondaryblue,
         ),
       );
     }
@@ -465,8 +467,10 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
         _InfoChip(
           label: formatHoursMinutes(content.durationSeconds!),
           icon: Icons.access_time_rounded,
-          background: MyColors.primaryBlue.withValues(alpha: 0.08),
-          foreground: MyColors.secondaryblue,
+          background: palette.isDark
+              ? palette.surfaceAlt
+              : MyColors.primaryBlue.withValues(alpha: 0.08),
+          foreground: palette.isDark ? palette.text : MyColors.secondaryblue,
         ),
       );
     }
@@ -683,7 +687,6 @@ class _MetaItem extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        
       ],
     );
   }

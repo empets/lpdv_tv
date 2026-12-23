@@ -853,6 +853,7 @@ class CutomeEventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     if (isEventNowSection) {
       final meta = [
         eventNowDuration,
@@ -1062,7 +1063,7 @@ class CutomeEventCard extends StatelessWidget {
                           Text(
                             description ?? '',
                             style: GoogleFonts.roboto(
-                              color: const Color(0xFF8A8A8A),
+                              color: palette.muted,
                               fontSize: 9.sp,
                               fontWeight: FontWeight.w400,
                             ),
@@ -1481,6 +1482,7 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1507,7 +1509,7 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
               style:
                   style ??
                   GoogleFonts.roboto(
-                    color: textColor ?? Colors.black,
+                    color: textColor ?? palette.text,
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
                   ),

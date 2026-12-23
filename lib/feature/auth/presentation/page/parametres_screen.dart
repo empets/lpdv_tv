@@ -13,6 +13,8 @@ import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/refresh/refresh_trigger_listener.dart';
 import 'package:lpdv_tv/core/session/session_scope.dart';
+import 'package:lpdv_tv/core/theme/theme_controller.dart';
+import 'package:lpdv_tv/core/theme/theme_scope.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/logout_bloc.dart';
 import 'package:lpdv_tv/feature/notification/presentation/page/notification_screen.dart';
 import 'package:lpdv_tv/feature/profile/presentation/bloc/profile_settings_bloc.dart';
@@ -73,6 +75,22 @@ class _ParametresView extends StatelessWidget {
     ).push(MaterialPageRoute(builder: (_) => const _WebsiteScreen()));
   }
 
+  Future<void> _openThemePicker(
+    BuildContext context,
+    ThemeController? controller,
+  ) async {
+    if (controller == null) return;
+    final selected = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      backgroundColor: MyPalette.of(context).surface,
+      showDragHandle: true,
+      builder: (_) => _ThemeModeSheet(currentMode: controller.themeMode),
+    );
+    if (selected != null) {
+      await controller.setThemeMode(selected);
+    }
+  }
+
   Future<void> _openEditProfile(BuildContext context) async {
     final saved = await Navigator.of(
       context,
@@ -124,6 +142,7 @@ class _ParametresView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = MyPalette.of(context);
+    final themeController = ThemeScope.maybeOf(context);
     return BlocListener<LogoutBloc, LogoutState>(
       listener: (context, state) {
         if (state.loggedOut) {
@@ -191,6 +210,15 @@ class _ParametresView extends StatelessWidget {
                               builder: (_) => const NotificationScreen(),
                             ),
                           ),
+                        ),
+                        _SettingsTile(
+                          materialIcon: Icons.brightness_6_rounded,
+                          title: 'Thème',
+                          subtitle: _themeModeLabel(
+                            themeController?.themeMode ?? ThemeMode.system,
+                          ),
+                          onTap: () =>
+                              _openThemePicker(context, themeController),
                         ),
                       ],
                     ),
@@ -332,6 +360,7 @@ class AppBackNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => Navigator.pop(context),
       child: Container(
@@ -340,6 +369,10 @@ class AppBackNavigator extends StatelessWidget {
           assets.images.navigator.arrowBack.path,
           height: 20.w,
           width: 20.w,
+          colorFilter: ColorFilter.mode(
+            isDark ? Colors.white : Colors.black,
+            BlendMode.srcIn,
+          ),
         ),
       ),
     );
@@ -374,7 +407,7 @@ class _ProfileHeader extends StatelessWidget {
             border: Border.all(color: palette.border),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
+                color: palette.shadow,
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -548,7 +581,7 @@ class _SettingsGroup extends StatelessWidget {
         border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: palette.shadow,
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -571,9 +604,75 @@ class _SettingsGroup extends StatelessWidget {
   }
 }
 
+String _themeModeLabel(ThemeMode mode) {
+  return switch (mode) {
+    ThemeMode.system => 'Système',
+    ThemeMode.light => 'Clair',
+    ThemeMode.dark => 'Sombre',
+  };
+}
+
+class _ThemeModeSheet extends StatelessWidget {
+  const _ThemeModeSheet({required this.currentMode});
+
+  final ThemeMode currentMode;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 12.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 8.h),
+              child: Text(
+                "Thème de l'application",
+                style: GoogleFonts.roboto(
+                  color: palette.text,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            for (final mode in [
+              ThemeMode.system,
+              ThemeMode.light,
+              ThemeMode.dark,
+            ])
+              RadioListTile<ThemeMode>(
+                value: mode,
+                groupValue: currentMode,
+                onChanged: (value) {
+                  if (value != null) {
+                    Navigator.of(context).pop(value);
+                  }
+                },
+                title: Text(
+                  _themeModeLabel(mode),
+                  style: GoogleFonts.roboto(
+                    color: palette.text,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                activeColor: MyColors.primaryOrange,
+                controlAffinity: ListTileControlAffinity.trailing,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Tuile de réglage : pastille icône, titre/sous-titre, chevron.
 class _SettingsTile extends StatelessWidget {
-  final String icon;
+  final String? icon;
+  final IconData? materialIcon;
   final String title;
   final String? subtitle;
   final Color? iconColor;
@@ -583,7 +682,8 @@ class _SettingsTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const _SettingsTile({
-    required this.icon,
+    this.icon,
+    this.materialIcon,
     required this.title,
     this.subtitle,
     this.iconColor,
@@ -591,7 +691,7 @@ class _SettingsTile extends StatelessWidget {
     this.chevronColor,
     this.tileBackgroundColor,
     required this.onTap,
-  });
+  }) : assert(icon != null || materialIcon != null);
 
   @override
   Widget build(BuildContext context) {
@@ -615,13 +715,15 @@ class _SettingsTile extends StatelessWidget {
                   color: effectiveIconColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
-                child: SvgPicture.asset(
-                  icon,
-                  colorFilter: ColorFilter.mode(
-                    effectiveIconColor,
-                    BlendMode.srcIn,
-                  ),
-                ),
+                child: materialIcon != null
+                    ? Icon(materialIcon, color: effectiveIconColor, size: 20.r)
+                    : SvgPicture.asset(
+                        icon!,
+                        colorFilter: ColorFilter.mode(
+                          effectiveIconColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
               ),
               SizedBox(width: 14.w),
               Expanded(

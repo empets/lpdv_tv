@@ -75,7 +75,8 @@ class _IntervenantDetailView extends StatelessWidget {
             ? state.data
             : intervenant;
         final isLoading =
-            state is InitialState<Intervenant> || state is LoadState<Intervenant>;
+            state is InitialState<Intervenant> ||
+            state is LoadState<Intervenant>;
         final error = state is FailedState<Intervenant>
             ? (state.message ?? 'Intervenant introuvable.')
             : null;
@@ -125,7 +126,6 @@ class _IntervenantDetailView extends StatelessWidget {
                     ],
                   ),
                 ),
-          
               ],
             ),
           ),
@@ -183,10 +183,7 @@ class _IntervenantDetailView extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: palette.canvas, width: 3),
                       boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 8,
-                        ),
+                        BoxShadow(color: palette.shadow, blurRadius: 8),
                       ],
                     ),
                     child: ClipOval(
@@ -234,7 +231,9 @@ class _IntervenantDetailView extends StatelessWidget {
                   for (final role in roles)
                     _InfoChip(
                       label: role,
-                      background: MyColors.primaryOrange.withValues(alpha: 0.15),
+                      background: MyColors.primaryOrange.withValues(
+                        alpha: 0.15,
+                      ),
                       foreground: MyColors.primaryOrange,
                     ),
                   if (count > 0)
@@ -242,8 +241,12 @@ class _IntervenantDetailView extends StatelessWidget {
                       label: count > 1
                           ? '$count enseignements'
                           : '$count enseignement',
-                      background: MyColors.primaryBlue.withValues(alpha: 0.08),
-                      foreground: MyColors.secondaryblue,
+                      background: palette.isDark
+                          ? palette.surfaceAlt
+                          : MyColors.primaryBlue.withValues(alpha: 0.08),
+                      foreground: palette.isDark
+                          ? palette.text
+                          : MyColors.secondaryblue,
                     ),
                 ],
               ),
@@ -407,7 +410,11 @@ class _IntervenantDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildContents(BuildContext context, MyPalette palette, Intervenant detail) {
+  Widget _buildContents(
+    BuildContext context,
+    MyPalette palette,
+    Intervenant detail,
+  ) {
     return BlocBuilder<IntervenantContentsBloc, ApiState<List<Content>>>(
       builder: (context, state) {
         if (state is! SuccessState<List<Content>> || state.data.isEmpty) {
@@ -599,10 +606,7 @@ class _ErrorBanner extends StatelessWidget {
             ),
           ),
           SizedBox(height: 8.h),
-          OutlinedButton(
-            onPressed: onBack,
-            child: const Text('Retour'),
-          ),
+          OutlinedButton(onPressed: onBack, child: const Text('Retour')),
         ],
       ),
     );

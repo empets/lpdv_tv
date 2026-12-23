@@ -6,7 +6,6 @@ import 'package:formz/formz.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/alerte/app_alert.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
-import 'package:lpdv_tv/core/constat/app_colors.dart';
 import 'package:lpdv_tv/core/cutome_widgets/production_form_customer.dart';
 import 'package:lpdv_tv/core/cutome_widgets/widget_view.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
@@ -306,11 +305,12 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Material(
-      color: AppColors.background,
+      color: palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(11),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: palette.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -318,7 +318,7 @@ class RoundIconButton extends StatelessWidget {
         child: Container(
           margin: EdgeInsets.only(left: 14.w),
           padding: EdgeInsets.all(11.w),
-          child: Icon(icon, size: 19.sp, color: AppColors.ink),
+          child: Icon(icon, size: 19.sp, color: palette.text),
         ),
       ),
     );

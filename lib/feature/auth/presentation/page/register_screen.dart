@@ -144,7 +144,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       lastDate: now,
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.light(primary: MyColors.primaryOrange),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: MyColors.primaryOrange,
+            brightness: Theme.of(context).brightness,
+          ),
         ),
         child: child!,
       ),

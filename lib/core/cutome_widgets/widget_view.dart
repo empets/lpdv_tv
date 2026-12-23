@@ -56,6 +56,7 @@ class _HomeScaffoldOverViewState extends State<HomeScaffoldOverView> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return CustomScrollView(
       slivers: [
         SliverStack(
@@ -69,13 +70,13 @@ class _HomeScaffoldOverViewState extends State<HomeScaffoldOverView> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black,
-                      Colors.black,
-                      Colors.grey.shade600,
-                      Colors.grey.shade400.withValues(alpha: 0.5),
-                      Colors.grey.shade200.withValues(alpha: 0.3),
-                      Colors.white,
-                      Colors.white,
+                      MyColors.primaryBlack,
+                      MyColors.primaryBlack,
+                      palette.muted,
+                      palette.muted.withValues(alpha: 0.5),
+                      palette.border.withValues(alpha: 0.3),
+                      palette.canvas,
+                      palette.canvas,
                     ],
                     stops: const [
                       0.0, // noir pur
@@ -119,9 +120,10 @@ class CustomRefreshIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return RefreshIndicator(
       color: color,
-      backgroundColor: Colors.white,
+      backgroundColor: palette.surface,
       displacement: 40,
       strokeWidth: 3,
       onRefresh: onRefresh,
@@ -160,6 +162,7 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Container(
       padding: padding ?? EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
@@ -179,7 +182,7 @@ class CustomeCardWithTextAndIcon extends StatelessWidget {
             style:
                 style ??
                 GoogleFonts.roboto(
-                  color: textColor ?? Colors.black,
+                  color: textColor ?? palette.text,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w400,
                 ),
@@ -226,6 +229,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     // Désactivé ou en chargement : fond et libellé neutres (décision du
     // 2026-10-08), cf. docs/design-system/roadmap.md.
     final isDisabled = isLoading || onPressed == null;
@@ -240,7 +244,7 @@ class PrimaryButton extends StatelessWidget {
           disabledBackgroundColor: MyColors.primaryOrange.withValues(
             alpha: 0.5,
           ),
-          disabledForegroundColor: Colors.grey,
+          disabledForegroundColor: palette.muted,
           overlayColor: MyColors.primaryBlack.withValues(alpha: 0.12),
           shape: RoundedRectangleBorder(
             side: BorderSide(color: borderSideColor ?? Colors.transparent),
@@ -281,7 +285,7 @@ class PrimaryButton extends StatelessWidget {
                           color:
                               colorText ??
                               (isDisabled
-                                  ? Colors.grey
+                                  ? palette.muted
                                   : MyColors.primaryBlack),
                           fontWeight: fontWeight,
                           letterSpacing: letterSpacing,

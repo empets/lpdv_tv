@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lpdv_tv/core/app_color/app_color.dart';
-import 'package:lpdv_tv/core/constat/app_colors.dart';
 
 class ProductionFormCustomer extends StatelessWidget {
   const ProductionFormCustomer({
@@ -63,6 +62,7 @@ class ProductionFormCustomer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MyPalette.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -77,7 +77,7 @@ class ProductionFormCustomer extends StatelessWidget {
                 style:
                     inputStyle ??
                     GoogleFonts.roboto(
-                      color: MyColors.primaryGray,
+                      color: palette.muted,
                       fontSize: inputLabelSize ?? 13.sp,
                       fontWeight: FontWeight.w500,
                     ),
@@ -97,7 +97,7 @@ class ProductionFormCustomer extends StatelessWidget {
               letSpace ?? [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
           keyboardType: textInputType,
           textInputAction: TextInputAction.newline,
-          style: GoogleFonts.roboto(color: AppColors.of(context).onSurface),
+          style: GoogleFonts.roboto(color: palette.text),
           decoration: InputDecoration(
             prefixIcon: prefixIcon,
             suffixIcon: sufixIcon,
@@ -107,7 +107,7 @@ class ProductionFormCustomer extends StatelessWidget {
                     style:
                         hintStyle ??
                         GoogleFonts.roboto(
-                          color: AppColors.of(context).muted,
+                          color: palette.muted,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
                           letterSpacing: 0.5.sp,
@@ -119,7 +119,7 @@ class ProductionFormCustomer extends StatelessWidget {
               style:
                   hintStyle ??
                   GoogleFonts.roboto(
-                    color: AppColors.of(context).muted,
+                    color: palette.muted,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w400,
                   ),
@@ -130,17 +130,17 @@ class ProductionFormCustomer extends StatelessWidget {
             //'hintText: textLabel,'
             errorText: errorText,
             focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.of(context).outline),
+              borderSide: BorderSide(color: palette.border),
               borderRadius: BorderRadius.circular(borderRaduis ?? 10.r),
             ),
             errorBorder: OutlineInputBorder(
               borderSide: BorderSide(
-                color: AppColors.red.withValues(alpha: 0.7),
+                color: MyColors.primaryRed.withValues(alpha: 0.7),
               ),
               borderRadius: BorderRadius.circular(borderRaduis ?? 10.r),
             ),
             enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.of(context).outline),
+              borderSide: BorderSide(color: palette.border),
               gapPadding: 2,
               borderRadius: BorderRadius.circular(borderRaduis ?? 10.r),
             ),
@@ -149,15 +149,15 @@ class ProductionFormCustomer extends StatelessWidget {
               borderRadius: BorderRadius.circular(borderRaduis ?? 10.r),
             ),
             errorStyle: GoogleFonts.roboto(
-              color: AppColors.red.withValues(alpha: 0.9),
+              color: MyColors.primaryRed.withValues(alpha: 0.9),
               fontWeight: FontWeight.bold,
             ),
             hintStyle: GoogleFonts.roboto(
-              color: AppColors.of(context).muted,
+              color: palette.muted,
               fontSize: 14.sp,
               fontWeight: FontWeight.w400,
             ),
-            fillColor: fillColor ?? AppColors.of(context).surfaceAlt,
+            fillColor: fillColor ?? palette.surfaceAlt,
           ),
           onChanged: onChanged,
         ),

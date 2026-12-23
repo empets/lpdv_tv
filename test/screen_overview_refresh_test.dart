@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
+import 'package:lpdv_tv/core/theme/app_theme.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/logout_bloc.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
@@ -273,5 +275,58 @@ void main() {
     expect(homeTrigger.value, 1);
     expect(liveTrigger.value, 1);
     expect(accountTrigger.value, 1);
+  });
+
+  testWidgets('overview shell uses the dark palette', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.dark,
+          home: const OverviewScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final overviewScaffold = tester.widget<Scaffold>(
+      find.byType(Scaffold).first,
+    );
+    expect(overviewScaffold.backgroundColor, MyPalette.dark.canvas);
+    final navBar = tester.widget<BottomNavigationBar>(
+      find.byType(BottomNavigationBar),
+    );
+    expect(navBar.backgroundColor, MyPalette.dark.canvas);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomNavigationBar),
+        matching: find.text('En direct'),
+      ),
+    );
+    await tester.pump();
+
+    final liveScaffold = tester.widget<Scaffold>(
+      find.descendant(
+        of: find.byType(LiveSreen),
+        matching: find.byType(Scaffold),
+      ),
+    );
+    expect(liveScaffold.backgroundColor, MyPalette.dark.canvas);
+    final appBar = tester.widget<AppBar>(
+      find.descendant(
+        of: find.byType(LiveSreen),
+        matching: find.byType(AppBar),
+      ),
+    );
+    expect(appBar.backgroundColor, MyPalette.dark.canvas);
   });
 }

@@ -7,6 +7,8 @@ import 'package:lpdv_tv/config/app_firebase.dart';
 import 'package:lpdv_tv/config/env.dart';
 import 'package:lpdv_tv/core/bloc/simple_bloc_observer.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/theme/app_theme_storage.dart';
+import 'package:lpdv_tv/core/theme/theme_controller.dart';
 import 'package:lpdv_tv/my_app.dart';
 
 Future<void> main() async {
@@ -17,10 +19,10 @@ Future<void> main() async {
   await AppFirebase.initialize();
   await configureDependencies();
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   Bloc.observer = const SimpleBlocObserver();
-  runApp(MyApp());
+  final themeController = ThemeController(storage: AppThemeStorage());
+  await themeController.load();
+  runApp(MyApp(themeController: themeController));
 }

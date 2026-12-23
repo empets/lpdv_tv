@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/connexion/connectivity_controller.dart';
 import 'package:lpdv_tv/core/connexion/offline_screen.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
@@ -11,6 +10,10 @@ import 'package:lpdv_tv/core/session/session_controller.dart';
 import 'package:lpdv_tv/core/session/session_loading_screen.dart';
 import 'package:lpdv_tv/core/session/session_scope.dart';
 import 'package:lpdv_tv/core/session/session_switcher.dart';
+import 'package:lpdv_tv/core/theme/app_theme.dart';
+import 'package:lpdv_tv/core/theme/app_theme_storage.dart';
+import 'package:lpdv_tv/core/theme/theme_controller.dart';
+import 'package:lpdv_tv/core/theme/theme_scope.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/login_screen.dart';
 import 'package:lpdv_tv/feature/app_version/domaine/usecase/check_app_version_usecase.dart';
 import 'package:lpdv_tv/feature/app_version/domaine/usecase/open_store_usecase.dart';
@@ -25,23 +28,36 @@ import 'package:lpdv_tv/feature/feature_update/presentation/page/feature_update_
 import 'package:lpdv_tv/screen_overview.dart';
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.themeController});
+
+  final ThemeController? themeController;
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   late final ConnectivityController _connectivityController;
   late final OfflineScreenPresenter _offlineScreenPresenter;
   late final SessionController _sessionController;
   late final AppVersionBloc _appVersionBloc;
   late final FeatureUpdateBloc _featureUpdateBloc;
+  late final ThemeController _themeController;
+  late final bool _ownsThemeController;
 
   @override
   void initState() {
     super.initState();
+    _themeController =
+        widget.themeController ?? ThemeController(storage: AppThemeStorage());
+    _ownsThemeController = widget.themeController == null;
+    if (_ownsThemeController) {
+      unawaited(_themeController.load());
+    }
+    _themeController.addListener(_syncSystemUi);
+    WidgetsBinding.instance.addObserver(this);
+    _syncSystemUi();
     _connectivityController = ConnectivityController();
     _offlineScreenPresenter = OfflineScreenPresenter(
       navigatorKey: _navigatorKey,
@@ -66,7 +82,30 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
+  void didChangePlatformBrightness() {
+    super.didChangePlatformBrightness();
+    _syncSystemUi();
+  }
+
+  void _syncSystemUi() {
+    final brightness = switch (_themeController.themeMode) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    };
+    SystemChrome.setSystemUIOverlayStyle(
+      AppTheme.systemUiOverlayStyle(brightness),
+    );
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _themeController.removeListener(_syncSystemUi);
+    if (_ownsThemeController) {
+      _themeController.dispose();
+    }
     _offlineScreenPresenter.dispose();
     _connectivityController.dispose();
     _sessionController.dispose();
@@ -84,36 +123,25 @@ class _MyAppState extends State<MyApp> {
       builder: (_, child) {
         return SessionScope(
           controller: _sessionController,
-          child: MaterialApp(
-            navigatorKey: _navigatorKey,
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData.light().copyWith(
-              primaryColor: Colors.black,
-              scaffoldBackgroundColor: MyPalette.light.canvas,
-              textTheme: GoogleFonts.robotoTextTheme(
-                Theme.of(context).textTheme,
-              ),
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.black),
-            ),
-            darkTheme: ThemeData.dark().copyWith(
-              primaryColor: MyColors.primaryOrange,
-              scaffoldBackgroundColor: MyPalette.dark.canvas,
-              textTheme: GoogleFonts.robotoTextTheme(
-                ThemeData.dark().textTheme,
-              ),
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: MyColors.primaryBlue,
-                brightness: Brightness.dark,
-              ),
-            ),
-            themeMode: ThemeMode.system,
-            home: AppVersionGate(
-              bloc: _appVersionBloc,
-              navigatorKey: _navigatorKey,
-              child: FeatureUpdateGate(
-                bloc: _featureUpdateBloc,
+          child: ThemeScope(
+            controller: _themeController,
+            child: ListenableBuilder(
+              listenable: _themeController,
+              builder: (_, _) => MaterialApp(
                 navigatorKey: _navigatorKey,
-                child: child!,
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: _themeController.themeMode,
+                home: AppVersionGate(
+                  bloc: _appVersionBloc,
+                  navigatorKey: _navigatorKey,
+                  child: FeatureUpdateGate(
+                    bloc: _featureUpdateBloc,
+                    navigatorKey: _navigatorKey,
+                    child: child!,
+                  ),
+                ),
               ),
             ),
           ),

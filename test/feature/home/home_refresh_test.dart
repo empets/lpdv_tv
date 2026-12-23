@@ -3,8 +3,10 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
 import 'package:lpdv_tv/core/model/api/api_state.dart';
+import 'package:lpdv_tv/core/theme/app_theme.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/content_respons.dart';
 import 'package:lpdv_tv/feature/home/domaine/entities/respons/event.dart';
 import 'package:lpdv_tv/feature/home/domaine/repository/home_repository.dart';
@@ -133,9 +135,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  Widget app(ValueNotifier<int> trigger) => ScreenUtilInit(
+  Widget app(ValueNotifier<int> trigger, {ThemeData? theme}) => ScreenUtilInit(
     designSize: const Size(390, 844),
     builder: (_, _) => MaterialApp(
+      theme: theme,
       home: Scaffold(
         body: RefreshIndicator(
           onRefresh: () async {
@@ -220,5 +223,27 @@ void main() {
     expect(trigger.value, 1);
     verifyHomeRequests();
     verify(() => liveStreamBloc.add(const FetchLiveStreamsEvent())).called(1);
+  });
+
+  testWidgets('home uses the dark palette in dark theme', (tester) async {
+    setPhoneSize(tester);
+    final trigger = ValueNotifier<int>(0);
+    addTearDown(trigger.dispose);
+
+    await tester.pumpWidget(app(trigger, theme: AppTheme.dark));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final background = tester.widget<ColoredBox>(
+      find
+          .descendant(
+            of: find.byType(HomeScreen),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(background.color, MyPalette.dark.canvas);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 }

@@ -3,7 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lpdv_tv/core/app_color/app_color.dart';
 import 'package:lpdv_tv/core/injection/injection_container.dart';
+import 'package:lpdv_tv/core/theme/app_theme.dart';
+import 'package:lpdv_tv/core/theme/app_theme_storage.dart';
+import 'package:lpdv_tv/core/theme/theme_controller.dart';
+import 'package:lpdv_tv/core/theme/theme_scope.dart';
 import 'package:lpdv_tv/feature/auth/presentation/bloc/logout_bloc.dart';
 import 'package:lpdv_tv/feature/auth/presentation/page/parametres_screen.dart';
 import 'package:lpdv_tv/feature/notification/presentation/bloc/notification_bloc.dart';
@@ -11,6 +16,7 @@ import 'package:lpdv_tv/feature/notification/presentation/page/notification_scre
 import 'package:lpdv_tv/feature/profile/domaine/entities/profile.dart';
 import 'package:lpdv_tv/feature/profile/presentation/bloc/profile_settings_bloc.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockProfileSettingsBloc
     extends MockBloc<ProfileSettingsEvent, ProfileSettingsState>
@@ -27,9 +33,13 @@ void main() {
   late _MockProfileSettingsBloc profileBloc;
   late _MockLogoutBloc logoutBloc;
   late _MockNotificationBloc notificationBloc;
+  late ThemeController themeController;
 
   setUp(() async {
     await getIt.reset();
+    SharedPreferences.setMockInitialValues({});
+    themeController = ThemeController(storage: AppThemeStorage());
+    addTearDown(themeController.dispose);
     profileBloc = _MockProfileSettingsBloc();
     logoutBloc = _MockLogoutBloc();
     notificationBloc = _MockNotificationBloc();
@@ -74,14 +84,28 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  Widget app({ThemeData? theme, ValueListenable<int>? refreshTrigger}) =>
-      ScreenUtilInit(
-        designSize: const Size(360, 690),
-        builder: (_, _) => MaterialApp(
-          theme: theme,
-          home: ParametresScreen(refreshTrigger: refreshTrigger),
+  Widget app({
+    ThemeData? theme,
+    ValueListenable<int>? refreshTrigger,
+    ThemeController? controller,
+  }) {
+    final activeController = controller ?? themeController;
+    return ScreenUtilInit(
+      designSize: const Size(360, 690),
+      builder: (_, _) => ThemeScope(
+        controller: activeController,
+        child: ListenableBuilder(
+          listenable: activeController,
+          builder: (_, _) => MaterialApp(
+            theme: theme ?? AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: activeController.themeMode,
+            home: ParametresScreen(refreshTrigger: refreshTrigger),
+          ),
         ),
-      );
+      ),
+    );
+  }
 
   testWidgets('renders the refreshed header, profile card and sections', (
     tester,
@@ -101,6 +125,8 @@ void main() {
     expect(find.text('SÉCURITÉ & SUPPORT'), findsOneWidget);
     expect(find.text('SESSION'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Thème'), findsOneWidget);
+    expect(find.text('Système'), findsOneWidget);
     expect(find.text('Changer le mot de passe'), findsOneWidget);
     expect(find.text('Nous contacter'), findsOneWidget);
     expect(find.text('Site web'), findsOneWidget);
@@ -181,6 +207,84 @@ void main() {
     verify(
       () => profileBloc.add(const ProfileSettingsLoadRequested()),
     ).called(1);
+  });
+
+  testWidgets('theme selector applies and persists the chosen mode', (
+    tester,
+  ) async {
+    setPhoneSize(tester);
+    await tester.pumpWidget(app());
+    await tester.pump();
+
+    expect(find.text('Système'), findsOneWidget);
+    await tester.tap(find.text('Thème'));
+    await tester.pumpAndSettle();
+    expect(find.text("Thème de l'application"), findsOneWidget);
+    expect(find.byType(RadioListTile<ThemeMode>), findsNWidgets(3));
+
+    await tester.tap(find.text('Sombre'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Thème de l'application"), findsNothing);
+    expect(themeController.themeMode, ThemeMode.dark);
+    expect(find.text('Sombre'), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.text('Thème'))).brightness,
+      Brightness.dark,
+    );
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString(AppThemeStorage.themeModeKey), 'dark');
+
+    final restored = ThemeController(storage: AppThemeStorage());
+    await restored.load();
+    expect(restored.themeMode, ThemeMode.dark);
+    restored.dispose();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('theme sheet is readable in dark theme and switches modes', (
+    tester,
+  ) async {
+    setPhoneSize(tester);
+    await themeController.setThemeMode(ThemeMode.dark);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('Sombre'), findsOneWidget);
+
+    await tester.tap(find.text('Thème'));
+    await tester.pumpAndSettle();
+
+    final title = tester.widget<Text>(find.text("Thème de l'application"));
+    expect(title.style?.color, MyPalette.dark.text);
+    final tiles = tester
+        .widgetList<RadioListTile<ThemeMode>>(
+          find.byType(RadioListTile<ThemeMode>),
+        )
+        .toList();
+    expect(tiles.map((tile) => tile.value), [
+      ThemeMode.system,
+      ThemeMode.light,
+      ThemeMode.dark,
+    ]);
+    expect(
+      tiles.firstWhere((tile) => tile.value == ThemeMode.dark).groupValue,
+      ThemeMode.dark,
+    );
+
+    await tester.tap(find.text('Clair'));
+    await tester.pumpAndSettle();
+    expect(themeController.themeMode, ThemeMode.light);
+    expect(
+      Theme.of(tester.element(find.text('Thème'))).brightness,
+      Brightness.light,
+    );
+
+    await tester.tap(find.text('Thème'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(RadioListTile<ThemeMode>, 'Système'));
+    await tester.pumpAndSettle();
+    expect(themeController.themeMode, ThemeMode.system);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders without overflow in dark theme on a small screen', (

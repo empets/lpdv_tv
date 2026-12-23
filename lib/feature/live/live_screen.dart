@@ -105,9 +105,9 @@ class _LiveSreenState extends State<LiveSreen> {
           AppAlert.showError(context, asSuccess(state)!.error!);
         },
         child: Scaffold(
-          backgroundColor: Color(0xFFF4F5F7),
+          backgroundColor: palette.canvas,
           appBar: AppBar(
-            backgroundColor: Color(0xFFF4F5F7),
+            backgroundColor: palette.canvas,
             title: Text(
               'En direct',
               style: GoogleFonts.roboto(
